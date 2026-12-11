@@ -79,7 +79,7 @@ npm run dev               # http://localhost:3000
 
 ## Посилання
 
-- Сайт (Render): `[вставити URL після деплою]`
+- Сайт (Render): https://izhyk.onrender.com · перевірка: https://izhyk.onrender.com/health
 - Дошка задач: `[вставити URL GitHub Projects]`
 - Прототип у Figma: `[вставити URL]`
 - Архітектура: [docs/architecture.png](docs/architecture.png) · модель даних: [docs/erd.md](docs/erd.md)
