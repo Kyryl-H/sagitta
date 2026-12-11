@@ -1,0 +1,909 @@
+/* Основні налаштування */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --green: #2f8053;
+  --green-dark: #256b43;
+  --green-light: #edf5ee;
+  --cream: #faf6ef;
+  --cream-dark: #f0eadf;
+  --white: #ffffff;
+  --text: #292d29;
+  --muted: #89877f;
+  --border: #e7e1d6;
+  --danger: #d9534f;
+  --shadow: 0 12px 40px rgba(40, 54, 42, 0.08);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.auth-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Ліва панель */
+
+.auth-info {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+
+  padding: 38px 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  color: var(--white);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.1), transparent 35%),
+    linear-gradient(145deg, #36895b, #286e47);
+}
+
+/* Логотип */
+
+.logo-image {
+  display: block;
+  width: auto;
+  height: 48px;
+  max-width: 180px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* все з зеленої панелі */
+
+.info-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 490px;
+  margin: auto 0;
+  padding: 55px 0;
+}
+
+.info-content h1 {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 20px;
+}
+
+.info-content > p {
+  max-width: 420px;
+  margin-bottom: 32px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 18px 14px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.stat-card:hover {
+  background: rgba(255, 255, 255, 0.19);
+  transform: translateY(-3px);
+}
+
+.stat-card strong {
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.stat-card span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.info-footer {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Права панель */
+
+.auth-form-section {
+  margin-left: 50%;
+  width: 50%;
+  min-height: 100vh;
+  padding: 45px 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cream);
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+
+.mobile-logo {
+  display: none;
+}
+
+/* Форма */
+
+.form-heading {
+  margin-bottom: 25px;
+}
+
+.form-heading h2 {
+  margin-bottom: 8px;
+  color: #252a26;
+  font-size: 31px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.form-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 25px;
+
+  background: #eeeae1;
+  border-radius: 12px;
+}
+
+.auth-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 10px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #77766f;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.auth-tab:hover {
+  color: var(--green);
+}
+
+.auth-tab.active {
+  background: var(--white);
+  color: var(--green-dark);
+  font-weight: 700;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.07);
+}
+
+.form-group {
+  margin-bottom: 19px;
+}
+
+.form-group > label {
+  display: block;
+  margin-bottom: 9px;
+
+  color: #373a35;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.role-card {
+  position: relative;
+  min-height: 112px;
+  padding: 15px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.role-card:hover {
+  border-color: #8bb99a;
+  transform: translateY(-2px);
+}
+
+.role-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role-card.selected,
+.role-card:has(input:checked) {
+  border-color: var(--green);
+  background: #f2f8f2;
+  box-shadow: 0 0 0 3px rgba(47, 128, 83, 0.08);
+}
+
+.role-card:has(input:focus-visible) {
+  outline: 3px solid rgba(47, 128, 83, 0.2);
+}
+
+.role-icon {
+  display: flex;
+  align-items: center;
+  color: var(--green);
+}
+
+.role-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+.role-card strong {
+  color: #303630;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.role-card small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.form-group > input,
+.password-wrapper input {
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+
+  color: #333;
+  background: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  outline: none;
+
+  font-size: 14px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.form-group > input:hover,
+.password-wrapper input:hover {
+  border-color: #c9d7c9;
+}
+
+.form-group > input:focus,
+.password-wrapper input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(47, 128, 83, 0.1);
+}
+
+.form-group input::placeholder {
+  color: #aaa79f;
+}
+
+.form-group input[type='time'] {
+  color: #454940;
+}
+
+.form-group input[type='file'] {
+  height: auto;
+  min-height: 49px;
+  padding: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.form-group input[type='file']::file-selector-button {
+  padding: 9px 13px;
+  margin-right: 10px;
+
+  color: var(--green-dark);
+  background: var(--green-light);
+
+  border: none;
+  border-radius: 7px;
+
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  padding-right: 50px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+
+  padding: 5px;
+
+  border: none;
+  background: transparent;
+  color: #777;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.password-toggle:hover {
+  color: var(--green);
+}
+
+.hint {
+  display: block;
+  margin-top: 7px;
+
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.venue-map {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  overflow: hidden;
+
+  background: #e8eee5;
+  border: 1px solid #dfe6da;
+  border-radius: 15px;
+
+  box-shadow: 0 5px 16px rgba(40, 54, 42, 0.07);
+  z-index: 1;
+}
+
+/* Карта  */
+
+.venue-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+
+  background: #e8eee5;
+  font-family: Arial, Helvetica, sans-serif;
+
+  border-radius: 15px;
+}
+
+.venue-map .leaflet-control-zoom {
+  overflow: hidden;
+  border: 1px solid rgba(47, 80, 53, 0.12) !important;
+  border-radius: 9px !important;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.12) !important;
+}
+
+.venue-map .leaflet-control-zoom a {
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+
+  color: #315e40 !important;
+  background: #fff !important;
+
+  border-bottom: 1px solid #eee !important;
+}
+
+.venue-map .leaflet-control-zoom a:hover {
+  color: var(--green) !important;
+  background: #f0f7f0 !important;
+}
+
+.venue-map .leaflet-control-attribution {
+  padding: 3px 6px !important;
+
+  color: #666 !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+
+  font-size: 9px !important;
+  border-radius: 5px 0 0 0;
+}
+
+.venue-map .leaflet-control-attribution a {
+  color: var(--green-dark) !important;
+}
+
+.venue-map .leaflet-popup-content-wrapper {
+  padding: 3px;
+  background: #fff;
+  border-radius: 11px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.13);
+}
+
+.venue-map .leaflet-popup-content {
+  margin: 12px 15px;
+  color: #303630;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.venue-map .leaflet-popup-tip {
+  background: #fff;
+}
+
+.venue-map .leaflet-popup-close-button {
+  color: #777 !important;
+}
+
+.map-hint {
+  margin-top: 9px;
+  color: #85877e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+
+  margin-top: 12px;
+  padding: 12px 14px;
+
+  background: #f0f5ee;
+  border: 1px solid #e0eadf;
+  border-radius: 10px;
+}
+
+.coordinates span {
+  color: #737b70;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.coordinates strong {
+  color: #34764d;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.working-hours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.working-hours > div {
+  min-width: 0;
+}
+
+.working-hours label {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #77766f;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.working-hours input {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 0 10px;
+
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+
+  color: #333;
+}
+
+.working-hours input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(47, 128, 83, 0.1);
+}
+
+.agreement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin: 17px 0;
+
+  color: #77766f;
+  font-size: 12px;
+  line-height: 1.55;
+
+  cursor: pointer;
+}
+
+.agreement input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+
+  flex-shrink: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.agreement a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.agreement a:hover {
+  text-decoration: underline;
+}
+
+.submit-button {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 18px;
+
+  color: #fff;
+  background: var(--green);
+
+  border: none;
+  border-radius: 11px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 13px rgba(47, 128, 83, 0.16);
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.submit-button:hover {
+  background: var(--green-dark);
+  box-shadow: 0 7px 17px rgba(47, 128, 83, 0.22);
+  transform: translateY(-1px);
+}
+
+.submit-button:active {
+  transform: scale(0.99);
+}
+
+.submit-button:focus-visible {
+  outline: 3px solid rgba(47, 128, 83, 0.25);
+  outline-offset: 3px;
+}
+
+.login-link {
+  margin-top: 21px;
+
+  color: #99958e;
+  font-size: 12px;
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+.login-link a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1000px) {
+  .auth-info {
+    padding: 30px 5%;
+  }
+
+  .auth-form-section {
+    padding: 35px 24px;
+  }
+
+  .info-content h1 {
+    font-size: 34px;
+  }
+
+  .stat-card {
+    padding: 14px 10px;
+  }
+
+  .stat-card strong {
+    font-size: 20px;
+  }
+
+  .stat-card span {
+    font-size: 11px;
+  }
+
+  .logo-image {
+    height: 44px;
+  }
+}
+
+/* МОБІЛЬНА ВЕРСІЯ */
+
+@media (max-width: 768px) {
+  body {
+    background: #f8f4ec;
+  }
+
+  .auth-container {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .auth-info {
+    display: none;
+  }
+
+  .auth-form-section {
+    width: 100%;
+    min-height: 100vh;
+    margin-left: 0;
+    padding: 28px 20px 40px;
+
+    align-items: flex-start;
+    justify-content: center;
+
+    background: #f8f4ec;
+  }
+
+  .form-wrapper {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .mobile-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 27px;
+
+    color: #252a26;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .mobile-logo-image {
+    display: block;
+    width: auto;
+    height: 42px;
+    max-width: 160px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .form-heading {
+    margin-bottom: 22px;
+  }
+
+  .form-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .form-heading p {
+    font-size: 14px;
+  }
+
+  .auth-tabs {
+    margin-bottom: 23px;
+    border-radius: 12px;
+  }
+
+  .auth-tab {
+    min-height: 43px;
+    font-size: 14px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group > label {
+    font-size: 13px;
+  }
+
+  .role-card {
+    min-height: 108px;
+    padding: 13px;
+    border-radius: 13px;
+  }
+
+  .form-group > input,
+  .password-wrapper input {
+    height: 49px;
+    font-size: 15px;
+    border-radius: 11px;
+  }
+
+  .venue-map {
+    height: 270px;
+    border-radius: 13px;
+  }
+
+  .coordinates {
+    gap: 7px 13px;
+    padding: 11px;
+  }
+
+  .coordinates span {
+    font-size: 10px;
+  }
+
+  .coordinates strong {
+    font-size: 11px;
+  }
+
+  .submit-button {
+    min-height: 51px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .login-link {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .auth-form-section {
+    padding: 23px 15px 32px;
+  }
+
+  .form-heading h2 {
+    font-size: 27px;
+  }
+
+  .role-options {
+    gap: 8px;
+  }
+
+  .role-card {
+    min-height: 103px;
+    padding: 10px;
+  }
+
+  .role-card strong {
+    font-size: 12px;
+  }
+
+  .role-card small {
+    font-size: 10px;
+  }
+
+  .mobile-logo-image {
+    height: 38px;
+  }
+
+  .venue-map {
+    height: 240px;
+  }
+
+  .working-hours {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

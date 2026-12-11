@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>Їжик — Вхід та реєстрація</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="/css/authentication.css" />
+  </head>
+
+  <body>
+    <div class="auth-container">
+      <!-- Ліва панель -->
+      <section class="auth-info">
+        <a href="/" class="logo">
+          <img src="/images/izhyk-logo-light.png" alt="Логотип Їжик" class="logo-image" />
+        </a>
+
+        <div class="info-content">
+          <h1>Кожен врятований круасан — плюс для міста</h1>
+
+          <p>Купуйте залишки дня зі знижкою до -60% або віддавайте їх фондам, якщо ви заклад.</p>
+
+          <div class="statistics">
+            <div class="stat-card">
+              <strong>1 240 кг</strong>
+              <span>їжі врятовано</span>
+            </div>
+
+            <div class="stat-card">
+              <strong>38</strong>
+              <span>закладів</span>
+            </div>
+
+            <div class="stat-card">
+              <strong>6</strong>
+              <span>фондів</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-footer">Житомир · демо-версія MVP</div>
+      </section>
+
+      <!-- Права панель -->
+      <section class="auth-form-section">
+        <div class="form-wrapper">
+          <a href="/" class="mobile-logo">
+            <img src="/images/izhyk-logo.png" alt="Логотип Їжик" class="mobile-logo-image" />
+          </a>
+
+          <div class="form-heading">
+            <h2 id="formTitle">Створіть акаунт</h2>
+            <p id="formSubtitle">Лише телефон і пароль — без email</p>
+          </div>
+
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab" id="loginTab">Вхід</button>
+
+            <button type="button" class="auth-tab active" id="registerTab">Реєстрація</button>
+          </div>
+
+          <!-- Форма -->
+          <form action="#" method="POST" id="registerForm" novalidate>
+            <div class="form-group" id="roleGroup">
+              <label>Я —</label>
+
+              <div class="role-options">
+                <label class="role-card selected">
+                  <input type="radio" name="role" value="customer" checked />
+
+                  <span class="role-icon">
+                    <i data-lucide="user-round"></i>
+                  </span>
+
+                  <strong>Покупець</strong>
+                  <small>Купую їжу зі знижкою</small>
+                </label>
+
+                <label class="role-card">
+                  <input type="radio" name="role" value="venue" />
+
+                  <span class="role-icon">
+                    <i data-lucide="house"></i>
+                  </span>
+
+                  <strong>Заклад</strong>
+                  <small>Продаю залишки дня</small>
+                </label>
+              </div>
+            </div>
+
+            <div id="venueGroup" hidden>
+              <div class="form-group">
+                <label for="venueName">Назва закладу</label>
+
+                <input
+                  type="text"
+                  id="venueName"
+                  name="venueName"
+                  placeholder="Наприклад, Пекарня Їжачок"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="venueAddress">Адреса закладу</label>
+
+                <input
+                  type="text"
+                  id="venueAddress"
+                  name="venueAddress"
+                  placeholder="Місто, вулиця, номер будинку"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Розташування на карті</label>
+
+                <div id="venueMap" class="venue-map"></div>
+
+                <p class="map-hint">
+                  Натисніть на карту або перетягніть маркер, щоб вибрати місце закладу.
+                </p>
+
+                <div class="coordinates">
+                  <span>
+                    Широта:
+                    <strong id="latitude">не вибрано</strong>
+                  </span>
+
+                  <span>
+                    Довгота:
+                    <strong id="longitude">не вибрано</strong>
+                  </span>
+                </div>
+
+                <input type="hidden" id="venueLatitude" name="latitude" />
+
+                <input type="hidden" id="venueLongitude" name="longitude" />
+              </div>
+
+              <div class="form-group">
+                <label for="venuePhone">Телефон закладу</label>
+
+                <input
+                  type="tel"
+                  id="venuePhone"
+                  name="venuePhone"
+                  placeholder="+380 __ ___ __ __"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Години роботи</label>
+
+                <div class="working-hours">
+                  <div>
+                    <label for="openingTime">Відкриття</label>
+                    <input type="time" id="openingTime" name="openingTime" />
+                  </div>
+
+                  <div>
+                    <label for="closingTime">Закриття</label>
+                    <input type="time" id="closingTime" name="closingTime" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="venuePhoto">Фото закладу</label>
+
+                <input type="file" id="venuePhoto" name="venuePhoto" accept="image/*" />
+              </div>
+
+              <label class="agreement" id="qualityGroup">
+                <input type="checkbox" id="qualityGuarantee" name="qualityGuarantee" />
+
+                <span>
+                  Підтверджую, що продукція відповідає вимогам якості та безпечна для споживання.
+                </span>
+              </label>
+            </div>
+
+            <div class="form-group" id="nameGroup">
+              <label for="name">Ім'я</label>
+
+              <input type="text" id="name" name="name" placeholder="Ваше ім'я" required />
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Номер телефону</label>
+
+              <input type="tel" id="phone" name="phone" placeholder="+380 __ ___ __ __" required />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Пароль</label>
+
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="••••••••"
+                  required
+                />
+
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="password-toggle"
+                  aria-label="Показати пароль"
+                  aria-pressed="false"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+
+              <small class="hint" id="passwordHint"> Мінімум 8 символів, одна цифра </small>
+            </div>
+
+            <label class="agreement" id="agreementGroup">
+              <input type="checkbox" id="agreement" required />
+
+              <span>
+                Погоджуюсь з
+                <a href="/terms">умовами</a>
+                та
+                <a href="/privacy">політикою конфіденційності</a>
+              </span>
+            </label>
+
+            <button type="submit" class="submit-button" id="submitButton">Зареєструватися</button>
+          </form>
+
+          <p class="login-link" id="loginLink">
+            Вже маєте акаунт?
+            <a href="#" id="footerSwitch">Увійти</a>
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+      lucide.createIcons();
+    </script>
+
+    <script src="/js/authentication.js"></script>
+  </body>
+</html>
