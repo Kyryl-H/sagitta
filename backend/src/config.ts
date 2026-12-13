@@ -12,6 +12,18 @@ export const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET;
 export const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
 export const IS_PROD = process.env.NODE_ENV === 'production';
 
+// How many proxies sit in front of the app. Only these may set X-Forwarded-For,
+// otherwise a client can fake its IP and dodge rate limits.
+// Locally there is no proxy, so the header is ignored. On Render: 1 (override with TRUST_PROXY).
+export const TRUST_PROXY_HOPS = process.env.TRUST_PROXY
+  ? Number(process.env.TRUST_PROXY)
+  : IS_PROD
+    ? 1
+    : 0;
+if (!Number.isInteger(TRUST_PROXY_HOPS) || TRUST_PROXY_HOPS < 0) {
+  throw new Error('TRUST_PROXY must be a non-negative integer');
+}
+
 // Access token is short: if it gets stolen, it stops working soon
 export const ACCESS_TTL_SECONDS = 15 * 60;
 // Refresh token keeps the user logged in for a week

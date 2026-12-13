@@ -4,12 +4,25 @@ import cookieParser from 'cookie-parser';
 import { pool } from './db/pool.js';
 import { authRouter } from './auth/auth.routes.js';
 import { HttpError } from './utils/http-error.js';
+import { TRUST_PROXY_HOPS } from './config.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Render puts a proxy in front of the app; needed for real client IP in rate limiting
-app.set('trust proxy', 1);
+// Real client IP for rate limiting: trust X-Forwarded-For only from our own proxies (0 = none)
+app.set('trust proxy', TRUST_PROXY_HOPS);
+// Don't advertise the framework
+app.disable('x-powered-by');
+
+// Basic security headers for every response
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  });
+  next();
+});
 
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
@@ -34,6 +47,16 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   // Broken JSON in request body
   if (err.type === 'entity.parse.failed') {
     res.status(400).json({ error: 'Некоректний JSON' });
+    return;
+  }
+  // Body over the size limit
+  if (err.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Запит занадто великий' });
+    return;
+  }
+  // Other client errors from body-parser (bad charset, encoding...): their status, no stack in logs
+  if (typeof err.status === 'number' && err.status >= 400 && err.status < 500) {
+    res.status(err.status).json({ error: 'Некоректний запит' });
     return;
   }
   console.error(err);
