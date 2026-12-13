@@ -2,6 +2,7 @@ import argon2 from 'argon2';
 import { pool } from '../db/pool.js';
 import { TERMS_VERSION } from '../config.js';
 import { HttpError } from '../utils/http-error.js';
+import { withHashSlot } from '../utils/hash-limiter.js';
 import type { LoginInput, RegisterInput } from './auth.schemas.js';
 
 export type AuthUser = {
@@ -23,7 +24,7 @@ function getDummyHash(): Promise<string> {
 }
 
 export async function registerUser(input: RegisterInput): Promise<AuthUser> {
-  const passwordHash = await argon2.hash(input.password);
+  const passwordHash = await withHashSlot(() => argon2.hash(input.password));
 
   try {
     const { rows } = await pool.query<AuthUser>(
@@ -52,7 +53,7 @@ export async function loginUser(input: LoginInput): Promise<AuthUser> {
   const user = rows[0];
 
   const hash = user ? user.password_hash : await getDummyHash();
-  const passwordOk = await argon2.verify(hash, input.password);
+  const passwordOk = await withHashSlot(() => argon2.verify(hash, input.password));
 
   // Same message for wrong phone and wrong password on purpose
   if (!user || !passwordOk) {
