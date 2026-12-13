@@ -116,9 +116,55 @@ CREATE UNIQUE INDEX offers_copied_from_uq ON offers (copied_from_offer_id)
 CREATE TRIGGER offers_set_updated_at BEFORE UPDATE ON offers
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TYPE reservation_status AS ENUM ('pending_payment', 'payment_failed', 'active',
+                                        'picked_up', 'cancelled', 'expired');
+CREATE TYPE cancel_reason      AS ENUM ('buyer', 'venue_unavailable', 'admin');
+
+CREATE TABLE reservations (
+  id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  offer_id        bigint             NOT NULL,
+  venue_id        bigint             NOT NULL,
+  buyer_id        bigint             NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+  quantity        integer            NOT NULL,             -- no upper limit, checked against qty_left in code
+  code            char(4)            NOT NULL,             -- pickup code shown to buyer
+  status          reservation_status NOT NULL DEFAULT 'pending_payment',
+  unit_price_kop  integer            NOT NULL,             -- price snapshot at booking time
+  total_kop       integer            NOT NULL,
+  pay_until       timestamptz        NOT NULL,             -- created_at + 15 min payment hold
+  expires_at      timestamptz        NOT NULL,             -- pickup_until + 15 min grace (no-show after this)
+  created_at      timestamptz        NOT NULL DEFAULT now(),
+  paid_at         timestamptz,
+  picked_up_at    timestamptz,
+  picked_up_by    bigint REFERENCES users (id) ON DELETE SET NULL,
+  cancelled_at    timestamptz,
+  cancel_reason   cancel_reason,
+  CONSTRAINT reservations_offer_venue_fk FOREIGN KEY (offer_id, venue_id)
+    REFERENCES offers (id, venue_id) ON DELETE RESTRICT,
+  CONSTRAINT reservations_qty_chk       CHECK (quantity >= 1),
+  CONSTRAINT reservations_code_chk      CHECK (code ~ '^[0-9]{4}$'),
+  CONSTRAINT reservations_money_chk     CHECK (unit_price_kop > 0 AND total_kop = unit_price_kop * quantity),
+  CONSTRAINT reservations_hold_chk      CHECK (pay_until <= created_at + interval '15 minutes'),
+  CONSTRAINT reservations_deadline_chk  CHECK (pay_until <= expires_at),
+  CONSTRAINT reservations_paid_chk      CHECK ((status IN ('pending_payment', 'payment_failed')) = (paid_at IS NULL)),
+  CONSTRAINT reservations_picked_chk    CHECK ((status = 'picked_up') = (picked_up_at IS NOT NULL)),
+  CONSTRAINT reservations_cancelled_chk CHECK ((status = 'cancelled') = (cancelled_at IS NOT NULL
+                                                                         AND cancel_reason IS NOT NULL))
+);
+-- code is unique among "live" reservations of one venue
+CREATE UNIQUE INDEX reservations_live_code_uq ON reservations (venue_id, code)
+  WHERE status IN ('pending_payment', 'active');
+CREATE INDEX reservations_buyer_idx  ON reservations (buyer_id, created_at DESC);
+CREATE INDEX reservations_venue_idx  ON reservations (venue_id, created_at DESC);
+CREATE INDEX reservations_offer_idx  ON reservations (offer_id);
+-- fast lookups for cron/lazy expiry and the "max 2 unpaid" check
+CREATE INDEX reservations_pay_idx    ON reservations (buyer_id, pay_until) WHERE status = 'pending_payment';
+CREATE INDEX reservations_expire_idx ON reservations (expires_at)          WHERE status = 'active';
+
 
 -- Down Migration
 -- Drop in reverse order: children before parents.
+DROP TABLE IF EXISTS reservations;
+DROP TYPE  IF EXISTS cancel_reason, reservation_status;
 DROP TABLE IF EXISTS offers;
 DROP TYPE  IF EXISTS offer_status, offer_category;
 DROP TABLE IF EXISTS venue_members, venues;
