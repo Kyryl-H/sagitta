@@ -227,9 +227,60 @@ CREATE INDEX payments_payout_idx  ON payments (payout_id)           WHERE payout
 CREATE TRIGGER payments_set_updated_at BEFORE UPDATE ON payments
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TYPE donation_status AS ENUM ('offered', 'accepted', 'expired');
+
+CREATE TABLE funds (
+  id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id        bigint      NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+  name           text        NOT NULL,
+  address        text,
+  phone          text        NOT NULL,
+  description    text,
+  status         org_status  NOT NULL DEFAULT 'pending',
+  reject_reason  text,
+  verified_at    timestamptz,
+  verified_by    bigint REFERENCES users (id) ON DELETE SET NULL,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT funds_user_uq      UNIQUE (user_id),
+  CONSTRAINT funds_rejected_chk CHECK (status <> 'rejected' OR reject_reason IS NOT NULL),
+  CONSTRAINT funds_verified_chk CHECK (status <> 'verified' OR verified_at IS NOT NULL)
+);
+CREATE INDEX funds_status_idx ON funds (status);
+
+CREATE TRIGGER funds_set_updated_at BEFORE UPDATE ON funds
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- Leftovers offered to funds; first fund to accept gets them
+CREATE TABLE donations (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  offer_id      bigint          NOT NULL,
+  venue_id      bigint          NOT NULL,
+  fund_id       bigint REFERENCES funds (id) ON DELETE RESTRICT,
+  quantity      integer         NOT NULL,
+  status        donation_status NOT NULL DEFAULT 'offered',
+  pickup_until  timestamptz     NOT NULL,
+  note          text,
+  created_by    bigint REFERENCES users (id) ON DELETE SET NULL,
+  accepted_by   bigint REFERENCES users (id) ON DELETE SET NULL,
+  created_at    timestamptz     NOT NULL DEFAULT now(),
+  accepted_at   timestamptz,
+  CONSTRAINT donations_offer_venue_fk FOREIGN KEY (offer_id, venue_id)
+    REFERENCES offers (id, venue_id) ON DELETE RESTRICT,
+  CONSTRAINT donations_offer_uq   UNIQUE (offer_id),
+  CONSTRAINT donations_qty_chk    CHECK (quantity > 0),
+  CONSTRAINT donations_pickup_chk CHECK (pickup_until > created_at),
+  CONSTRAINT donations_accept_chk CHECK ((status = 'accepted') = (fund_id IS NOT NULL AND accepted_at IS NOT NULL))
+);
+CREATE INDEX donations_open_idx  ON donations (pickup_until)             WHERE status = 'offered';
+CREATE INDEX donations_fund_idx  ON donations (fund_id, accepted_at DESC) WHERE fund_id IS NOT NULL;
+CREATE INDEX donations_venue_idx ON donations (venue_id, created_at DESC);
+
 
 -- Down Migration
 -- Drop in reverse order: children before parents.
+DROP TABLE IF EXISTS donations, funds;
+DROP TYPE  IF EXISTS donation_status;
 DROP TABLE IF EXISTS payments, venue_payouts;
 DROP TYPE  IF EXISTS payout_status, refund_status, payment_status, payment_provider;
 DROP TABLE IF EXISTS reservations;
