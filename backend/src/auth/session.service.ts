@@ -14,6 +14,14 @@ const REUSE_GRACE_SECONDS = 10;
 
 const SESSION_EXPIRED = 'Сесія закінчилась, увійдіть знову';
 
+// Thrown when another request rotated the same token a moment ago (two tabs at once).
+// Not theft and not a logout: the caller must keep the cookies the winner has just set.
+export class RefreshRaceError extends HttpError {
+  constructor() {
+    super(409, 'Сесію вже оновлено, повторіть запит');
+  }
+}
+
 // Saves a refresh token row and returns a fresh pair of tokens + id of the new row
 async function issueTokens(
   db: PoolClient | typeof pool,
@@ -50,6 +58,7 @@ export async function rotateSession(refreshToken: string | undefined, userAgent?
     // FOR UPDATE: two parallel refreshes with the same token wait for each other
     const { rows } = await client.query(
       `SELECT rt.revoked_at,
+              rt.replaced_by,
               rt.revoked_at > now() - make_interval(secs => $2) AS recently_revoked,
               rt.expires_at < now() AS expired,
               u.id, u.name, u.phone, u.role, u.token_version
@@ -67,15 +76,22 @@ export async function rotateSession(refreshToken: string | undefined, userAgent?
     }
 
     if (row.revoked_at) {
-      if (!row.recently_revoked) {
-        // Token was already used long ago -> someone copied it.
-        // Kill every session of this user, the real owner will just log in again.
-        await client.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [row.id]);
-        await client.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [row.id]);
-        await client.query('COMMIT');
-      } else {
+      // Revoked without a successor = logout (or an earlier theft reaction): the session
+      // is simply over. Mass revoke here would let one stale cookie log out every device.
+      if (!row.replaced_by) {
         await client.query('ROLLBACK');
+        throw new HttpError(401, SESSION_EXPIRED);
       }
+      // Rotated a moment ago: parallel refresh from another tab
+      if (row.recently_revoked) {
+        await client.query('ROLLBACK');
+        throw new RefreshRaceError();
+      }
+      // Rotated long ago and used again -> someone copied it.
+      // Kill every session of this user, the real owner will just log in again.
+      await client.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [row.id]);
+      await client.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [row.id]);
+      await client.query('COMMIT');
       throw new HttpError(401, SESSION_EXPIRED);
     }
 
