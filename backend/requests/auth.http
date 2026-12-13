@@ -1,0 +1,48 @@
+### Manual checks for auth (VS Code "REST Client" extension or copy to Postman)
+@base = http://localhost:3000/api/auth
+
+### Register buyer
+POST {{base}}/register
+Content-Type: application/json
+
+{
+  "name": "Кирил",
+  "phone": "067 123 45 67",
+  "password": "supersecret1",
+  "termsAccepted": true
+}
+
+### Register with bad data -> 400 with fields
+POST {{base}}/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "phone": "12345",
+  "password": "123",
+  "termsAccepted": false
+}
+
+### Login
+POST {{base}}/login
+Content-Type: application/json
+
+{
+  "phone": "+380671234567",
+  "password": "supersecret1"
+}
+
+### Wrong password -> 401
+POST {{base}}/login
+Content-Type: application/json
+
+{
+  "phone": "+380671234567",
+  "password": "wrong"
+}
+
+### Refresh tokens (send after login; cookies are reused automatically)
+POST {{base}}/refresh
+
+### Logout
+POST {{base}}/logout
