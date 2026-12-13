@@ -75,9 +75,52 @@ CREATE TABLE venue_members (
 );
 CREATE INDEX venue_members_venue_idx ON venue_members (venue_id);
 
+CREATE TYPE offer_category AS ENUM ('bakery', 'ready_meal', 'dessert', 'groceries', 'drinks', 'other');
+CREATE TYPE offer_status   AS ENUM ('active', 'withdrawn', 'expired', 'donated');
+
+CREATE TABLE offers (
+  id                    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  venue_id              bigint         NOT NULL REFERENCES venues (id) ON DELETE RESTRICT,
+  title                 text           NOT NULL,
+  description           text,
+  category              offer_category NOT NULL,
+  photo_url             text,
+  price_kop             integer        NOT NULL,           -- money in kopecks, never float
+  old_price_kop         integer        NOT NULL,
+  qty_total             integer        NOT NULL,           -- pieces or portions
+  qty_left              integer        NOT NULL,
+  pickup_from           timestamptz    NOT NULL,
+  pickup_until          timestamptz    NOT NULL,
+  status                offer_status   NOT NULL DEFAULT 'active',
+  copied_from_offer_id  bigint REFERENCES offers (id) ON DELETE SET NULL,
+  created_by            bigint REFERENCES users (id) ON DELETE SET NULL,
+  created_at            timestamptz    NOT NULL DEFAULT now(),
+  updated_at            timestamptz    NOT NULL DEFAULT now(),
+  CONSTRAINT offers_id_venue_uq   UNIQUE (id, venue_id),   -- target for composite FKs below
+  CONSTRAINT offers_title_chk     CHECK (length(btrim(title)) BETWEEN 1 AND 120),
+  CONSTRAINT offers_price_chk     CHECK (price_kop > 0 AND old_price_kop > price_kop),
+  CONSTRAINT offers_qty_total_chk CHECK (qty_total BETWEEN 1 AND 999),
+  CONSTRAINT offers_qty_left_chk  CHECK (qty_left BETWEEN 0 AND qty_total),
+  CONSTRAINT offers_donated_chk   CHECK (status <> 'donated' OR qty_left = 0),
+  -- pickup window: from < until, and no more than 24 hours ahead
+  CONSTRAINT offers_window_chk    CHECK (pickup_from < pickup_until),
+  CONSTRAINT offers_horizon_chk   CHECK (pickup_until > created_at
+                                         AND pickup_until <= created_at + interval '24 hours')
+);
+CREATE INDEX offers_active_idx        ON offers (pickup_until) WHERE status = 'active';
+CREATE INDEX offers_venue_created_idx ON offers (venue_id, created_at DESC);
+-- "repeat yesterday": an offer can be copied only once (double-click protection)
+CREATE UNIQUE INDEX offers_copied_from_uq ON offers (copied_from_offer_id)
+  WHERE copied_from_offer_id IS NOT NULL;
+
+CREATE TRIGGER offers_set_updated_at BEFORE UPDATE ON offers
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 
 -- Down Migration
 -- Drop in reverse order: children before parents.
+DROP TABLE IF EXISTS offers;
+DROP TYPE  IF EXISTS offer_status, offer_category;
 DROP TABLE IF EXISTS venue_members, venues;
 DROP TYPE  IF EXISTS venue_member_role, org_status;
 DROP TABLE IF EXISTS users;
