@@ -42,7 +42,11 @@ Content-Type: application/json
 }
 
 ### Refresh tokens (send after login; cookies are reused automatically)
+# 204 = new cookies; 409 = another tab refreshed a moment ago, just retry; 401 = log in again
 POST {{base}}/refresh
+
+### Current user (401 after logout everywhere / theft detection)
+GET {{base}}/me
 
 ### Logout
 POST {{base}}/logout

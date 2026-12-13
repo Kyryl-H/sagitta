@@ -35,7 +35,11 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   phone,
-  password: z.string({ error: 'Вкажіть пароль' }).min(1, 'Вкажіть пароль'),
+  // Same max as on register: a 100 KB "password" would only waste argon2 time
+  password: z
+    .string({ error: 'Вкажіть пароль' })
+    .min(1, 'Вкажіть пароль')
+    .max(128, 'Пароль занадто довгий'),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
