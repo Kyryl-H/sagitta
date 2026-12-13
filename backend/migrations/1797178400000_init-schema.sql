@@ -32,9 +32,54 @@ CREATE TABLE users (
 CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON users
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TYPE org_status        AS ENUM ('pending', 'verified', 'rejected', 'archived');
+CREATE TYPE venue_member_role AS ENUM ('owner', 'manager', 'staff');
+
+CREATE TABLE venues (
+  id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name                 text             NOT NULL,
+  address              text             NOT NULL,
+  lat                  double precision NOT NULL,
+  lng                  double precision NOT NULL,
+  phone                text             NOT NULL,
+  opening_hours        text             NOT NULL,
+  photo_url            text,                               -- optional, Cloudinary
+  payout_iban          text,
+  quality_accepted_at  timestamptz      NOT NULL,          -- venue accepted food quality rules
+  status               org_status       NOT NULL DEFAULT 'pending',
+  reject_reason        text,
+  verified_at          timestamptz,
+  verified_by          bigint REFERENCES users (id) ON DELETE SET NULL,
+  created_at           timestamptz      NOT NULL DEFAULT now(),
+  updated_at           timestamptz      NOT NULL DEFAULT now(),
+  CONSTRAINT venues_name_chk     CHECK (length(btrim(name)) BETWEEN 1 AND 100),
+  CONSTRAINT venues_lat_chk      CHECK (lat BETWEEN -90 AND 90),
+  CONSTRAINT venues_lng_chk      CHECK (lng BETWEEN -180 AND 180),
+  CONSTRAINT venues_phone_chk    CHECK (phone ~ '^\+380[0-9]{9}$'),
+  CONSTRAINT venues_iban_chk     CHECK (payout_iban IS NULL OR payout_iban ~ '^UA[0-9]{27}$'),
+  CONSTRAINT venues_rejected_chk CHECK (status <> 'rejected' OR reject_reason IS NOT NULL),
+  CONSTRAINT venues_verified_chk CHECK (status <> 'verified' OR verified_at IS NOT NULL)
+);
+CREATE INDEX venues_status_idx ON venues (status);
+
+CREATE TRIGGER venues_set_updated_at BEFORE UPDATE ON venues
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- Who can manage a venue (owner/manager/staff); many-to-many users <-> venues
+CREATE TABLE venue_members (
+  user_id     bigint            NOT NULL REFERENCES users (id)  ON DELETE CASCADE,
+  venue_id    bigint            NOT NULL REFERENCES venues (id) ON DELETE CASCADE,
+  role        venue_member_role NOT NULL DEFAULT 'owner',
+  created_at  timestamptz       NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, venue_id)
+);
+CREATE INDEX venue_members_venue_idx ON venue_members (venue_id);
+
 
 -- Down Migration
 -- Drop in reverse order: children before parents.
+DROP TABLE IF EXISTS venue_members, venues;
+DROP TYPE  IF EXISTS venue_member_role, org_status;
 DROP TABLE IF EXISTS users;
 DROP TYPE  IF EXISTS user_role;
 DROP FUNCTION IF EXISTS set_updated_at();
