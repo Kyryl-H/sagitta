@@ -160,9 +160,78 @@ CREATE INDEX reservations_offer_idx  ON reservations (offer_id);
 CREATE INDEX reservations_pay_idx    ON reservations (buyer_id, pay_until) WHERE status = 'pending_payment';
 CREATE INDEX reservations_expire_idx ON reservations (expires_at)          WHERE status = 'active';
 
+CREATE TYPE payment_provider AS ENUM ('wayforpay', 'monobank');
+CREATE TYPE payment_status   AS ENUM ('pending', 'succeeded', 'failed', 'expired');
+CREATE TYPE refund_status    AS ENUM ('pending', 'succeeded', 'failed');
+CREATE TYPE payout_status    AS ENUM ('pending', 'paid');
+
+-- Weekly payout to a venue (10% commission, min 5 UAH per payment)
+CREATE TABLE venue_payouts (
+  id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  venue_id        bigint        NOT NULL REFERENCES venues (id) ON DELETE RESTRICT,
+  period_start    date          NOT NULL,
+  period_end      date          NOT NULL,
+  payments_count  integer       NOT NULL,
+  gross_kop       integer       NOT NULL,
+  commission_kop  integer       NOT NULL,
+  net_kop         integer       NOT NULL,
+  status          payout_status NOT NULL DEFAULT 'pending',
+  paid_at         timestamptz,
+  paid_by         bigint REFERENCES users (id) ON DELETE SET NULL,
+  reference       text,
+  created_at      timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT venue_payouts_period_uq  UNIQUE (venue_id, period_start),
+  CONSTRAINT venue_payouts_period_chk CHECK (period_end > period_start),
+  CONSTRAINT venue_payouts_money_chk  CHECK (payments_count > 0 AND gross_kop > 0
+                                             AND commission_kop BETWEEN 0 AND gross_kop
+                                             AND net_kop = gross_kop - commission_kop),
+  CONSTRAINT venue_payouts_paid_chk   CHECK ((status = 'paid') = (paid_at IS NOT NULL))
+);
+CREATE INDEX venue_payouts_status_idx ON venue_payouts (status, period_start);
+
+-- One payment per reservation; marked succeeded only by a verified webhook
+CREATE TABLE payments (
+  id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  reservation_id       bigint           NOT NULL REFERENCES reservations (id) ON DELETE RESTRICT,
+  provider             payment_provider NOT NULL,
+  external_id          text,                               -- orderReference at the provider
+  amount_kop           integer          NOT NULL,
+  commission_kop       integer          NOT NULL,
+  currency             char(3)          NOT NULL DEFAULT 'UAH',
+  status               payment_status   NOT NULL DEFAULT 'pending',
+  paid_at              timestamptz,
+  refund_status        refund_status,
+  refund_requested_at  timestamptz,
+  refunded_at          timestamptz,
+  refund_external_id   text,
+  refund_error         text,
+  payout_id            bigint REFERENCES venue_payouts (id) ON DELETE RESTRICT,
+  webhook_payload      jsonb,
+  webhook_received_at  timestamptz,
+  created_at           timestamptz      NOT NULL DEFAULT now(),
+  updated_at           timestamptz      NOT NULL DEFAULT now(),
+  CONSTRAINT payments_reservation_uq UNIQUE (reservation_id),
+  CONSTRAINT payments_external_uq    UNIQUE (provider, external_id),  -- webhook idempotency
+  CONSTRAINT payments_currency_chk   CHECK (currency = 'UAH'),
+  CONSTRAINT payments_money_chk      CHECK (amount_kop > 0 AND commission_kop BETWEEN 0 AND amount_kop),
+  CONSTRAINT payments_paid_chk       CHECK ((status = 'succeeded') = (paid_at IS NOT NULL)),
+  CONSTRAINT payments_refund_chk     CHECK (refund_status IS NULL
+                                            OR (status = 'succeeded' AND refund_requested_at IS NOT NULL)),
+  CONSTRAINT payments_refunded_chk   CHECK ((refund_status IS NOT DISTINCT FROM 'succeeded') = (refunded_at IS NOT NULL)),
+  CONSTRAINT payments_payout_chk     CHECK (payout_id IS NULL OR (status = 'succeeded' AND refund_status IS NULL))
+);
+CREATE INDEX payments_pending_idx ON payments (created_at)          WHERE status = 'pending';
+CREATE INDEX payments_refund_idx  ON payments (refund_requested_at) WHERE refund_status IN ('pending', 'failed');
+CREATE INDEX payments_payout_idx  ON payments (payout_id)           WHERE payout_id IS NOT NULL;
+
+CREATE TRIGGER payments_set_updated_at BEFORE UPDATE ON payments
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 
 -- Down Migration
 -- Drop in reverse order: children before parents.
+DROP TABLE IF EXISTS payments, venue_payouts;
+DROP TYPE  IF EXISTS payout_status, refund_status, payment_status, payment_provider;
 DROP TABLE IF EXISTS reservations;
 DROP TYPE  IF EXISTS cancel_reason, reservation_status;
 DROP TABLE IF EXISTS offers;
