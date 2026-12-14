@@ -1,21 +1,18 @@
-import express from 'express';
-import cors from 'cors';
-import { PrismaClient } from '@prisma/client';
 import 'dotenv/config';
+import express from 'express';
+import { pool } from './db/pool.js';
 
 const app = express();
-const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
 app.use(express.json());
 
 app.get('/health', async (req, res) => {
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await pool.query('SELECT 1');
     res.json({ status: 'ok', db: 'connected' });
   } catch (err) {
-    res.status(500).json({ status: 'err', db: 'disconnected' });
+    res.status(500).json({ status: 'error', db: 'disconnected' });
   }
 });
 
