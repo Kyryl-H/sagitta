@@ -3,6 +3,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cookieParser from 'cookie-parser';
 import { pool } from './db/pool.js';
 import { authRouter } from './auth/auth.routes.js';
+import { venueRouter } from './venues/venue.routes.js';
+import { adminRouter } from './admin/admin.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
 
@@ -37,6 +39,8 @@ app.get('/health', async (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/venues', venueRouter);
+app.use('/api/admin', adminRouter);
 
 // Express 5 passes errors from async handlers here automatically
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
