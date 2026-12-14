@@ -6,14 +6,14 @@
 
 ## Стек
 
-| Шар | Технології |
-| --- | --- |
-| Сторінки | EJS-шаблони на сервері, HTML + CSS (Pico.css), чистий JS у браузері |
-| Бекенд | Node.js, Express 5, TypeScript |
-| База даних | PostgreSQL (Neon), драйвер `pg`, міграції `node-pg-migrate` |
-| Авторизація | `bcrypt`, JWT у cookie `httpOnly`, `zod`, `helmet`, `express-rate-limit` |
-| Інтеграції | WayForPay (тестовий режим), Cloudinary (фото), Leaflet + OpenStreetMap (карта) |
-| Хостинг | Render; зовнішній пінгер `/health` |
+| Шар         | Технології                                                                        |
+| ----------- | --------------------------------------------------------------------------------- |
+| Сторінки    | EJS-шаблони на сервері, HTML + CSS (Pico.css), чистий JS у браузері               |
+| Бекенд      | Node.js, Express 5, TypeScript                                                    |
+| База даних  | PostgreSQL (Neon), драйвер `pg`, міграції `node-pg-migrate`                       |
+| Авторизація | `argon2` (паролі), JWT у cookie `httpOnly`, `zod`, `helmet`, `express-rate-limit` |
+| Інтеграції  | WayForPay (тестовий режим), Cloudinary (фото), Leaflet + OpenStreetMap (карта)    |
+| Хостинг     | Render; зовнішній пінгер `/health`                                                |
 
 Чому саме так — у [docs/adr/ADR-001-stack.md](docs/adr/ADR-001-stack.md).
 
@@ -44,26 +44,26 @@ npm run dev               # http://localhost:3000
 
 Перевірка: `http://localhost:3000/health` → `{"status":"ok","db":"connected"}`.
 
-| Команда | Що робить |
-| --- | --- |
-| `npm run dev` | Запуск із перезавантаженням (`tsx watch`) |
-| `npm run build` | Збірка TypeScript у `dist/` |
-| `npm start` | Запуск зібраної версії (`node dist/index.js`) |
-| `npm run migrate` | Застосувати міграції *(з'явиться в Спринті 1)* |
-| `npm run seed` | Демо-дані Житомира *(з'явиться в Спринті 1)* |
-| `npm run fake-webhook <id> success\|fail` | Імітація вебхука оплати локально *(з'явиться в Спринті 1)* |
+| Команда                                   | Що робить                                                  |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                             | Запуск із перезавантаженням (`tsx watch`)                  |
+| `npm run build`                           | Збірка TypeScript у `dist/`                                |
+| `npm start`                               | Запуск зібраної версії (`node dist/index.js`)              |
+| `npm run migrate`                         | Застосувати міграції _(з'явиться в Спринті 1)_             |
+| `npm run seed`                            | Демо-дані Житомира _(з'явиться в Спринті 1)_               |
+| `npm run fake-webhook <id> success\|fail` | Імітація вебхука оплати локально _(з'явиться в Спринті 1)_ |
 
 ### Змінні середовища
 
-| Змінна | Для чого |
-| --- | --- |
-| `DATABASE_URL` | Neon, pooled-підключення для застосунку |
-| `DATABASE_URL_DIRECT` | Neon, пряме підключення для міграцій |
-| `JWT_SECRET` | Підпис токенів сесії |
-| `WFP_MERCHANT_ACCOUNT`, `WFP_SECRET_KEY`, `WFP_DOMAIN` | WayForPay |
-| `CLOUDINARY_URL` | Завантаження фото |
-| `APP_URL` | Адреса сайту для повернення з оплати й вебхука |
-| `PORT`, `NODE_ENV`, `TZ=Europe/Kyiv` | Порт, режим, часовий пояс |
+| Змінна                                                 | Для чого                                       |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| `DATABASE_URL`                                         | Neon, pooled-підключення для застосунку        |
+| `DATABASE_URL_DIRECT`                                  | Neon, пряме підключення для міграцій           |
+| `JWT_SECRET`                                           | Підпис токенів сесії                           |
+| `WFP_MERCHANT_ACCOUNT`, `WFP_SECRET_KEY`, `WFP_DOMAIN` | WayForPay                                      |
+| `CLOUDINARY_URL`                                       | Завантаження фото                              |
+| `APP_URL`                                              | Адреса сайту для повернення з оплати й вебхука |
+| `PORT`, `NODE_ENV`, `TZ=Europe/Kyiv`                   | Порт, режим, часовий пояс                      |
 
 `.env` ніколи не комітимо. У репозиторії лише `.env.example` із заглушками.
 
@@ -80,15 +80,15 @@ npm run dev               # http://localhost:3000
 ## Посилання
 
 - Сайт (Render): https://izhyk.onrender.com · перевірка: https://izhyk.onrender.com/health
-- Дошка задач: `[вставити URL GitHub Projects]`
-- Прототип у Figma: `[вставити URL]`
+- Дошка задач: `https://github.com/Kyryl-H/sagitta/issues`
+- Прототип у Figma: `https://www.figma.com/design/7TCJbOvFelUORCGq3zUxZu/%D0%87%D0%B6%D0%B8%D0%BA-%E2%80%94-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82-%D1%81%D0%B0%D0%B9%D1%82%D1%83?node-id=0-1&t=oRM0CqRtMGPerQFH-1`
 - Архітектура: [docs/architecture.png](docs/architecture.png) · модель даних: [docs/erd.md](docs/erd.md)
 
 ## Команда
 
-| Хто | Роль |
-| --- | --- |
-| Кирил | Team Lead / Backend |
-| Віка | UX/UI / Frontend |
-| Ліза | Product Owner |
-| Максим | Маркетинг |
+| Хто    | Роль                |
+| ------ | ------------------- |
+| Кирил  | Team Lead / Backend |
+| Віка   | UX/UI / Frontend    |
+| Ліза   | Product Owner       |
+| Максим | Маркетинг           |
