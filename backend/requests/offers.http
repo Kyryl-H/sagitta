@@ -1,0 +1,80 @@
+### Manual checks for offers (REST Client). The venue must be "verified" first:
+### POST /api/admin/venues/1/verify as admin (see venues.http), then log in as the venue owner.
+@auth = http://localhost:3000/api/auth
+@base = http://localhost:3000/api/venues
+
+### 1. Login as the venue owner
+POST {{auth}}/login
+Content-Type: application/json
+
+{ "phone": "+380631112233", "password": "venuepass123" }
+
+### 2. Create an offer without a photo (JSON also works) -> 201
+### Times without a zone are Kyiv time; change the date to today
+POST {{base}}/1/offers
+Content-Type: application/json
+
+{
+  "title": "Круасани з маслом",
+  "description": "Свіжі, з ранку",
+  "category": "bakery",
+  "price": "25,50",
+  "oldPrice": "60",
+  "quantity": 6,
+  "pickupUntil": "2026-12-14T21:00"
+}
+
+### 3. Create an offer with a photo (multipart) -> 201, photoUrl from Cloudinary
+### Put any small croissant.jpg next to this file
+POST {{base}}/1/offers
+Content-Type: multipart/form-data; boundary=----izhyk
+
+------izhyk
+Content-Disposition: form-data; name="title"
+
+Сирники
+------izhyk
+Content-Disposition: form-data; name="category"
+
+ready_meal
+------izhyk
+Content-Disposition: form-data; name="price"
+
+45
+------izhyk
+Content-Disposition: form-data; name="oldPrice"
+
+90
+------izhyk
+Content-Disposition: form-data; name="quantity"
+
+4
+------izhyk
+Content-Disposition: form-data; name="pickupUntil"
+
+2026-12-14T21:30
+------izhyk
+Content-Disposition: form-data; name="photo"; filename="croissant.jpg"
+Content-Type: image/jpeg
+
+< ./croissant.jpg
+------izhyk--
+
+### 4. Bad data -> 400 with fields: old price lower, time in the past, unknown category
+POST {{base}}/1/offers
+Content-Type: application/json
+
+{
+  "title": "",
+  "category": "pizza",
+  "price": "100",
+  "oldPrice": "50",
+  "quantity": 0,
+  "pickupUntil": "2026-12-01T10:00"
+}
+
+### 5. Offers of my venue
+GET {{base}}/1/offers
+
+### 6. Someone else's venue -> 404, venue on moderation -> 403
+GET {{base}}/999/offers

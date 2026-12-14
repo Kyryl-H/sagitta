@@ -6,3 +6,6 @@ dist/
 build/
 .DS_Store
 *.log
+
+# Local test photos for requests/*.http (e.g. croissant.jpg)
+backend/requests/*.jpg
