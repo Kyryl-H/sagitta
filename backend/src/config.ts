@@ -1,0 +1,33 @@
+// Settings that come from .env. Fail fast on startup if something required is missing.
+
+const required = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
+for (const name of required) {
+  if (!process.env[name]) {
+    throw new Error(`${name} is not set in .env`);
+  }
+}
+
+// Two different secrets: a leaked access secret can't be used to forge refresh tokens
+export const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET;
+export const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+export const IS_PROD = process.env.NODE_ENV === 'production';
+
+// How many proxies sit in front of the app. Only these may set X-Forwarded-For,
+// otherwise a client can fake its IP and dodge rate limits.
+// Locally there is no proxy, so the header is ignored. On Render: 1 (override with TRUST_PROXY).
+export const TRUST_PROXY_HOPS = process.env.TRUST_PROXY
+  ? Number(process.env.TRUST_PROXY)
+  : IS_PROD
+    ? 1
+    : 0;
+if (!Number.isInteger(TRUST_PROXY_HOPS) || TRUST_PROXY_HOPS < 0) {
+  throw new Error('TRUST_PROXY must be a non-negative integer');
+}
+
+// Access token is short: if it gets stolen, it stops working soon
+export const ACCESS_TTL_SECONDS = 15 * 60;
+// Refresh token keeps the user logged in for a week
+export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+// Bump this when terms/privacy policy text changes
+export const TERMS_VERSION = '2026-12';
