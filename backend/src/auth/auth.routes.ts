@@ -1,12 +1,13 @@
 import { Router, type Request } from 'express';
 import rateLimit from 'express-rate-limit';
-import { fieldErrors, loginSchema, registerSchema } from './auth.schemas.js';
+import { loginSchema, registerSchema } from './auth.schemas.js';
 import { loginUser, registerUser, type AuthUser } from './auth.service.js';
 import { RefreshRaceError, endSession, rotateSession, startSession } from './session.service.js';
 import { REFRESH_COOKIE, clearAuthCookies, setAuthCookies } from './token.js';
 import { HttpError } from '../utils/http-error.js';
 import { pool } from '../db/pool.js';
 import { normalizePhone } from '../utils/phone.js';
+import { fieldErrors } from '../utils/validation.js';
 import { requireFreshAuth, type CurrentUser } from './auth.middleware.js';
 
 export const authRouter = Router();
