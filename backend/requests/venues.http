@@ -1,0 +1,83 @@
+### Manual checks for venue onboarding (REST Client). Run top to bottom.
+@auth = http://localhost:3000/api/auth
+@base = http://localhost:3000/api/venues
+@admin = http://localhost:3000/api/admin
+
+### 1. Register a venue owner (409 if already registered -> use login below)
+POST {{auth}}/register
+Content-Type: application/json
+
+{
+  "name": "Олена, кав'ярня",
+  "phone": "063 111 22 33",
+  "password": "venuepass123",
+  "role": "venue",
+  "termsAccepted": true
+}
+
+### 1b. Login as the venue owner
+POST {{auth}}/login
+Content-Type: application/json
+
+{ "phone": "+380631112233", "password": "venuepass123" }
+
+### 2. Create a venue -> 201, status "pending"
+POST {{base}}
+Content-Type: application/json
+
+{
+  "name": "Кав'ярня «Ранок»",
+  "address": "вул. Київська, 15, Житомир",
+  "lat": 50.2547,
+  "lng": 28.6587,
+  "phone": "063 111 22 33",
+  "openingHours": "Пн–Нд 08:00–21:00",
+  "qualityAccepted": true
+}
+
+### 3. Bad data -> 400: point in Kyiv, bad IBAN, no checkbox
+POST {{base}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "Київ",
+  "lat": 50.45,
+  "lng": 30.52,
+  "phone": "123",
+  "openingHours": "",
+  "payoutIban": "UA00 0000 0000 0000 0000 0000 0000 0",
+  "qualityAccepted": false
+}
+
+### 4. My venues (with status and rejectReason)
+GET {{base}}/mine
+
+### 5. One venue: own id -> 200, someone else's or missing -> 404
+GET {{base}}/1
+
+### 6. Buyer tries to create a venue -> 403 (login as buyer from auth.http first)
+# POST {{base}} with the body from step 2
+
+### ---------- Moderation ----------
+### Make yourself admin once, in Neon SQL Editor (dev branch):
+###   UPDATE users SET role = 'admin' WHERE phone = '+380671234567';
+### then log in again so the new role gets into the token.
+
+### 7. Login as admin
+POST {{auth}}/login
+Content-Type: application/json
+
+{ "phone": "+380671234567", "password": "supersecret1" }
+
+### 8. Moderation queue
+GET {{admin}}/venues?status=pending
+
+### 9. Reject with a reason (only from "pending")
+POST {{admin}}/venues/1/reject
+Content-Type: application/json
+
+{ "reason": "Адреса не збігається з точкою на карті" }
+
+### 10. Verify (from "pending" or "rejected")
+POST {{admin}}/venues/1/verify
