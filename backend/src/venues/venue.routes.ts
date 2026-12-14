@@ -4,6 +4,7 @@ import { HttpError } from '../utils/http-error.js';
 import { fieldErrors } from '../utils/validation.js';
 import { createVenueSchema } from './venue.schemas.js';
 import { createVenue, getVenue, listMyVenues } from './venue.service.js';
+import { offerRouter } from '../offers/offer.routes.js';
 
 export const venueRouter = Router();
 
@@ -31,3 +32,6 @@ venueRouter.get('/:venueId', requireApiRole('venue', 'admin'), venueAccess(), as
   const { id, memberRole } = res.locals.venue as CurrentVenue;
   res.json({ venue: { ...(await getVenue(id, memberRole)), memberRole } });
 });
+
+// /api/venues/:venueId/offers — products of the venue
+venueRouter.use('/:venueId/offers', offerRouter);
