@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { loginSchema, registerSchema } from './auth.schemas.js';
 import { loginUser, registerUser, type AuthUser } from './auth.service.js';
 import { RefreshRaceError, endSession, rotateSession, startSession } from './session.service.js';
