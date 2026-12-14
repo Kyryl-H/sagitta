@@ -907,3 +907,37 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
+/* Inline validation errors */
+.field-error {
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.form-group > input.is-invalid,
+.password-wrapper input.is-invalid,
+.working-hours input.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(217, 83, 79, 0.1);
+}
+
+.venue-map.is-invalid {
+  border-color: var(--danger);
+}
+
+.agreement input.is-invalid {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.form-status {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  color: var(--green-dark);
+  background: var(--green-light);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}

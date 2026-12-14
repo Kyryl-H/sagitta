@@ -25,8 +25,13 @@ app.get('/health', async (req, res) => {
   }
 });
 
-app.get('/authentication', (req, res) => {
+
+app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
+});
+
+app.get('/authentication', (req, res) => {
+  res.redirect(301, '/register');
 });
 
 app.listen(PORT, () => {
