@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
+import { parseIdParam } from '../utils/validation.js';
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -10,16 +11,17 @@ import {
 } from './token.js';
 import { RefreshRaceError, rotateSession } from './session.service.js';
 
-// What API routes get in res.locals.user
-export type CurrentUser = { id: string; role: string };
+// What API routes get in res.locals.user (tv = token_version from the access token)
+export type CurrentUser = { id: string; role: string; tv: number };
 
 // What EJS pages get in res.locals.user (null for guests)
 export type PageUser = { id: string; name: string; phone: string; role: string };
 
 export type VenueMemberRole = 'owner' | 'manager' | 'staff';
+export type VenueStatus = 'pending' | 'verified' | 'rejected' | 'archived';
 
 // What venue routes get in res.locals.venue
-export type CurrentVenue = { id: string; memberRole: VenueMemberRole | 'admin' };
+export type CurrentVenue = { id: string; memberRole: VenueMemberRole | 'admin'; status: VenueStatus };
 
 const NOT_LOGGED_IN = 'Потрібно увійти';
 const FORBIDDEN = 'Недостатньо прав';
@@ -38,14 +40,13 @@ function readAccessToken(req: Request) {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const payload = readAccessToken(req);
   if (!payload) throw new HttpError(401, NOT_LOGGED_IN);
-  res.locals.user = { id: payload.sub, role: payload.role } satisfies CurrentUser;
+  res.locals.user = { id: payload.sub, role: payload.role, tv: payload.tv } satisfies CurrentUser;
   next();
 }
 
-// For sensitive routes (payments, role changes, admin): one extra query.
-// Rejects tokens issued before token_version was bumped and uses the role from the DB,
-// so revoked sessions and role changes take effect immediately.
-export async function requireFreshAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+// Checks the access token against the DB: rejects tokens issued before token_version
+// was bumped and takes the role from the DB, so revoked sessions and role changes apply at once
+async function loadFreshUser(req: Request): Promise<CurrentUser> {
   const payload = readAccessToken(req);
   if (!payload) throw new HttpError(401, NOT_LOGGED_IN);
 
@@ -56,8 +57,23 @@ export async function requireFreshAuth(req: Request, res: Response, next: NextFu
   const user = rows[0];
   if (!user || user.token_version !== payload.tv) throw new HttpError(401, NOT_LOGGED_IN);
 
-  res.locals.user = { id: payload.sub, role: user.role } satisfies CurrentUser;
+  return { id: payload.sub, role: user.role, tv: payload.tv };
+}
+
+// For sensitive routes (payments, role changes): one extra query
+export async function requireFreshAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  res.locals.user = await loadFreshUser(req);
   next();
+}
+
+// Fresh check + role from the DB: requireFreshRole('admin') for the admin panel
+export function requireFreshRole(...roles: string[]) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const user = await loadFreshUser(req);
+    if (!roles.includes(user.role)) throw new HttpError(403, FORBIDDEN);
+    res.locals.user = user;
+    next();
+  };
 }
 
 // Logged in AND has one of the roles: requireApiRole('venue'), requireApiRole('admin')
@@ -66,14 +82,15 @@ export function requireApiRole(...roles: string[]) {
     const payload = readAccessToken(req);
     if (!payload) throw new HttpError(401, NOT_LOGGED_IN);
     if (!roles.includes(payload.role)) throw new HttpError(403, FORBIDDEN);
-    res.locals.user = { id: payload.sub, role: payload.role } satisfies CurrentUser;
+    res.locals.user = { id: payload.sub, role: payload.role, tv: payload.tv } satisfies CurrentUser;
     next();
   };
 }
 
 // For routes with :venueId, after requireAuth / requireApiRole.
-// Passes only members of this venue (admin passes always).
+// Passes only members of this venue and admins (admin role is re-checked in the DB).
 // venueAccess() = any member, venueAccess('owner') = only the owner, etc.
+// Puts { id, memberRole, status } into res.locals.venue.
 export function venueAccess(...memberRoles: VenueMemberRole[]) {
   const allowed: VenueMemberRole[] = memberRoles.length ? memberRoles : ['owner', 'manager', 'staff'];
 
@@ -81,26 +98,42 @@ export function venueAccess(...memberRoles: VenueMemberRole[]) {
     const user = res.locals.user as CurrentUser | undefined;
     if (!user) throw new HttpError(401, NOT_LOGGED_IN);
 
-    const venueId = String(req.params.venueId ?? '');
-    if (!/^\d{1,18}$/.test(venueId)) throw new HttpError(404, VENUE_NOT_FOUND);
+    const venueId = parseIdParam(req.params.venueId, VENUE_NOT_FOUND);
 
-    if (user.role === 'admin') {
-      res.locals.venue = { id: venueId, memberRole: 'admin' } satisfies CurrentVenue;
-      next();
-      return;
-    }
-
-    const { rows } = await pool.query<{ role: VenueMemberRole }>(
-      'SELECT role FROM venue_members WHERE venue_id = $1::bigint AND user_id = $2::bigint',
+    // One query: the user's current role/token_version, the venue and the membership
+    const { rows } = await pool.query<{
+      user_role: string;
+      token_version: number;
+      status: VenueStatus | null;
+      member_role: VenueMemberRole | null;
+    }>(
+      `SELECT u.role AS user_role, u.token_version, v.status, m.role AS member_role
+         FROM users u
+         LEFT JOIN venues v ON v.id = $1::bigint
+         LEFT JOIN venue_members m ON m.venue_id = v.id AND m.user_id = u.id
+        WHERE u.id = $2::bigint`,
       [venueId, user.id],
     );
-    const member = rows[0];
+    const row = rows[0];
+    if (!row) throw new HttpError(401, NOT_LOGGED_IN);
+
+    // Admin by the JWT: trust it only if the DB agrees (like requireFreshAuth),
+    // a demoted admin is treated as a regular user right away
+    if (user.role === 'admin') {
+      if (row.token_version !== user.tv) throw new HttpError(401, NOT_LOGGED_IN);
+      if (row.user_role === 'admin') {
+        if (!row.status) throw new HttpError(404, VENUE_NOT_FOUND);
+        res.locals.venue = { id: venueId, memberRole: 'admin', status: row.status } satisfies CurrentVenue;
+        next();
+        return;
+      }
+    }
 
     // Same answer for "no such venue" and "not your venue": don't reveal other venues' ids
-    if (!member) throw new HttpError(404, VENUE_NOT_FOUND);
-    if (!allowed.includes(member.role)) throw new HttpError(403, FORBIDDEN);
+    if (!row.status || !row.member_role) throw new HttpError(404, VENUE_NOT_FOUND);
+    if (!allowed.includes(row.member_role)) throw new HttpError(403, FORBIDDEN);
 
-    res.locals.venue = { id: venueId, memberRole: member.role } satisfies CurrentVenue;
+    res.locals.venue = { id: venueId, memberRole: row.member_role, status: row.status } satisfies CurrentVenue;
     next();
   };
 }
