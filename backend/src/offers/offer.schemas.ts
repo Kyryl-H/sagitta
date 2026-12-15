@@ -2,18 +2,7 @@ import { z } from 'zod';
 import { parseUahToKop } from '../utils/money.js';
 import { parseKyivDateTime } from '../utils/kyiv-time.js';
 import { textField } from '../utils/validation.js';
-
-// Same values as the offer_category enum in the DB; labels are for the form
-export const OFFER_CATEGORIES = {
-  bakery: 'Випічка',
-  ready_meal: 'Готові страви',
-  dessert: 'Десерти',
-  groceries: 'Продукти',
-  drinks: 'Напої',
-  other: 'Інше',
-} as const;
-
-export type OfferCategory = keyof typeof OFFER_CATEGORIES;
+import { OFFER_CATEGORY_VALUES } from './categories.js';
 
 // Limits from the business rules
 export const MIN_SELL_TIME_MINUTES = 15; // buyer needs time to book, pay and come
@@ -76,7 +65,7 @@ export const createOfferSchema = z
   .object({
     title: textField({ required: 'Вкажіть назву товару', max: 120, tooLong: 'Назва до 120 символів' }),
     description,
-    category: z.enum(Object.keys(OFFER_CATEGORIES) as [OfferCategory, ...OfferCategory[]], {
+    category: z.enum(OFFER_CATEGORY_VALUES, {
       error: 'Оберіть категорію',
     }),
     price: money('Вкажіть ціну зі знижкою'),

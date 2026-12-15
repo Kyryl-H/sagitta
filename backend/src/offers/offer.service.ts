@@ -1,46 +1,26 @@
 import { pool } from '../db/pool.js';
 import type { CreateOfferInput } from './offer.schemas.js';
+import { OFFER_STATUS_SQL, offerPublicFields, type OfferBaseRow, type OfferStatus } from './offer.dto.js';
 
-// "expired" is computed on read: an active offer whose pickup time has passed
-// shows as expired right away, without waiting for the cron job (#30)
+// status: see OFFER_STATUS_SQL (expired / sold_out are computed on read)
 const OFFER_FIELDS = `o.id, o.venue_id, o.title, o.description, o.category, o.photo_url,
   o.price_kop, o.old_price_kop, o.qty_total, o.qty_left, o.pickup_from, o.pickup_until,
-  CASE WHEN o.status = 'active' AND o.pickup_until < now() THEN 'expired' ELSE o.status::text END AS status,
+  ${OFFER_STATUS_SQL} AS status,
   o.created_at`;
 
-type OfferRow = {
-  id: string;
+type OfferRow = OfferBaseRow & {
   venue_id: string;
-  title: string;
-  description: string | null;
-  category: string;
-  photo_url: string | null;
-  price_kop: number;
-  old_price_kop: number;
   qty_total: number;
-  qty_left: number;
-  pickup_from: Date;
-  pickup_until: Date;
-  status: string;
+  status: OfferStatus;
   created_at: Date;
 };
 
-// Money stays in kopecks (integers); the frontend formats it as "49,90 грн"
+// Venue dashboard DTO: public fields plus what only the venue needs
 export function toOfferDto(row: OfferRow) {
   return {
-    id: row.id,
+    ...offerPublicFields(row),
     venueId: row.venue_id,
-    title: row.title,
-    description: row.description,
-    category: row.category,
-    photoUrl: row.photo_url,
-    priceKop: row.price_kop,
-    oldPriceKop: row.old_price_kop,
-    discountPercent: Math.round((1 - row.price_kop / row.old_price_kop) * 100),
     qtyTotal: row.qty_total,
-    qtyLeft: row.qty_left,
-    pickupFrom: row.pickup_from,
-    pickupUntil: row.pickup_until,
     status: row.status,
     createdAt: row.created_at,
   };
@@ -69,13 +49,13 @@ export async function createOffer(venueId: string, userId: string, input: Create
   return toOfferDto(rows[0]);
 }
 
-// Venue dashboard: all offers of the venue, newest first (active ones on top)
+// Venue dashboard: all offers of the venue, newest first (still on sale on top)
 export async function listVenueOffers(venueId: string) {
   const { rows } = await pool.query<OfferRow>(
     `SELECT ${OFFER_FIELDS}
        FROM offers o
       WHERE o.venue_id = $1::bigint
-      ORDER BY (o.status = 'active' AND o.pickup_until >= now()) DESC, o.created_at DESC
+      ORDER BY (o.status = 'active' AND o.pickup_until > now() AND o.qty_left > 0) DESC, o.created_at DESC
       LIMIT 200`,
     [venueId],
   );
