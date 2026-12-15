@@ -1,3 +1,4 @@
+import { api } from './api.js';
 document.addEventListener('DOMContentLoaded', () => {
   // ---------- Elements ----------
 
@@ -428,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return errors;
   }
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     clearAllErrors();
@@ -446,13 +447,75 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // TODO: send the data to the API (phone must be sent as normalizePhone(phoneInput.value))
+    // Login
+    if (currentMode === 'login') {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Входимо...';
+
+      try {
+        const result = await api('/api/auth/login', {
+          method: 'POST',
+          body: {
+            phone: normalizePhone(phoneInput.value),
+            password: passwordInput.value,
+          },
+        });
+
+        if (!result) return;
+
+        if (result.ok) {
+          const role = result.data?.user?.role;
+
+          if (role === 'buyer') {
+            window.location.href = '/';
+            return;
+          }
+
+          formStatus.textContent =
+            role === 'venue'
+              ? 'Вхід успішний. Кабінет закладу ще розробляється.'
+              : 'Вхід успішний. Кабінет адміністратора ще розробляється.';
+
+          formStatus.hidden = false;
+          return;
+        }
+
+        const data = result.data;
+
+        if (data?.fields?.phone) {
+          showError(phoneInput, data.fields.phone);
+        }
+
+        if (data?.fields?.password) {
+          showError(passwordInput, data.fields.password);
+        }
+
+        formStatus.textContent =
+          data?.error ||
+          (result.status === 500
+            ? 'Сталася помилка сервера. Спробуйте пізніше.'
+            : 'Не вдалося увійти. Перевірте введені дані.');
+
+        formStatus.hidden = false;
+      } catch (error) {
+        console.error('Login error:', error);
+
+        formStatus.textContent = 'Не вдалося з’єднатися із сервером. Спробуйте пізніше.';
+
+        formStatus.hidden = false;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Увійти';
+      }
+
+      return;
+    }
+
+    // Registration is not connected yet
     formStatus.textContent =
-      currentMode === 'login'
-        ? 'Дані входу заповнені правильно.'
-        : getSelectedRole() === 'venue'
-          ? 'Дані закладу заповнені. Заявку можна подавати на перевірку.'
-          : 'Форма реєстрації заповнена правильно.';
+      getSelectedRole() === 'venue'
+        ? 'Дані закладу заповнені. Заявку можна подавати на перевірку.'
+        : 'Форма реєстрації заповнена правильно.';
 
     formStatus.hidden = false;
   });
