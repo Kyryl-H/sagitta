@@ -9,6 +9,8 @@ import { adminRouter } from './admin/admin.routes.js';
 import { catalogRouter } from './catalog/catalog.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
+import fs from 'node:fs/promises';
+import { marked } from 'marked';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -60,10 +62,52 @@ app.use('/api', catalogRouter);
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
 });
+
 // Old address from the first version of the page
 app.get('/authentication', (req, res) => {
   res.redirect(301, '/register');
 });
+// Legal pages
+
+// Legal pages
+app.get('/terms', async (req, res, next) => {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      '..',
+      'docs',
+      'legal',
+      'terms-of-use.md'
+    );
+
+    const markdown = await fs.readFile(filePath, 'utf-8');
+    const content = await marked.parse(markdown);
+
+    res.render('terms', { content });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/privacy', async (req, res, next) => {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      '..',
+      'docs',
+      'legal',
+      'privacy-policy.md'
+    );
+
+    const markdown = await fs.readFile(filePath, 'utf-8');
+    const content = await marked.parse(markdown);
+
+    res.render('privacy', { content });
+  } catch (error) {
+    next(error);
+  }
+});
+
 
 // Express 5 passes errors from async handlers here automatically
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
