@@ -1,0 +1,110 @@
+import { pool } from '../db/pool.js';
+import { HttpError } from '../utils/http-error.js';
+import { OFFER_STATUS_SQL, offerPublicFields, type OfferBaseRow, type OfferStatus } from '../offers/offer.dto.js';
+import type { CatalogQuery } from './catalog.schemas.js';
+import { findDistrict } from './districts.js';
+
+// Great-circle distance in km between the venue and the point ($1 lat, $2 lng).
+// For a city this is precise enough, and no PostGIS is needed.
+const DISTANCE_KM = `CASE WHEN $1::float8 IS NULL THEN NULL ELSE
+  6371 * 2 * asin(sqrt(
+    power(sin(radians(v.lat - $1::float8) / 2), 2) +
+    cos(radians($1::float8)) * cos(radians(v.lat)) * power(sin(radians(v.lng - $2::float8) / 2), 2)
+  )) END`;
+
+const CATALOG_FIELDS = `o.id, o.title, o.description, o.category, o.photo_url, o.price_kop, o.old_price_kop,
+  o.qty_left, o.pickup_from, o.pickup_until,
+  v.id AS venue_id, v.name AS venue_name, v.address AS venue_address, v.lat AS venue_lat, v.lng AS venue_lng`;
+
+// What a buyer may see: offer is active, not expired, not sold out, venue passed moderation
+const VISIBLE = `o.status = 'active' AND o.qty_left > 0 AND o.pickup_until > now() AND v.status = 'verified'`;
+
+type CatalogRow = OfferBaseRow & {
+  venue_id: string;
+  venue_name: string;
+  venue_address: string;
+  venue_lat: number;
+  venue_lng: number;
+  distance_km: number | null;
+};
+
+function toCatalogDto(row: CatalogRow) {
+  return {
+    ...offerPublicFields(row),
+    distanceKm: row.distance_km === null ? null : Math.round(row.distance_km * 10) / 10,
+    venue: {
+      id: row.venue_id,
+      name: row.venue_name,
+      address: row.venue_address,
+      lat: row.venue_lat,
+      lng: row.venue_lng,
+    },
+  };
+}
+
+// Point from geolocation wins; otherwise the center of the chosen district; otherwise no distance
+function resolveOrigin(query: CatalogQuery) {
+  if (query.lat !== null && query.lng !== null) {
+    return { lat: query.lat, lng: query.lng, origin: { type: 'point' as const } };
+  }
+  if (query.district) {
+    const district = findDistrict(query.district);
+    return {
+      lat: district.lat,
+      lng: district.lng,
+      origin: { type: 'district' as const, district: district.code, name: district.name },
+    };
+  }
+  return { lat: null, lng: null, origin: null };
+}
+
+export async function listCatalog(query: CatalogQuery) {
+  const { lat, lng, origin } = resolveOrigin(query);
+
+  // One extra row tells us if there is a next page
+  const { rows } = await pool.query<CatalogRow>(
+    `WITH c AS (
+       SELECT ${CATALOG_FIELDS}, ${DISTANCE_KM} AS distance_km
+         FROM offers o
+         JOIN venues v ON v.id = o.venue_id
+        WHERE ${VISIBLE}
+          AND ($3::offer_category IS NULL OR o.category = $3::offer_category)
+     )
+     SELECT * FROM c
+      WHERE $4::float8 IS NULL OR distance_km <= $4::float8
+      ORDER BY distance_km ASC NULLS LAST, pickup_until ASC, id
+      LIMIT $5 OFFSET $6`,
+    [lat, lng, query.category ?? null, origin ? query.radiusKm : null, query.limit + 1, query.offset],
+  );
+
+  const hasMore = rows.length > query.limit;
+  return {
+    offers: rows.slice(0, query.limit).map(toCatalogDto),
+    origin,
+    hasMore,
+  };
+}
+
+// Offer page: also shows sold out / expired offers, but only from verified venues
+export async function getCatalogOffer(offerId: string) {
+  const { rows } = await pool.query<
+    CatalogRow & { status: OfferStatus; venue_phone: string; venue_opening_hours: string; venue_photo_url: string | null }
+  >(
+    `SELECT ${CATALOG_FIELDS}, NULL::float8 AS distance_km,
+            ${OFFER_STATUS_SQL} AS status,
+            v.phone AS venue_phone, v.opening_hours AS venue_opening_hours, v.photo_url AS venue_photo_url
+       FROM offers o
+       JOIN venues v ON v.id = o.venue_id
+      WHERE o.id = $1::bigint AND v.status = 'verified'`,
+    [offerId],
+  );
+  const row = rows[0];
+  if (!row) throw new HttpError(404, 'Товар не знайдено');
+
+  const dto = toCatalogDto(row);
+  return {
+    ...dto,
+    status: row.status,
+    venue: { ...dto.venue, phone: row.venue_phone, openingHours: row.venue_opening_hours, photoUrl: row.venue_photo_url },
+  };
+}
