@@ -59,6 +59,9 @@ app.use('/api/admin', adminRouter);
 app.use('/api', catalogRouter);
 
 // Pages
+app.get('/', (req, res) => {
+  res.render('home');
+});
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
 });
@@ -72,13 +75,7 @@ app.get('/authentication', (req, res) => {
 // Legal pages
 app.get('/terms', async (req, res, next) => {
   try {
-    const filePath = path.join(
-      process.cwd(),
-      '..',
-      'docs',
-      'legal',
-      'terms-of-use.md'
-    );
+    const filePath = path.join(process.cwd(), '..', 'docs', 'legal', 'terms-of-use.md');
 
     const markdown = await fs.readFile(filePath, 'utf-8');
     const content = await marked.parse(markdown);
@@ -91,13 +88,7 @@ app.get('/terms', async (req, res, next) => {
 
 app.get('/privacy', async (req, res, next) => {
   try {
-    const filePath = path.join(
-      process.cwd(),
-      '..',
-      'docs',
-      'legal',
-      'privacy-policy.md'
-    );
+    const filePath = path.join(process.cwd(), '..', 'docs', 'legal', 'privacy-policy.md');
 
     const markdown = await fs.readFile(filePath, 'utf-8');
     const content = await marked.parse(markdown);
@@ -107,7 +98,6 @@ app.get('/privacy', async (req, res, next) => {
     next(error);
   }
 });
-
 
 // Express 5 passes errors from async handlers here automatically
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
