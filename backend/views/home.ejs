@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <meta name="theme-color" content="#faf8f2" />
+
+    <title>Їжик — Смачна їжа зі знижкою</title>
+
+    <link rel="stylesheet" href="/css/home.css" />
+  </head>
+
+  <body data-total-count="6" data-sort="nearest">
+    <!-- Desktop Header -->
+    <header class="topbar desktop-only">
+      <div class="topbar-left">
+        <a href="/" class="logo">
+          <img src="/images/izhyk-logo.png" alt="Їжик" />
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="/offers">Знайти їжу</a></li>
+          <li><a href="/map">Карта</a></li>
+          <li><a href="/partners">Для закладів</a></li>
+          <li><a href="/foundations">Фонди</a></li>
+          <li><a href="/about">Про нас</a></li>
+        </ul>
+      </div>
+
+      <div class="topbar-right">
+        <span class="city-pill">📍 Житомир</span>
+        <button
+          type="button"
+          class="icon-btn"
+          title="Замовлення"
+          onclick="location.href = '/orders'"
+        >
+          🛍️
+        </button>
+        <a href="/profile" class="avatar" title="Профіль">В</a>
+      </div>
+    </header>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header mobile-only">
+      <a href="/" class="brand">
+        <span class="brand-icon">🦔</span>
+        <span>Їжик</span>
+      </a>
+
+      <div class="header-actions">
+        <span class="city-pill">📍 Житомир</span>
+        <a href="/profile" class="avatar">В</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="listings-pane">
+        <h1 class="hero-title desktop-only">Смачна їжа зі знижкою — поки її не викинули</h1>
+
+        <p class="hero-subtitle desktop-only">
+          Кафе й пекарні Києва віддають залишки дня до −60%. Незабране — безкоштовно для благодійних
+          фондів.
+        </p>
+
+        <h1 class="mobile-title mobile-only">Врятуй смачне</h1>
+
+        <p class="mobile-subtitle mobile-only">Їжа з кафе та пекарень зі знижкою до −60%</p>
+
+        <!-- Search -->
+        <form class="search-row" id="searchForm" action="/offers" method="GET">
+          <div class="search-input-wrap">
+            <input
+              type="text"
+              id="searchInput"
+              name="q"
+              placeholder="Що шукаємо? Круасани, обід, суші..."
+            />
+
+            <button
+              type="button"
+              class="mobile-filter-btn mobile-only"
+              id="mobileFilterBtn"
+              aria-label="Фільтри"
+            >
+              ⧩
+            </button>
+          </div>
+
+          <select name="pickup" id="pickupSelect" class="pickup-select desktop-only">
+            <option value="today">Забрати: сьогодні</option>
+            <option value="tomorrow">Забрати: завтра</option>
+            <option value="any">Будь-коли</option>
+          </select>
+
+          <button type="submit" class="btn-primary desktop-only">Знайти</button>
+        </form>
+
+        <!-- Categories -->
+        <div class="categories" id="categoryList">
+          <a href="#" data-category="" class="cat-pill active">Усе</a>
+          <a href="#" data-category="bakery" class="cat-pill">Випічка</a>
+          <a href="#" data-category="lunch" class="cat-pill">Обіди</a>
+          <a href="#" data-category="coffee" class="cat-pill">Кава та десерти</a>
+          <a href="#" data-category="sushi" class="cat-pill">Суші та роли</a>
+          <a href="#" data-category="healthy" class="cat-pill">Здорове</a>
+        </div>
+
+        <!-- Mobile Map -->
+
+        <!-- Mobile Map -->
+        <div class="mobile-map-preview mobile-only">
+          <div id="mobileOffersMap" class="mobile-offers-map"></div>
+
+          <button type="button" class="open-map-btn" onclick="location.href = '/map'">
+            🗺️ Відкрити карту
+          </button>
+        </div>
+
+        <!-- Results -->
+        <div class="results-header">
+          <span class="results-count" id="resultsCount">
+            <span class="desktop-only">6 пропозицій поруч</span>
+            <span class="mobile-only">Поруч з вами</span>
+          </span>
+
+          <a href="#" class="sort-link desktop-only" id="sortToggle">
+            Сортувати:
+            <span id="sortLabel">найближчі</span> ›
+          </a>
+
+          <a href="#" class="see-all mobile-only">Усі 6</a>
+        </div>
+
+        <!-- Offer Cards -->
+        <div class="cards-grid" id="offersContainer">
+          <article
+            class="offer-card"
+            data-id="1"
+            data-category="bakery"
+            data-title="мікс круасанів та равликів з корицею"
+            data-venue="пекарня хлібний двір"
+            data-price="95"
+            data-distance="0.4"
+          >
+            <div class="card-thumb" style="background-color: #f8e6c8">
+              <span class="discount-badge">-55%</span>
+              <span class="thumb-emoji">🥐</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Пекарня «Хлібний двір»</span>
+                <span class="card-distance">📍 0.4 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/1" class="card-title-link">
+                  Мікс круасанів та равликів з корицею
+                </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 19:30–20:30</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">95 ₴</span>
+                  <span class="price-old">210 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 3</span>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="offer-card"
+            data-id="2"
+            data-category="lunch"
+            data-title="ситний боул з куркою кіноа та овочами"
+            data-venue="бістро поділ обід"
+            data-price="130"
+            data-distance="0.8"
+          >
+            <div class="card-thumb" style="background-color: #e3f1e6">
+              <span class="discount-badge">-54%</span>
+              <span class="thumb-emoji">🥗</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Бістро «Поділ Обід»</span>
+                <span class="card-distance">📍 0.8 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/2" class="card-title-link">
+                  Ситний боул з куркою, кіноа та овочами
+                </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 20:00–21:00</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">130 ₴</span>
+                  <span class="price-old">280 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 2</span>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="offer-card"
+            data-id="3"
+            data-category="coffee"
+            data-title="набір чизкейків і тарталеток"
+            data-venue="кавярня ранковий світ"
+            data-price="145"
+            data-distance="1.1"
+          >
+            <div class="card-thumb" style="background-color: #fce4ec">
+              <span class="discount-badge">-55%</span>
+              <span class="thumb-emoji">🍰</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Кав’ярня «Ранковий світ»</span>
+                <span class="card-distance">📍 1.1 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/3" class="card-title-link">
+                  Набір чизкейків і тарталеток (4 шт.)
+                </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 20:15–21:15</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">145 ₴</span>
+                  <span class="price-old">320 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 4</span>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="offer-card"
+            data-id="4"
+            data-category="sushi"
+            data-title="сет ролів вечірній улов"
+            data-venue="sushi bar kumo"
+            data-price="220"
+            data-distance="1.4"
+          >
+            <div class="card-thumb" style="background-color: #e3effa">
+              <span class="discount-badge">-55%</span>
+              <span class="thumb-emoji">🍣</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Sushi Bar «Kumo»</span>
+                <span class="card-distance">📍 1.4 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/4" class="card-title-link"> Сет ролів «Вечірній улов» (16 шт.) </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 20:30–21:30</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">220 ₴</span>
+                  <span class="price-old">490 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 2</span>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="offer-card"
+            data-id="5"
+            data-category="lunch"
+            data-title="піца маргарита велика"
+            data-venue="піцерія дрова та тісто"
+            data-price="140"
+            data-distance="1.7"
+          >
+            <div class="card-thumb" style="background-color: #fde8dc">
+              <span class="discount-badge">-55%</span>
+              <span class="thumb-emoji">🍕</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Піцерія «Дрова та тісто»</span>
+                <span class="card-distance">📍 1.7 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/5" class="card-title-link"> Піца Маргарита велика (32 см) </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 20:00–21:00</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">140 ₴</span>
+                  <span class="price-old">310 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 5</span>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="offer-card"
+            data-id="6"
+            data-category="healthy"
+            data-title="грецький салат чіабата"
+            data-venue="green bowl kitchen"
+            data-price="110"
+            data-distance="2.0"
+          >
+            <div class="card-thumb" style="background-color: #e7f3eb">
+              <span class="discount-badge">-54%</span>
+              <span class="thumb-emoji">🥙</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-top">
+                <span class="card-venue">Green Bowl Kitchen</span>
+                <span class="card-distance">📍 2.0 км</span>
+              </div>
+
+              <h2 class="card-title">
+                <a href="/offers/6" class="card-title-link">
+                  Грецький салат + цільнозернова чіабата
+                </a>
+              </h2>
+
+              <div class="card-time">🕒 Сьогодні, 19:45–20:45</div>
+
+              <div class="card-footer">
+                <div class="price-group">
+                  <span class="price-now">110 ₴</span>
+                  <span class="price-old">240 ₴</span>
+                </div>
+                <span class="left-tag">лишилось 3</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <p>За вашим запитом нічого не знайдено.</p>
+          <button type="button" class="btn-secondary" id="resetSearchBtn">Скинути пошук</button>
+        </div>
+      </section>
+
+      <!-- Desktop Map -->
+      <aside class="map-pane desktop-only" id="desktopMapPane" aria-label="Карта пропозицій">
+        <div id="offersMap" class="offers-map"></div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer desktop-only">
+      <div>
+        ♻️ Разом врятували
+        <span class="impact-stat">1280 кг</span>
+        їжі в Києві
+      </div>
+
+      <div>© 2026 Їжик · Команда Sagitta</div>
+    </footer>
+
+    <!-- Mobile Navigation -->
+    <nav class="bottom-nav mobile-only" aria-label="Нижня навігація">
+      <a href="/" class="nav-item active">
+        <span>🏠</span>
+        <span>Головна</span>
+      </a>
+
+      <a href="/map" class="nav-item">
+        <span>🗺️</span>
+        <span>Карта</span>
+      </a>
+
+      <a href="/orders" class="nav-item">
+        <span>🛍️</span>
+        <span>Замовлення</span>
+      </a>
+
+      <a href="/profile" class="nav-item">
+        <span>👤</span>
+        <span>Профіль</span>
+      </a>
+    </nav>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/js/home.js" defer></script>
+  </body>
+</html>
