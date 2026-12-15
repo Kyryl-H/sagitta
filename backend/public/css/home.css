@@ -932,3 +932,17 @@ select:focus-visible {
   background: #18221b;
   transform: scale(1.12);
 }
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-actions .btn-primary {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+}
