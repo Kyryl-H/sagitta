@@ -176,6 +176,155 @@ if (result.ok) {
 - `200` — `{ "user": { "id", "name", "phone", "role" } }`
 - `401` — не увійшов
 
+## Заклади
+
+Потрібен вхід (гість → `401 «Потрібно увійти»`). Створити заклад може лише користувач з роллю `venue`; переглядати — учасники закладу й адмін.
+
+### `POST /api/venues`
+
+Створює заклад, власник автоматично стає `owner`. Заклад потрапляє на модерацію (`status: "pending"`) і з'явиться в каталозі після підтвердження адміном.
+
+```json
+{
+  "name": "Кав'ярня «Ранок»",
+  "address": "вул. Київська, 15, Житомир",
+  "lat": 50.2547,
+  "lng": 28.6587,
+  "phone": "063 111 22 33",
+  "openingHours": "Пн–Нд 08:00–21:00",
+  "payoutIban": "UA21 3223 1300 0002 6007 2335 6600 1",
+  "qualityAccepted": true
+}
+```
+
+| Поле | Обов'язкове | Правила |
+|---|---|---|
+| `name` | так | 1–100 символів |
+| `address` | так | 5–200 символів |
+| `lat`, `lng` | так | точка з карти, лише в межах Житомира; усі помилки — під ключем `fields.location` |
+| `phone` | так | як при реєстрації |
+| `openingHours` | так | текст, 3–100 символів |
+| `payoutIban` | ні | `UA` + 27 цифр, пробіли й тире можна; перевіряється контрольна сума |
+| `qualityAccepted` | так | `true` (чекбокс «Підтверджую вимоги до якості продукції») |
+
+Відповіді: `201` `{ venue }`; `400` з `fields`; `401` — не увійшов; `403 «Недостатньо прав»` — роль не `venue` (зокрема адмін); `409` — уже 3 заклади на перевірці.
+
+Реєстрація закладу на фронті — два запити: спочатку `POST /api/auth/register` з `role: "venue"`, потім `POST /api/venues`.
+
+### `GET /api/venues/mine`
+
+Мої заклади: `{ venues: [{ id, name, status, rejectReason, memberRole, ... }] }`. Статуси: `pending` — на перевірці, `verified` — підтверджено, `rejected` — відхилено (причина в `rejectReason`). Архівні заклади (`archived`) у списку не повертаються. Новіші — першими.
+
+### `GET /api/venues/:venueId`
+
+Дані закладу для кабінету, лише для його учасників; чужий або неіснуючий → `404`. `payoutIban` бачать тільки `owner` і адмін.
+
+## Товари закладу
+
+### `POST /api/venues/:venueId/offers`
+
+Лише для підтвердженого закладу: `pending` → `403 «Заклад ще на перевірці»`, `rejected` / `archived` → `403 «Заклад неактивний, додавати товари не можна»`. Форма з фото — `multipart/form-data`, без фото можна JSON. Не більше 30 нових товарів на годину.
+
+```js
+// Sending the offer form with a photo
+const form = new FormData(document.querySelector('#offerForm')); // includes <input type="file" name="photo">
+const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body: form });
+// do not set Content-Type yourself, the browser adds the boundary
+```
+
+| Поле | Обов'язкове | Правила |
+|---|---|---|
+| `title` | так | 1–120 символів |
+| `description` | ні | до 500 символів |
+| `category` | так | `bakery`, `ready_meal`, `dessert`, `groceries`, `drinks`, `other` (підписи — `GET /api/categories`) |
+| `price` | так | ціна зі знижкою, грн: `"25"`, `"25,50"`; 1–50 000 |
+| `oldPrice` | так | звичайна ціна, більша за `price` |
+| `quantity` | так | ціле 1–999 |
+| `pickupFrom` | ні | початок видачі, за замовчуванням зараз |
+| `pickupUntil` | так | кінець видачі: щонайменше через 15 хв і не пізніше ніж через 24 год |
+| `photo` | ні | файл JPG/PNG/WebP до 5 МБ |
+
+Час можна слати прямо з `<input type="datetime-local">` (`"2026-12-16T19:00"`) — сервер читає його як київський.
+
+Відповіді: `201` `{ offer }` (поля як у списку нижче; `photoUrl` — посилання Cloudinary); `400` з `fields`; `413` — фото завелике; `429` — забагато товарів за годину.
+
+### `GET /api/venues/:venueId/offers`
+
+Товари закладу для кабінету: `{ offers: [{ id, venueId, title, description, category, categoryLabel, photoUrl, priceKop, oldPriceKop, discountPercent, qtyTotal, qtyLeft, pickupFrom, pickupUntil, status, createdAt }] }`, ті, що ще продаються, — зверху. `status`: `active`, `sold_out` (усе розібрали), `expired`, `withdrawn`, `donated` — так само, як на сторінці товару в каталозі.
+
+## Каталог (публічний, без входу)
+
+### `GET /api/offers`
+
+Активні товари підтверджених закладів: не протерміновані й не розпродані.
+
+| Параметр | Опис |
+|---|---|
+| `lat`, `lng` | точка покупця (геолокація) — сортування за відстанню; лише обидва разом, до 15 знаків після коми (`coords.latitude` можна слати як є) |
+| `district` | код району, якщо геолокації немає (`GET /api/districts`) |
+| `category` | фільтр за категорією |
+| `radiusKm` | лише ближче ніж N км (0,5–30); працює з точкою або районом, без них ігнорується |
+| `limit`, `offset` | сторінки: `limit` 1–100 (за замовчуванням 30), `offset` 0–5000; чи є наступна сторінка — `hasMore` |
+
+Точка має пріоритет над районом. Сортування: за відстанню, потім за часом «забрати до»; без точки й району — лише за часом (найближчі першими), `distanceKm: null`.
+
+Кожен параметр — одне значення: `?category=a&category=b` → `400` «Вкажіть одне значення».
+
+`origin` — від чого рахували відстань: `{ "type": "point" }` (геолокація), `{ "type": "district", "district", "name" }` або `null` (без відстані).
+
+Помилки: `400` `{ "error": "Некоректні параметри пошуку", "fields": { "lat": "Потрібні обидві координати: lat і lng" } }` — ключі `lat`, `lng`, `district`, `category`, `radiusKm`, `limit`, `offset`.
+
+```json
+{
+  "offers": [
+    {
+      "id": "12",
+      "title": "Круасани з маслом",
+      "description": "Свіжі, з ранкової випічки",
+      "category": "bakery",
+      "categoryLabel": "Випічка",
+      "photoUrl": "https://res.cloudinary.com/.../croissant.jpg",
+      "priceKop": 2500,
+      "oldPriceKop": 6000,
+      "discountPercent": 58,
+      "qtyLeft": 6,
+      "pickupFrom": "2026-12-16T08:00:00.000Z",
+      "pickupUntil": "2026-12-16T12:00:00.000Z",
+      "distanceKm": 0.4,
+      "venue": { "id": "3", "name": "Пекарня «Хлібний двір»", "address": "вул. Київська, 15, Житомир", "lat": 50.25466, "lng": 28.66398 }
+    }
+  ],
+  "origin": { "type": "district", "district": "stare-misto", "name": "Старе місто" },
+  "hasMore": false
+}
+```
+
+Ціни в копійках: `2500` → «25,00 грн». Час — у UTC, показувати в київському: `new Date(pickupUntil).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })`. Фото без `photoUrl` — показати заглушку за категорією. Легше фото: вставити `/upload/f_auto,q_auto,w_600/` в URL Cloudinary.
+
+### `GET /api/offers/:offerId`
+
+Сторінка товару: те саме + `status` (`active`, `sold_out`, `expired`, `withdrawn`, `donated`) і дані закладу (`venue.phone` — телефон закладу, не власника; `venue.openingHours`, `venue.photoUrl`). Товар закладу, що не підтверджений (`pending`, `rejected`, `archived`), чи неіснуючий → `404 «Товар не знайдено»`.
+
+### `GET /api/districts`, `GET /api/categories`
+
+Списки для випадаючих меню: `{ districts: [{ code, name, lat, lng }] }`, `{ categories: [{ value, label }] }`.
+
+## Демо-акаунти
+
+`npm run seed` створює 3 підтверджені заклади з товарами і демо-акаунти (пароль — `SEED_PASSWORD` з `.env`, у репозиторії його немає):
+
+| Роль | Телефон |
+|---|---|
+| власник «Хлібний двір» | `+380500000001` |
+| власник «Смачна хата» | `+380500000002` |
+| власник «Солодкий ранок» | `+380500000003` |
+| покупець | `+380500000010` |
+| адмін | `+380500000099` |
+
+Товари seed живуть 10–20 годин від запуску — запускати seed зранку в день демо. Повторний запуск перестворює демо-заклади (id товарів змінюються), але не розлогінює демо-акаунти.
+
+Seed працює лише на гілці Neon з `SEED_ALLOWED_BRANCH` (`.env`), інакше зупиняється; на старті друкує хост і `branch_id`. Якщо номер демо-акаунта вже зайнятий справжнім користувачем, seed зупиняється й нічого не змінює.
+
 ## Сторінки (EJS) (план)
 
 Сторінки рендерить сервер. Кожен шаблон отримує в `locals`:
@@ -193,6 +342,8 @@ if (result.ok) {
 | `GET /register/venue` | гість | `user` | форма власника → `POST /api/auth/register` з `role: "venue"`, далі онбординг точки |
 | `GET /terms` | усі | `user`, `termsVersion` | текст умов |
 | `GET /privacy` | усі | `user`, `termsVersion` | політика конфіденційності |
+| `GET /catalog` | усі (`optionalAuth`) | `user` | дані бере з `GET /api/offers` |
+| `GET /venue/offers/new` | власник (`requirePageRole('venue')`) | `user` | форма → `POST /api/venues/:venueId/offers`; `venueId` — з `GET /api/venues/mine` |
 
 Правила для шаблонів:
 

@@ -1,0 +1,28 @@
+### Public catalog (no login needed). Run `npm run seed` first.
+@base = http://localhost:3000/api
+
+### 1. All active offers, soonest pickup first
+GET {{base}}/offers
+
+### 2. Near a point (geolocation), nearest first, only within 3 km
+GET {{base}}/offers?lat=50.2547&lng=28.6587&radiusKm=3
+
+### 3. By district (no geolocation)
+GET {{base}}/offers?district=polova
+
+### 4. Filter by category + paging
+GET {{base}}/offers?district=bohunia&category=dessert&limit=5&offset=0
+
+### 5. Bad params -> 400 with fields
+GET {{base}}/offers?lat=50.25&district=moon&category=pizza&limit=1000
+
+### 6. Offer page of a demo offer
+# візьми id з кроку 1 (після npm run seed id змінюються; /offers/1 — не демо-товар)
+@offerId = 21079
+GET {{base}}/offers/{{offerId}}
+
+### 7. Lists for selects
+GET {{base}}/districts
+
+###
+GET {{base}}/categories
