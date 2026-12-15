@@ -1,11 +1,10 @@
+
 import express from 'express';
 import cors from 'cors';
-import { PrismaClient } from '@prisma/client';
 import 'dotenv/config';
 import path from 'node:path';
 
 const app = express();
-const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
@@ -16,20 +15,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
 app.get('/', (req, res) => {
   res.render('home');
 });
 
-app.get('/health', async (req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    res.json({ status: 'ok', db: 'connected' });
-  } catch (err) {
-    res.status(500).json({ status: 'err', db: 'disconnected' });
-  }
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
-
 
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
