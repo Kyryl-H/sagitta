@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf5ee" />
+
+    <title>Їжик — Круасани з маслом</title>
+
+    <!-- Шрифт Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="/css/product.css" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/js/product.js" defer></script>
+  </head>
+
+  <body data-screen="product">
+    <!-- Десктопна шапка -->
+    <header class="topbar">
+      <div class="logo">
+        <i>🥐</i>
+        Їжик
+      </div>
+
+      <nav>
+        <a class="on" href="/">Знайти їжу</a>
+        <a href="/map">Карта</a>
+        <a href="#">Для закладів</a>
+        <a href="#">Фонди</a>
+        <a href="#">Про нас</a>
+      </nav>
+
+      <div class="top-right">
+        <span class="city">📍 Житомир</span>
+        <button class="icon-btn" type="button" aria-label="Кошик">🛍</button>
+        <div class="avatar">K</div>
+      </div>
+    </header>
+
+    <!-- Мобільна шапка оформлення -->
+    <div class="m-head">
+      <button class="round" id="back" type="button" aria-label="Назад">‹</button>
+      <b>Оформлення</b>
+    </div>
+
+    <main class="wrap">
+      <!-- Навігаційний ланцюжок -->
+      <div class="crumbs">
+        <a href="/">Знайти їжу</a>
+        <span>›</span>
+        Випічка
+        <span>›</span>
+        <b>Круасани з маслом</b>
+      </div>
+
+      <div class="grid">
+        <!-- Інформація про товар -->
+        <section class="product">
+          <div class="hero">
+            <span class="badge">−55%</span>
+
+            <div class="m-actions">
+              <button class="round" id="backProduct" type="button" aria-label="Назад">‹</button>
+              <button class="round" id="fav" type="button" aria-label="В обране">♡</button>
+            </div>
+
+            <svg viewBox="0 0 200 130" aria-hidden="true">
+              <path
+                d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
+                fill="#d99a41"
+              />
+              <g stroke="#f6d49a" stroke-width="9" stroke-linecap="round">
+                <path d="M100 18v58" />
+                <path d="M62 52l12 38" />
+                <path d="M138 52l-12 38" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="product-body">
+            <div class="tags">
+              <span class="tag g">Випічка</span>
+              <span class="tag o">Лишилось 4 шт</span>
+            </div>
+
+            <h1>Круасани з маслом, 3 шт</h1>
+
+            <div class="price-row">
+              <b>54 ₴</b>
+              <s class="strike">120 ₴</s>
+              <small>за 1 набір</small>
+            </div>
+
+            <p class="desc">
+              Свіжі круасани з вершковим маслом, випечені сьогодні зранку. Продаються поштучно
+              (набір із 3 шт). Містить: глютен, молоко, яйця.
+            </p>
+
+            <!-- Заклад і карта -->
+            <div class="shop-row">
+              <button class="shop" type="button">
+                <span class="ava">XX</span>
+
+                <span>
+                  <b>Хлібна хата</b>
+                  <span>вул. Київська, 12 · 0.4 км від вас</span>
+                </span>
+
+                <span class="chev">›</span>
+              </button>
+
+              <!-- Інформація про самовивіз на телефоні -->
+              <div class="note pick pickup-m">
+                <svg
+                  width="30"
+                  height="30"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+
+                <div>
+                  <b>Забрати сьогодні 19:00–21:00</b>
+                  <small>Покажіть код замовлення на касі</small>
+                </div>
+              </div>
+
+              <!-- Інтерактивна карта -->
+              <div class="map" aria-label="Розташування закладу">
+                <div id="map"></div>
+              </div>
+            </div>
+
+            <h2 class="h-compo">Склад</h2>
+
+            <p class="desc">
+              Свіжі круасани з вершковим маслом, випечені сьогодні зранку. Містить: глютен, молоко,
+              яйця.
+            </p>
+          </div>
+        </section>
+
+        <!-- Панель оформлення замовлення -->
+        <aside class="panel" id="panel">
+          <h2>Оформлення замовлення</h2>
+
+          <!-- Кількість -->
+          <div class="qty-row">
+            <b>Кількість</b>
+
+            <div class="qty">
+              <button type="button" data-q="-1" aria-label="Менше">−</button>
+              <output id="qd">2</output>
+              <button type="button" data-q="1" aria-label="Більше">+</button>
+            </div>
+          </div>
+
+          <!-- Підсумок -->
+          <div class="sum">
+            <div class="sum-top">
+              <div class="thumb">
+                <svg viewBox="0 0 200 130" aria-hidden="true">
+                  <path
+                    d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
+                    fill="#d99a41"
+                  />
+                </svg>
+              </div>
+
+              <div>
+                <b>Круасани з маслом, 3 шт</b>
+                <small>Хлібна хата · <span id="ql">2</span> × 54 ₴</small>
+              </div>
+
+              <span class="line" id="line">108 ₴</span>
+            </div>
+
+            <dl>
+              <div>
+                <dt>Без знижки</dt>
+                <dd class="strike" id="full">240 ₴</dd>
+              </div>
+
+              <div class="save">
+                <dt>Ви заощаджуєте</dt>
+                <dd id="save">−132 ₴</dd>
+              </div>
+
+              <div class="total">
+                <dt>До сплати</dt>
+                <dd><strong id="total">108 ₴</strong></dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Спосіб оплати -->
+          <h3 class="pay-h">Спосіб оплати</h3>
+
+          <button class="method" type="button" aria-pressed="true">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="M2 10h20" />
+            </svg>
+
+            <span>
+              <b>Банківська картка</b>
+              <span>Visa / Mastercard · Apple Pay · Google Pay</span>
+            </span>
+
+            <span class="radio"></span>
+          </button>
+
+          <div class="note test" role="note">ⓘ Тестовий режим: гроші не списуються</div>
+
+          <!-- Самовивіз -->
+          <div class="note pick">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+
+            <div>
+              <b>Самовивіз сьогодні 19:00–21:00</b>
+              <small>вул. Київська, 12 · Хлібна хата</small>
+            </div>
+          </div>
+
+          <div class="note warn" role="note">
+            Якщо не заберете замовлення у вказаний час, кошти не повертаються — їжа піде до
+            благодійного фонду.
+          </div>
+
+          <button class="pay" id="pay" type="button">
+            🔒 Оплатити
+            <span class="pay-sum">108 ₴</span>
+          </button>
+        </aside>
+      </div>
+
+      <!-- Інші пропозиції -->
+      <section class="more">
+        <h3>Ще поруч</h3>
+
+        <div class="cards">
+          <!-- Картка 1 -->
+          <article class="c">
+            <div class="c-img cheesecake">
+              <span class="badge">−56%</span>
+
+              <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
+                <rect x="15" y="35" width="80" height="50" rx="4" fill="#fdeee6" />
+                <rect x="10" y="28" width="90" height="16" rx="8" fill="#e4572e" />
+                <circle cx="35" cy="20" r="7" fill="#e4572e" />
+                <circle cx="55" cy="14" r="7" fill="#e4572e" />
+                <circle cx="75" cy="20" r="7" fill="#e4572e" />
+              </svg>
+            </div>
+
+            <div class="c-body">
+              <div class="c-meta">
+                <span>Кава Ок</span>
+                <span>📍 1.1 км</span>
+              </div>
+
+              <h4>Чизкейк Нью-Йорк, шматок</h4>
+              <div class="c-time">🕗 сьогодні 20:00–22:00</div>
+
+              <div class="c-foot">
+                <span><b>42 ₴</b> <s class="strike">95 ₴</s></span>
+                <span class="left">лишилось 6</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Картка 2 -->
+          <article class="c">
+            <div class="c-img sushi">
+              <span class="badge">−54%</span>
+
+              <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true">
+                <circle cx="35" cy="35" r="30" fill="#1f2a22" />
+                <circle cx="35" cy="35" r="22" fill="#fff" />
+                <circle cx="35" cy="35" r="13" fill="#f08a3c" />
+
+                <circle cx="105" cy="35" r="30" fill="#1f2a22" />
+                <circle cx="105" cy="35" r="22" fill="#fff" />
+                <circle cx="105" cy="35" r="13" fill="#2e8a55" />
+              </svg>
+            </div>
+
+            <div class="c-body">
+              <div class="c-meta">
+                <span>Суші ZT</span>
+                <span>📍 1.6 км</span>
+              </div>
+
+              <h4>Рол Філадельфія, 8 шт</h4>
+              <div class="c-time">🕘 сьогодні 21:00–22:30</div>
+
+              <div class="c-foot">
+                <span><b>119 ₴</b> <s class="strike">260 ₴</s></span>
+                <span class="left">лишилось 1</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Картка 3 -->
+          <article class="c">
+            <div class="c-img bread">
+              <span class="badge">−58%</span>
+
+              <svg width="150" height="80" viewBox="0 0 150 80" aria-hidden="true">
+                <ellipse cx="75" cy="40" rx="72" ry="38" fill="#c98f3f" />
+                <path
+                  d="M30 38q12-14 25 0M65 32q12-14 25 0M95 40q10-12 22 0"
+                  stroke="#f3d39c"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <div class="c-body">
+              <div class="c-meta">
+                <span>Пекарня «Полісся»</span>
+                <span>📍 2.3 км</span>
+              </div>
+
+              <h4>Хліб житній на заквасці</h4>
+              <div class="c-time">🕗 завтра 08:00–10:00</div>
+
+              <div class="c-foot">
+                <span><b>20 ₴</b> <s class="strike">48 ₴</s></span>
+                <span class="left">лишилось 9</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Нижня панель мобільної версії -->
+    <div class="m-bar">
+      <div class="qty">
+        <button type="button" data-q="-1" aria-label="Менше">−</button>
+        <output id="qm">2</output>
+        <button type="button" data-q="1" aria-label="Більше">+</button>
+      </div>
+
+      <button class="go" id="go" type="button">
+        До оформлення ·
+        <span class="pay-sum">108 ₴</span>
+      </button>
+    </div>
+  </body>
+</html>
