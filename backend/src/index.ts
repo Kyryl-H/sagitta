@@ -59,16 +59,19 @@ app.get(['/login', '/register', '/register/venue'], (req, res) => {
 // Old address from the first version of the page
 app.get('/authentication', (req, res) => {
   res.redirect(301, '/register');
-});// Legal pages
+});
+// Legal pages
+
+// Legal pages
 app.get('/terms', async (req, res, next) => {
   try {
-   const filePath = path.join(
-  process.cwd(),
-  '..',
-  'docs',
-  'legal',
-  'terms-of-use.md'
-);
+    const filePath = path.join(
+      process.cwd(),
+      '..',
+      'docs',
+      'legal',
+      'terms-of-use.md'
+    );
 
     const markdown = await fs.readFile(filePath, 'utf-8');
     const content = await marked.parse(markdown);
@@ -78,6 +81,26 @@ app.get('/terms', async (req, res, next) => {
     next(error);
   }
 });
+
+app.get('/privacy', async (req, res, next) => {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      '..',
+      'docs',
+      'legal',
+      'privacy-policy.md'
+    );
+
+    const markdown = await fs.readFile(filePath, 'utf-8');
+    const content = await marked.parse(markdown);
+
+    res.render('privacy', { content });
+  } catch (error) {
+    next(error);
+  }
+});
+
 
 // Express 5 passes errors from async handlers here automatically
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
