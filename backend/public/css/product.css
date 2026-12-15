@@ -1,5 +1,5 @@
 /* ========================================
-   ОСНОВНІ НАЛАШТУВАННЯ
+   1. ОСНОВНІ НАЛАШТУВАННЯ
 ======================================== */
 
 :root {
@@ -10,6 +10,7 @@
   --line: #ece4d8;
 
   --green: #2e7d50;
+  --green-dark: #276c44;
   --green-soft: #e8f1e9;
 
   --orange: #b85a0a;
@@ -19,6 +20,7 @@
   --sand: #f3ede4;
 
   --radius: 20px;
+  --shadow: 0 8px 30px rgba(60, 40, 10, 0.05);
 }
 
 * {
@@ -33,14 +35,19 @@ html {
 }
 
 body {
+  min-width: 320px;
   font-family: 'Nunito', sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.4;
 }
 
-button {
+button,
+input {
   font: inherit;
+}
+
+button {
   cursor: pointer;
   border: 0;
   background: none;
@@ -55,62 +62,65 @@ a {
   color: inherit;
 }
 
+img {
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--green);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .strike {
-  text-decoration: line-through;
   color: var(--muted);
+  text-decoration: line-through;
 }
 
 /* ========================================
-   ШАПКА САЙТУ
+   2. ШАПКА САЙТУ
 ======================================== */
 
 .topbar {
+  width: 100%;
+  min-height: 106px;
   display: flex;
   align-items: center;
   gap: 40px;
-
-  height: 106px;
-  padding: 0 56px;
-
-  background: #ffffff;
+  padding: 18px 56px;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
-
-  font-size: 28px;
-  font-weight: 800;
+  flex-shrink: 0;
 }
 
-.logo i {
-  width: 48px;
-  height: 48px;
+.logo a {
+  display: flex;
+  align-items: center;
+}
 
-  border-radius: 50%;
-  background: #f6d9a8;
-
-  display: grid;
-  place-items: center;
-
-  font-style: normal;
-  font-size: 22px;
+.logo-img {
+  display: block;
+  width: 130px;
+  height: 50px;
+  object-fit: contain;
 }
 
 .topbar nav {
   display: flex;
-  gap: 40px;
-
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 32px;
   color: var(--muted);
-  font-weight: 500;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .topbar nav a {
@@ -125,69 +135,62 @@ a {
 }
 
 .topbar nav a.on {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .top-right {
-  margin-left: auto;
-
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
+  margin-left: auto;
 }
 
 .city {
   padding: 10px 18px;
-
+  border-radius: 99px;
   background: var(--green-soft);
   color: var(--green);
-
-  border-radius: 99px;
-  font-weight: 600;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .icon-btn {
-  width: 54px;
-  height: 54px;
-
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
-
-  background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 15px;
+  background: var(--card);
 }
 
 .avatar {
-  width: 54px;
-  height: 54px;
-
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
-
   border-radius: 50%;
   background: var(--green);
   color: #ffffff;
-
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 21px;
+  font-weight: 800;
 }
 
 /* ========================================
-   ОСНОВНИЙ МАКЕТ
+   3. ОСНОВНИЙ МАКЕТ
 ======================================== */
 
 .wrap {
-  max-width: 1360px;
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 56px;
 }
 
 .crumbs {
-  padding: 36px 0 32px;
-
+  padding: 32px 0;
   color: var(--muted);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .crumbs a {
@@ -200,77 +203,104 @@ a {
 
 .crumbs b {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .crumbs span {
-  margin: 0 12px;
+  margin: 0 10px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 420px;
   align-items: start;
+  gap: 36px;
+}
+
+.product {
+  min-width: 0;
+}
+
+.product-body {
+  min-width: 0;
 }
 
 /* ========================================
-   ІНФОРМАЦІЯ ПРО ТОВАР
+   4. ЗОБРАЖЕННЯ ТОВАРУ
 ======================================== */
 
 .hero {
   position: relative;
-
+  width: 100%;
   aspect-ratio: 1.8 / 1;
-
   display: grid;
   place-items: center;
-
   overflow: hidden;
-
-  border-radius: 28px;
+  border-radius: 26px;
   background: linear-gradient(135deg, #f8dfb2, #f0c27c);
 }
 
-.hero svg {
+.hero > svg {
   width: 40%;
   height: auto;
 }
 
+.product-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .badge {
   position: absolute;
-  top: 22px;
-  left: 22px;
-
-  padding: 10px 18px;
-
+  z-index: 2;
+  top: 20px;
+  left: 20px;
+  padding: 10px 17px;
   border-radius: 12px;
   background: var(--red);
   color: #ffffff;
-
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 900;
 }
+
+/* Кнопки на зображенні */
 
 .m-actions {
   display: none;
 }
 
+.round {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 27px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ========================================
+   5. ІНФОРМАЦІЯ ПРО ТОВАР
+======================================== */
+
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-
   margin: 24px 0 12px;
 }
 
 .tag {
-  padding: 6px 14px;
-
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
   border-radius: 99px;
-
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .tag.g {
@@ -284,130 +314,168 @@ a {
 }
 
 h1 {
-  font-size: 46px;
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 44px;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 
 .price-row {
   display: none;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 12px;
-
-  margin: 12px 0 4px;
+  margin: 14px 0 6px;
 }
 
 .price-row b {
   color: var(--green);
-  font-size: 36px;
-  font-weight: 800;
+  font-size: 34px;
+  font-weight: 900;
 }
 
 .price-row small {
   color: var(--muted);
+  font-size: 14px;
 }
 
 .desc {
-  max-width: 62ch;
+  max-width: 65ch;
   margin-top: 14px;
-
   color: var(--muted);
-  font-size: 20px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.desc a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.desc a:hover {
+  text-decoration: underline;
 }
 
 .h-compo {
   display: none;
-
   margin: 24px 0 8px;
-
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 /* ========================================
-   ІНФОРМАЦІЯ ПРО ЗАКЛАД
+   6. ІНФОРМАЦІЯ ПРО ЗАКЛАД
 ======================================== */
 
 .shop-row {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 24px;
-
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  align-items: stretch;
+  gap: 20px;
   margin-top: 28px;
 }
 
 .shop {
   width: 100%;
-
+  min-width: 0;
+  min-height: 110px;
   display: flex;
   align-items: center;
-  gap: 16px;
-
-  padding: 18px 24px;
-
-  background: #ffffff;
+  gap: 15px;
+  padding: 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
-
+  background: var(--card);
   text-align: left;
-  transition: border-color 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .shop:hover {
   border-color: var(--green);
+  box-shadow: 0 4px 16px rgba(46, 125, 80, 0.08);
 }
 
 .shop .ava {
-  width: 60px;
-  height: 60px;
-
-  flex: none;
-
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
   display: grid;
   place-items: center;
-
   border-radius: 16px;
   background: #f6d9a8;
   color: #8a5a14;
-
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 900;
 }
 
 .shop > span:nth-child(2) {
   min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .shop b {
   display: block;
-  font-size: 19px;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
 }
 
 .shop span {
   color: var(--muted);
+  font-size: 14px;
 }
 
 .shop .chev {
+  flex: 0 0 auto;
   margin-left: auto;
   color: var(--muted);
+  font-size: 23px;
 }
 
+/* ========================================
+   7. КАРТА
+======================================== */
+
 .map {
-  min-height: 116px;
-
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 110px;
+  height: 220px;
   overflow: hidden;
-
   border: 1px solid var(--line);
   border-radius: 18px;
-
   background: #e8ece0;
 }
 
-.map svg {
-  display: block;
+#map {
   width: 100%;
   height: 100%;
+  min-height: 100%;
+  z-index: 1;
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: 'Nunito', sans-serif;
+  z-index: 1;
+}
+
+.leaflet-popup-content {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+}
+
+.map > .desc {
+  padding: 16px;
+  font-size: 14px;
 }
 
 .pickup-m {
@@ -415,60 +483,56 @@ h1 {
 }
 
 /* ========================================
-   ПАНЕЛЬ ОФОРМЛЕННЯ
+   8. ПАНЕЛЬ ОФОРМЛЕННЯ
 ======================================== */
 
 .panel {
-  padding: 32px;
-
-  background: #ffffff;
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+  padding: 28px;
   border: 1px solid var(--line);
-  border-radius: 28px;
-
-  box-shadow: 0 8px 30px rgba(60, 40, 10, 0.05);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
 }
 
 .panel h2 {
-  margin-bottom: 26px;
-
-  font-size: 26px;
-  font-weight: 800;
+  margin-bottom: 24px;
+  font-size: 25px;
+  font-weight: 900;
 }
 
 .qty-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
+  gap: 12px;
   margin-bottom: 22px;
 }
 
 .qty-row > b {
-  font-size: 21px;
+  font-size: 19px;
+  font-weight: 800;
 }
 
 .qty {
   display: flex;
   align-items: center;
   gap: 6px;
-
-  padding: 8px;
-
-  border-radius: 18px;
+  padding: 7px;
+  border-radius: 16px;
   background: var(--sand);
 }
 
 .qty button {
-  width: 56px;
-  height: 46px;
-
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-
-  border-radius: 12px;
+  border-radius: 11px;
   background: #ffffff;
-
-  font-size: 26px;
+  font-size: 24px;
   transition:
     transform 0.1s,
     opacity 0.2s;
@@ -479,88 +543,100 @@ h1 {
 }
 
 .qty button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .qty output {
-  min-width: 48px;
-
+  min-width: 36px;
   text-align: center;
-
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 900;
 }
 
 /* ========================================
-   ПІДСУМОК ЗАМОВЛЕННЯ
+   9. ПІДСУМОК ЗАМОВЛЕННЯ
 ======================================== */
 
 .sum {
-  padding: 22px;
-
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 18px;
+  background: #ffffff;
 }
 
 .sum-top {
   display: flex;
   align-items: center;
-  gap: 18px;
-
-  padding-bottom: 20px;
-
+  gap: 12px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
 
 .thumb {
-  width: 90px;
-  height: 90px;
-
-  flex: none;
-
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
   display: grid;
   place-items: center;
-
-  border-radius: 16px;
+  overflow: hidden;
+  border-radius: 14px;
   background: linear-gradient(135deg, #f8dfb2, #f0c27c);
+  font-size: 30px;
 }
 
-.thumb svg {
-  width: 60%;
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .sum-top > div:nth-child(2) {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sum-top b {
   display: block;
-  font-size: 19px;
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .sum-top small {
+  display: block;
+  margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 13px;
 }
 
 .sum-top .line {
-  font-size: 22px;
-  font-weight: 800;
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 900;
 }
 
 .sum dl {
-  padding-top: 16px;
+  padding-top: 14px;
 }
 
 .sum dl > div {
   display: flex;
   justify-content: space-between;
-
+  gap: 12px;
   padding: 7px 0;
-
   color: var(--muted);
-  font-size: 18px;
+  font-size: 15px;
+}
+
+.sum dl dt,
+.sum dl dd {
+  min-width: 0;
+}
+
+.sum dl dd {
+  text-align: right;
 }
 
 .sum dl .save {
@@ -570,106 +646,95 @@ h1 {
 
 .sum dl .total {
   align-items: center;
-
-  padding-top: 12px;
-
+  padding-top: 14px;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 21px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 900;
 }
 
 .sum dl .total strong {
   color: var(--green);
-  font-size: 40px;
-  line-height: 1;
+  font-size: 30px;
+  line-height: 1.1;
 }
 
 /* ========================================
-   СПОСІБ ОПЛАТИ
+   10. СПОСІБ ОПЛАТИ
 ======================================== */
 
 .pay-h {
-  margin: 28px 0 14px;
-
-  font-size: 22px;
-  font-weight: 800;
+  margin: 26px 0 14px;
+  font-size: 20px;
+  font-weight: 900;
 }
 
 .method {
   width: 100%;
-
   display: flex;
   align-items: center;
-  gap: 16px;
-
-  padding: 22px;
-
-  border: 3px solid var(--green);
-  border-radius: 18px;
-
+  gap: 14px;
+  padding: 17px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
   background: #ffffff;
   text-align: left;
 }
 
 .method svg {
-  flex: none;
+  flex: 0 0 auto;
   color: var(--green);
 }
 
 .method > span:nth-child(2) {
   min-width: 0;
+  flex: 1;
 }
 
 .method b {
   display: block;
-  font-size: 19px;
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .method span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .radio {
-  width: 30px;
-  height: 30px;
-
-  flex: none;
-
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
   display: grid;
   place-items: center;
-
   margin-left: auto;
-
   border-radius: 50%;
   background: var(--green);
 }
 
 .radio::after {
   content: '';
-
-  width: 10px;
-  height: 10px;
-
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: #ffffff;
 }
 
 /* ========================================
-   ІНФОРМАЦІЙНІ ПОВІДОМЛЕННЯ
+   11. ІНФОРМАЦІЙНІ ПОВІДОМЛЕННЯ
 ======================================== */
 
 .note {
   display: flex;
   align-items: center;
   gap: 12px;
-
-  margin-top: 16px;
-  padding: 16px 18px;
-
+  margin-top: 15px;
+  padding: 15px 16px;
   border-radius: 14px;
-
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -680,68 +745,72 @@ h1 {
 
 .note.pick {
   align-items: flex-start;
-  gap: 16px;
-
-  padding: 22px 24px;
-
+  gap: 14px;
+  padding: 19px;
   background: var(--green-soft);
   color: var(--ink);
 }
 
+.note.pick b {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+}
+
 .note.pick small {
   display: block;
-
-  margin-top: 2px;
-
+  margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .note.pick svg {
-  flex: none;
-
-  margin-top: 4px;
-
+  flex: 0 0 auto;
+  margin-top: 3px;
   color: var(--green);
 }
 
 .note.warn {
   background: var(--sand);
   color: var(--muted);
-
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* ========================================
-   КНОПКА ОПЛАТИ
+   12. КНОПКА ОПЛАТИ
 ======================================== */
 
 .pay {
   width: 100%;
-  height: 74px;
-
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-
-  margin-top: 22px;
-
-  border-radius: 18px;
-
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 16px;
   background: var(--green);
   color: #ffffff;
-
-  font-size: 22px;
-  font-weight: 800;
-
-  transition: background 0.2s;
+  font-size: 19px;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.2s;
 }
 
 .pay:hover {
-  background: #276c44;
+  background: var(--green-dark);
+}
+
+.pay:active {
+  transform: scale(0.99);
 }
 
 .pay.done {
@@ -749,7 +818,7 @@ h1 {
 }
 
 /* ========================================
-   ІНШІ ПРОПОЗИЦІЇ
+   13. ІНШІ ПРОПОЗИЦІЇ
 ======================================== */
 
 .more {
@@ -757,25 +826,22 @@ h1 {
 }
 
 .more h3 {
-  margin-bottom: 28px;
-
+  margin-bottom: 26px;
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .c {
   overflow: hidden;
-
-  background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 22px;
-
+  border-radius: 20px;
+  background: #ffffff;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
@@ -788,9 +854,7 @@ h1 {
 
 .c-img {
   position: relative;
-
-  height: 210px;
-
+  height: 200px;
   display: grid;
   place-items: center;
 }
@@ -798,11 +862,9 @@ h1 {
 .c-img .badge {
   top: 12px;
   left: 12px;
-
   padding: 6px 12px;
-
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .c-img.cheesecake {
@@ -818,28 +880,26 @@ h1 {
 }
 
 .c-body {
-  padding: 24px;
+  padding: 20px;
 }
 
 .c-meta {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-
   color: var(--muted);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .c-body h4 {
-  margin: 6px 0 8px;
-
-  font-size: 23px;
-  font-weight: 800;
+  margin: 7px 0;
+  font-size: 21px;
+  font-weight: 900;
 }
 
 .c-time {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .c-foot {
@@ -847,32 +907,26 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .c-foot b {
-  margin-right: 8px;
-
   color: var(--green);
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 27px;
+  font-weight: 900;
 }
 
 .left {
-  padding: 6px 12px;
-
+  padding: 6px 11px;
   border-radius: 99px;
-
   background: var(--orange-soft);
   color: var(--orange);
-
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 /* ========================================
-   МОБІЛЬНІ ЕЛЕМЕНТИ
+   14. МОБІЛЬНІ ЕЛЕМЕНТИ
 ======================================== */
 
 .m-bar,
@@ -881,19 +935,33 @@ h1 {
 }
 
 /* ========================================
-   АДАПТАЦІЯ ДЛЯ ПЛАНШЕТІВ
+   15. ПЛАНШЕТИ
 ======================================== */
 
 @media (max-width: 1100px) {
-  .wrap,
   .topbar {
-    padding-left: 24px;
+    gap: 24px;
     padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .topbar nav {
+    gap: 18px;
+    font-size: 15px;
+  }
+
+  .wrap {
+    padding-right: 24px;
+    padding-left: 24px;
   }
 
   .grid {
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+  }
+
+  .panel {
+    padding: 22px;
   }
 
   .shop-row {
@@ -901,27 +969,26 @@ h1 {
   }
 
   .map {
-    height: 140px;
+    height: 200px;
   }
 
   .cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* ========================================
-   АДАПТАЦІЯ ДЛЯ ТЕЛЕФОНІВ
+   16. ТЕЛЕФОНИ
 ======================================== */
 
 @media (max-width: 860px) {
   body {
-    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
   }
 
   .topbar,
   .crumbs,
-  .more,
-  .panel h2 {
+  .more {
     display: none;
   }
 
@@ -943,73 +1010,65 @@ h1 {
     display: none;
   }
 
+  body[data-screen='checkout'] .panel {
+    display: block;
+  }
+
   body[data-screen='checkout'] .more {
     display: none;
   }
 
-  /* Зображення товару */
+  /* Верхнє зображення */
 
   .hero {
+    width: 100%;
     height: 280px;
     aspect-ratio: auto;
-
-    padding-top: env(safe-area-inset-top);
-
     border-radius: 0;
   }
 
-  .hero svg {
+  .hero > svg {
     width: 56%;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
+  }
+
+  .product-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .badge {
     top: auto;
-    bottom: 34px;
+    bottom: 28px;
     left: 20px;
-
-    z-index: 2;
-
-    padding: 10px 20px;
-
-    border-radius: 14px;
-    font-size: 22px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 19px;
   }
 
   .m-actions {
     position: absolute;
-    z-index: 2;
-
-    top: calc(44px + env(safe-area-inset-top));
+    z-index: 3;
+    top: calc(20px + env(safe-area-inset-top));
     right: 20px;
     left: 20px;
-
     display: flex;
     justify-content: space-between;
   }
 
   .round {
-    width: 56px;
-    height: 56px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 50%;
-    background: #ffffff;
-
-    font-size: 28px;
+    width: 48px;
+    height: 48px;
   }
 
-  /* Інформація про товар */
+  /* Контент товару */
 
   .product-body {
     position: relative;
-
-    margin-top: -28px;
-    padding: 22px 20px 24px;
-
-    border-radius: 28px 28px 0 0;
+    margin-top: -25px;
+    padding: 22px 20px 26px;
+    border-radius: 25px 25px 0 0;
     background: var(--bg);
   }
 
@@ -1025,7 +1084,7 @@ h1 {
     display: flex;
   }
 
-  .desc {
+  .product-body > .desc {
     display: none;
   }
 
@@ -1035,60 +1094,79 @@ h1 {
 
   .h-compo + .desc {
     display: block;
-
     margin-top: 0;
-
-    font-size: 18px;
+    font-size: 17px;
   }
 
-  /* Заклад і карта */
+  /* Заклад */
 
   .shop-row {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     margin-top: 20px;
   }
 
   .shop {
+    min-height: 90px;
     margin-bottom: 0;
+    padding: 14px;
+  }
+
+  .shop .ava {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
   }
 
   .map {
+    width: 100%;
     height: 240px;
-    margin-top: 22px;
+    min-height: 240px;
+    margin-top: 18px;
+    border-radius: 18px;
+  }
 
-    border-radius: 22px;
+  #map {
+    height: 240px;
   }
 
   .pickup-m {
     display: flex;
-    margin-top: 20px;
+    margin-top: 18px;
   }
 
-  /* Оформлення замовлення */
+  /* Панель оформлення */
 
   .panel {
+    position: static;
     padding: 0 20px 24px;
-
     border: 0;
-    box-shadow: none;
+    border-radius: 0;
     background: transparent;
+    box-shadow: none;
+  }
+
+  .panel h2 {
+    display: none;
   }
 
   .m-head {
     display: flex;
     align-items: center;
-    gap: 16px;
-
-    padding: calc(20px + env(safe-area-inset-top)) 20px 18px;
+    gap: 15px;
+    padding: calc(16px + env(safe-area-inset-top)) 20px 18px;
+    background: var(--bg);
   }
 
   .m-head .round {
     border: 1px solid var(--line);
+    box-shadow: none;
   }
 
   .m-head b {
-    font-size: 26px;
-    font-weight: 800;
+    font-size: 23px;
+    font-weight: 900;
   }
 
   .qty-row {
@@ -1107,47 +1185,54 @@ h1 {
 
   .m-bar {
     position: fixed;
-    z-index: 10;
-
+    z-index: 20;
     right: 0;
     bottom: 0;
     left: 0;
-
     display: flex;
-    gap: 16px;
-
-    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: var(--bg);
+    background: rgba(250, 245, 238, 0.97);
+    backdrop-filter: blur(12px);
   }
 
   .m-bar .qty {
-    padding: 8px;
+    flex: 0 0 auto;
+    padding: 6px;
   }
 
   .m-bar .qty button {
-    width: 50px;
-    height: 46px;
+    width: 40px;
+    height: 42px;
+    font-size: 22px;
+  }
+
+  .m-bar .qty output {
+    min-width: 30px;
+    font-size: 17px;
   }
 
   .m-bar .go {
     flex: 1;
-
-    height: 62px;
-
+    min-width: 0;
+    min-height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-
-    border-radius: 16px;
-
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 14px;
     background: var(--green);
     color: #ffffff;
+    font-size: 16px;
+    font-weight: 900;
+  }
 
-    font-size: 19px;
-    font-weight: 800;
+  .m-bar .go:disabled {
+    opacity: 0.7;
   }
 
   body[data-screen='checkout'] .m-bar .qty {
@@ -1156,59 +1241,95 @@ h1 {
 }
 
 /* ========================================
-   МАЛЕНЬКІ ЕКРАНИ
+   17. МАЛЕНЬКІ ТЕЛЕФОНИ
 ======================================== */
 
 @media (max-width: 420px) {
+  .hero {
+    height: 250px;
+  }
+
+  .product-body {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
   h1 {
     font-size: 27px;
   }
 
-  .note.pick b {
-    font-size: 18px;
+  .price-row b {
+    font-size: 30px;
+  }
+
+  .shop b {
+    font-size: 15px;
+  }
+
+  .shop span {
+    font-size: 13px;
   }
 
   .sum {
-    padding: 16px;
+    padding: 15px;
   }
 
   .sum-top {
-    gap: 12px;
+    gap: 10px;
   }
 
   .thumb {
-    width: 70px;
-    height: 70px;
+    width: 62px;
+    height: 62px;
+    flex-basis: 62px;
   }
 
   .sum-top b {
-    font-size: 16px;
+    font-size: 14px;
+  }
+
+  .sum-top small {
+    font-size: 12px;
   }
 
   .sum-top .line {
-    font-size: 18px;
+    font-size: 15px;
+  }
+
+  .sum dl > div {
+    font-size: 13px;
   }
 
   .sum dl .total strong {
-    font-size: 32px;
+    font-size: 25px;
+  }
+
+  .note.pick {
+    padding: 15px;
+  }
+
+  .m-bar {
+    gap: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .m-bar .qty button {
+    width: 34px;
+    height: 40px;
+  }
+
+  .m-bar .qty output {
+    min-width: 25px;
+  }
+
+  .m-bar .go {
+    font-size: 14px;
   }
 }
 
 /* ========================================
-   ПРИХОВУВАННЯ МОБІЛЬНИХ ЕЛЕМЕНТІВ
-   НА ДЕСКТОПІ
-======================================== */
-
-@media (min-width: 861px) {
-  .m-bar,
-  .m-head,
-  .pickup-m {
-    display: none !important;
-  }
-}
-
-/* ========================================
-   ДОСТУПНІСТЬ
+   18. ДОСТУПНІСТЬ
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1219,35 +1340,4 @@ h1 {
     transition: none !important;
     animation: none !important;
   }
-}
-/* Compact page layout */
-@media (min-width: 861px) {
-  body[data-screen='product'] {
-    zoom: 0.85;
-  }
-}
-
-@media (max-width: 860px) {
-  body[data-screen='product'],
-  body[data-screen='checkout'] {
-    zoom: 0.9;
-  }
-}
-/* Leaflet interactive map */
-.map {
-  width: 100%;
-  height: 220px;
-  overflow: hidden;
-  border-radius: 16px;
-  position: relative;
-}
-
-#map {
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.leaflet-container {
-  font-family: 'Nunito', sans-serif;
 }

@@ -1,29 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Product settings
-  const PRICE = 54;
-  const OLD_PRICE = 120;
-  const MIN_QUANTITY = 1;
-  const MAX_QUANTITY = 4;
-
-  // Test location in Zhytomyr
-  const SHOP_LOCATION = [50.2547, 28.6587];
-
-  let quantity = 2;
-
   const body = document.body;
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => document.querySelectorAll(selector);
 
-  const formatPrice = (value) => `${value} ₴`;
+  // Дані поточної пропозиції з product.ejs
+  const price = Number(body.dataset.priceKop) || 0;
+  const oldPrice = Number(body.dataset.oldPriceKop) || price;
+  const maxQuantity = Math.max(1, Number(body.dataset.maxQuantity) || 1);
+
+  const lat = Number(body.dataset.lat);
+  const lng = Number(body.dataset.lng);
+
+  const hasCoordinates =
+    body.dataset.lat !== '' &&
+    body.dataset.lng !== '' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng);
+
+  const isAvailable = body.dataset.status === 'active' && maxQuantity > 0;
+
+  let quantity = 1;
+  let productMap = null;
+
+  const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
 
   const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 
-  // Update order summary
+  // Оновлення кількості та вартості
   function renderOrder() {
-    const total = quantity * PRICE;
-    const fullPrice = quantity * OLD_PRICE;
-    const savings = fullPrice - total;
+    const total = quantity * price;
+    const fullPrice = quantity * oldPrice;
+    const savings = Math.max(0, fullPrice - total);
 
     const quantityDesktop = $('#qd');
     const quantityMobile = $('#qm');
@@ -40,42 +48,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (line) line.textContent = formatPrice(total);
     if (full) full.textContent = formatPrice(fullPrice);
-    if (save) save.textContent = `−${savings} ₴`;
+    if (save) save.textContent = `−${formatPrice(savings)}`;
     if (totalElement) totalElement.textContent = formatPrice(total);
 
-    // Update all price labels
     $$('.pay-sum').forEach((element) => {
       element.textContent = formatPrice(total);
     });
 
-    // Disable quantity buttons when limits are reached
     $$('[data-q]').forEach((button) => {
       const difference = Number(button.dataset.q);
 
       button.disabled =
-        (difference < 0 && quantity <= MIN_QUANTITY) ||
-        (difference > 0 && quantity >= MAX_QUANTITY);
+        (difference < 0 && quantity <= 1) || (difference > 0 && quantity >= maxQuantity);
     });
   }
 
-  // Change product quantity
+  // Зміна кількості
   $$('[data-q]').forEach((button) => {
     button.addEventListener('click', () => {
       const difference = Number(button.dataset.q);
 
-      quantity = Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, quantity + difference));
+      quantity = Math.min(maxQuantity, Math.max(1, quantity + difference));
 
       renderOrder();
     });
   });
 
-  // Switch between product and checkout screens
+  // Перемикання між товаром та оформленням
   function showScreen(screen) {
     body.dataset.screen = screen;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (screen === 'product' && productMap) {
-      setTimeout(() => productMap.invalidateSize(), 100);
+      setTimeout(() => productMap.invalidateSize(), 150);
     }
   }
 
@@ -84,14 +89,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!button) return;
 
-    if (body.dataset.screen === 'checkout') {
-      button.innerHTML = `🔒 Оплатити · <span class="pay-sum">${formatPrice(quantity * PRICE)}</span>`;
-    } else {
-      button.innerHTML = `До оформлення · <span class="pay-sum">${formatPrice(quantity * PRICE)}</span>`;
-    }
+    const label = body.dataset.screen === 'checkout' ? '🔒 Оплатити · ' : 'До оформлення · ';
+
+    button.innerHTML = `${label}<span class="pay-sum">${formatPrice(quantity * price)}</span>`;
   }
 
-  // Open checkout
+  // Перехід до оформлення
   const checkoutButton = $('#go');
 
   checkoutButton?.addEventListener('click', () => {
@@ -105,23 +108,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Return to product page
+  // Повернення до товару
   function returnToProduct() {
     showScreen('product');
     updateMobileButton();
   }
 
   $('#back')?.addEventListener('click', () => {
-    if (body.dataset.screen === 'checkout') {
-      if (window.history.state?.screen === 'checkout') {
-        window.history.back();
-      } else {
-        returnToProduct();
-      }
-    }
-  });
-
-  $('#backProduct')?.addEventListener('click', () => {
     if (window.history.state?.screen === 'checkout') {
       window.history.back();
     } else {
@@ -129,12 +122,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Handle browser navigation
+  $('#backProduct')?.addEventListener('click', () => {
+    returnToProduct();
+  });
+
   window.addEventListener('popstate', () => {
     returnToProduct();
   });
 
-  // Test order confirmation
+  // Тестове підтвердження замовлення
   function completeOrder() {
     const buttons = $$('.pay, .m-bar .go');
 
@@ -147,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#pay')?.addEventListener('click', completeOrder);
 
-  // Add or remove product from favourites
+  // Обране
   const favoriteButton = $('#fav');
 
   favoriteButton?.addEventListener('click', () => {
@@ -162,34 +158,37 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   });
 
-  // Interactive OpenStreetMap using Leaflet
-  let productMap = null;
-
+  // Карта закладу
   const mapElement = $('#map');
 
-  if (mapElement && typeof L !== 'undefined') {
-    productMap = L.map(mapElement).setView(SHOP_LOCATION, 16);
+  if (mapElement && hasCoordinates && typeof L !== 'undefined') {
+    productMap = L.map(mapElement).setView([lat, lng], 16);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(productMap);
 
-    L.marker(SHOP_LOCATION)
-      .addTo(productMap)
-      .bindPopup('<b>Хлібна хата</b><br>Житомир')
-      .openPopup();
+    const marker = L.marker([lat, lng]).addTo(productMap);
+
+    // Назва закладу береться з картки на сторінці
+    const shopName = $('.shop b')?.textContent?.trim() || 'Заклад';
+
+    const popup = document.createElement('b');
+    popup.textContent = shopName;
+
+    marker.bindPopup(popup);
 
     setTimeout(() => {
       productMap.invalidateSize();
-    }, 100);
-  } else if (mapElement) {
-    console.error('Leaflet не завантажився. Перевір підключення leaflet.js у product.ejs.');
+    }, 150);
+  } else if (mapElement && hasCoordinates) {
+    console.error('Leaflet не завантажився. Перевір підключення leaflet.js.');
   }
 
-  // Reset layout when switching to desktop
+  // При зміні розміру екрана
   window.addEventListener('resize', () => {
-    if (!isMobile()) {
+    if (!isMobile() && body.dataset.screen === 'checkout') {
       body.dataset.screen = 'product';
       updateMobileButton();
     }
@@ -199,7 +198,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Initial rendering
-  renderOrder();
-  updateMobileButton();
+  // Початкове відображення
+  if (isAvailable) {
+    renderOrder();
+    updateMobileButton();
+  }
 });

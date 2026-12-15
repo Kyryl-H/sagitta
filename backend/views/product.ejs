@@ -1,3 +1,24 @@
+
+<%
+  const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
+
+  const formatTime = (iso) => {
+    if (!iso) return 'Не вказано';
+
+    return new Date(iso).toLocaleTimeString('uk-UA', {
+      timeZone: 'Europe/Kyiv',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const category = offer?.categoryLabel || offer?.category || 'Продукти';
+  const isActive = offer?.status === 'active' && offer?.qtyLeft > 0;
+const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
+  const pickupTime = offer
+    ? `${formatTime(offer.pickupFrom)}–${formatTime(offer.pickupUntil)}`
+    : '';
+%>
 <!DOCTYPE html>
 <html lang="uk">
   <head>
@@ -5,9 +26,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#faf5ee" />
 
-    <title>Їжик — Круасани з маслом</title>
+    <title><%= offer ? `${offer.title} — Їжик` : 'Товар не знайдено — Їжик' %></title>
 
-    <!-- Шрифт Nunito -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,21 +35,30 @@
       rel="stylesheet"
     />
 
-    <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
     <link rel="stylesheet" href="/css/product.css" />
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <script src="/js/product.js" defer></script>
   </head>
 
-  <body data-screen="product">
-    <!-- Десктопна шапка -->
+  <body
+    data-screen="product"
+    <% if (offer) { %>
+      data-price-kop="<%= offer.priceKop %>"
+      data-old-price-kop="<%= offer.oldPriceKop %>"
+      data-max-quantity="<%= maxQuantity %>"
+      data-qty-left="<%= offer.qtyLeft %>"
+      data-status="<%= offer.status %>"
+      data-lat="<%= offer.venue.lat ?? '' %>"
+      data-lng="<%= offer.venue.lng ?? '' %>"
+    <% } %>
+  >
     <header class="topbar">
       <div class="logo">
-        <i>🥐</i>
-        Їжик
+        <a href="/" aria-label="На головну">
+          <img src="/images/izhyk-logo.png" alt="Їжик" class="logo-img" />
+        </a>
       </div>
 
       <nav>
@@ -43,84 +72,262 @@
       <div class="top-right">
         <span class="city">📍 Житомир</span>
         <button class="icon-btn" type="button" aria-label="Кошик">🛍</button>
-        <div class="avatar">K</div>
+        <div class="avatar">Ї</div>
       </div>
     </header>
 
-    <!-- Мобільна шапка оформлення -->
     <div class="m-head">
       <button class="round" id="back" type="button" aria-label="Назад">‹</button>
       <b>Оформлення</b>
     </div>
 
     <main class="wrap">
-      <!-- Навігаційний ланцюжок -->
-      <div class="crumbs">
-        <a href="/">Знайти їжу</a>
-        <span>›</span>
-        Випічка
-        <span>›</span>
-        <b>Круасани з маслом</b>
-      </div>
 
-      <div class="grid">
-        <!-- Інформація про товар -->
-        <section class="product">
-          <div class="hero">
-            <span class="badge">−55%</span>
+      <% if (!offer) { %>
 
-            <div class="m-actions">
-              <button class="round" id="backProduct" type="button" aria-label="Назад">‹</button>
-              <button class="round" id="fav" type="button" aria-label="В обране">♡</button>
+        <section class="product-body">
+          <h1>Товар не знайдено</h1>
+          <p class="desc">
+            На жаль, такої пропозиції не існує або її було видалено.
+          </p>
+          <a href="/">Повернутися до пропозицій</a>
+        </section>
+
+      <% } else { %>
+
+        <div class="crumbs">
+          <a href="/">Знайти їжу</a>
+          <span>›</span>
+          <%= category %>
+          <span>›</span>
+          <b><%= offer.title %></b>
+        </div>
+
+        <div class="grid">
+
+          <!-- Інформація про товар -->
+          <section class="product">
+
+            <div class="hero">
+              <span class="badge">−<%= offer.discountPercent %>%</span>
+
+              <div class="m-actions">
+                <button class="round" id="backProduct" type="button" aria-label="Назад">‹</button>
+                <button class="round" id="fav" type="button" aria-label="В обране">♡</button>
+              </div>
+
+              <% if (offer.photoUrl) { %>
+                <img
+                  src="<%= offer.photoUrl %>"
+                  alt="<%= offer.title %>"
+                  class="product-photo"
+                />
+              <% } else { %>
+                <svg viewBox="0 0 200 130" aria-hidden="true">
+                  <path
+                    d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
+                    fill="#d99a41"
+                  />
+                  <g stroke="#f6d49a" stroke-width="9" stroke-linecap="round">
+                    <path d="M100 18v58" />
+                    <path d="M62 52l12 38" />
+                    <path d="M138 52l-12 38" />
+                  </g>
+                </svg>
+              <% } %>
             </div>
 
-            <svg viewBox="0 0 200 130" aria-hidden="true">
-              <path
-                d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
-                fill="#d99a41"
-              />
-              <g stroke="#f6d49a" stroke-width="9" stroke-linecap="round">
-                <path d="M100 18v58" />
-                <path d="M62 52l12 38" />
-                <path d="M138 52l-12 38" />
-              </g>
-            </svg>
-          </div>
+            <div class="product-body">
 
-          <div class="product-body">
-            <div class="tags">
-              <span class="tag g">Випічка</span>
-              <span class="tag o">Лишилось 4 шт</span>
+              <div class="tags">
+                <span class="tag g"><%= category %></span>
+                <span class="tag o">
+                  <% if (offer.qtyLeft > 0) { %>
+                    Лишилось <%= offer.qtyLeft %> шт.
+                  <% } else { %>
+                    Немає в наявності
+                  <% } %>
+                </span>
+              </div>
+
+              <h1><%= offer.title %></h1>
+
+              <div class="price-row">
+                <b><%= formatPrice(offer.priceKop) %></b>
+                <s class="strike"><%= formatPrice(offer.oldPriceKop) %></s>
+                <small>за 1 набір</small>
+              </div>
+
+              <p class="desc">
+                <%= offer.description || 'Опис товару поки не додано.' %>
+              </p>
+
+              <!-- Заклад і карта -->
+              <div class="shop-row">
+
+                <button class="shop" type="button">
+                  <span class="ava">
+                    <%= offer.venue.name.slice(0, 2).toUpperCase() %>
+                  </span>
+
+                  <span>
+                    <b><%= offer.venue.name %></b>
+                    <span><%= offer.venue.address %></span>
+                  </span>
+
+                  <span class="chev">›</span>
+                </button>
+
+                <div class="note pick pickup-m">
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+
+                  <div>
+                    <b>Самовивіз: <%= pickupTime %></b>
+                    <small>Покажіть код замовлення на касі</small>
+                  </div>
+                </div>
+
+                <div class="map" aria-label="Розташування закладу">
+                  <% if (offer.venue.lat != null && offer.venue.lng != null) { %>
+                    <div id="map"></div>
+                  <% } else { %>
+                    <p class="desc">Місце розташування закладу поки не вказано.</p>
+                  <% } %>
+                </div>
+
+              </div>
+
+              <h2 class="h-compo">Склад та опис</h2>
+
+              <p class="desc">
+                <%= offer.description || 'Додаткова інформація про товар відсутня.' %>
+              </p>
+
+              <% if (offer.venue.phone) { %>
+                <p class="desc">
+                  Телефон закладу:
+                  <a href="tel:<%= offer.venue.phone %>">
+                    <%= offer.venue.phone %>
+                  </a>
+                </p>
+              <% } %>
+
+              <% if (offer.venue.openingHours) { %>
+                <p class="desc">
+                  Графік роботи: <%= offer.venue.openingHours %>
+                </p>
+              <% } %>
+
             </div>
+          </section>
 
-            <h1>Круасани з маслом, 3 шт</h1>
+          <!-- Панель оформлення замовлення -->
+          <aside class="panel" id="panel">
 
-            <div class="price-row">
-              <b>54 ₴</b>
-              <s class="strike">120 ₴</s>
-              <small>за 1 набір</small>
-            </div>
+            <h2>Оформлення замовлення</h2>
 
-            <p class="desc">
-              Свіжі круасани з вершковим маслом, випечені сьогодні зранку. Продаються поштучно
-              (набір із 3 шт). Містить: глютен, молоко, яйця.
-            </p>
+            <% if (isActive) { %>
 
-            <!-- Заклад і карта -->
-            <div class="shop-row">
-              <button class="shop" type="button">
-                <span class="ava">XX</span>
+              <div class="qty-row">
+                <b>Кількість</b>
+
+                <div class="qty">
+                  <button type="button" data-q="-1" aria-label="Менше">−</button>
+                  <output id="qd">1</output>
+                  <button type="button" data-q="1" aria-label="Більше">+</button>
+                </div>
+              </div>
+
+              <div class="sum">
+                <div class="sum-top">
+
+                  <div class="thumb">
+                    <% if (offer.photoUrl) { %>
+                      <img
+                        src="<%= offer.photoUrl %>"
+                        alt="<%= offer.title %>"
+                      />
+                    <% } else { %>
+                      <span>🥐</span>
+                    <% } %>
+                  </div>
+
+                  <div>
+                    <b><%= offer.title %></b>
+                    <small>
+                      <%= offer.venue.name %> ·
+                      <span id="ql">1</span> × <%= formatPrice(offer.priceKop) %>
+                    </small>
+                  </div>
+
+                  <span class="line" id="line">
+                    <%= formatPrice(offer.priceKop) %>
+                  </span>
+
+                </div>
+
+                <dl>
+                  <div>
+                    <dt>Без знижки</dt>
+                    <dd class="strike" id="full">
+                      <%= formatPrice(offer.oldPriceKop) %>
+                    </dd>
+                  </div>
+
+                  <div class="save">
+                    <dt>Ви заощаджуєте</dt>
+                    <dd id="save">
+                      −<%= formatPrice(offer.oldPriceKop - offer.priceKop) %>
+                    </dd>
+                  </div>
+
+                  <div class="total">
+                    <dt>До сплати</dt>
+                    <dd>
+                      <strong id="total"><%= formatPrice(offer.priceKop) %></strong>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <h3 class="pay-h">Спосіб оплати</h3>
+
+              <button class="method" type="button" aria-pressed="true">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="3" />
+                  <path d="M2 10h20" />
+                </svg>
 
                 <span>
-                  <b>Хлібна хата</b>
-                  <span>вул. Київська, 12 · 0.4 км від вас</span>
+                  <b>Банківська картка</b>
+                  <span>Visa / Mastercard · Apple Pay · Google Pay</span>
                 </span>
 
-                <span class="chev">›</span>
+                <span class="radio"></span>
               </button>
 
-              <!-- Інформація про самовивіз на телефоні -->
-              <div class="note pick pickup-m">
+              <div class="note test" role="note">
+                ⓘ Тестовий режим: гроші не списуються
+              </div>
+
+              <div class="note pick">
                 <svg
                   width="30"
                   height="30"
@@ -134,252 +341,62 @@
                 </svg>
 
                 <div>
-                  <b>Забрати сьогодні 19:00–21:00</b>
-                  <small>Покажіть код замовлення на касі</small>
+                  <b>Самовивіз: <%= pickupTime %></b>
+                  <small><%= offer.venue.address %> · <%= offer.venue.name %></small>
                 </div>
               </div>
 
-              <!-- Інтерактивна карта -->
-              <div class="map" aria-label="Розташування закладу">
-                <div id="map"></div>
-              </div>
-            </div>
-
-            <h2 class="h-compo">Склад</h2>
-
-            <p class="desc">
-              Свіжі круасани з вершковим маслом, випечені сьогодні зранку. Містить: глютен, молоко,
-              яйця.
-            </p>
-          </div>
-        </section>
-
-        <!-- Панель оформлення замовлення -->
-        <aside class="panel" id="panel">
-          <h2>Оформлення замовлення</h2>
-
-          <!-- Кількість -->
-          <div class="qty-row">
-            <b>Кількість</b>
-
-            <div class="qty">
-              <button type="button" data-q="-1" aria-label="Менше">−</button>
-              <output id="qd">2</output>
-              <button type="button" data-q="1" aria-label="Більше">+</button>
-            </div>
-          </div>
-
-          <!-- Підсумок -->
-          <div class="sum">
-            <div class="sum-top">
-              <div class="thumb">
-                <svg viewBox="0 0 200 130" aria-hidden="true">
-                  <path
-                    d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
-                    fill="#d99a41"
-                  />
-                </svg>
+              <div class="note warn" role="note">
+                Якщо не заберете замовлення у вказаний час, кошти не повертаються —
+                їжа піде до благодійного фонду.
               </div>
 
-              <div>
-                <b>Круасани з маслом, 3 шт</b>
-                <small>Хлібна хата · <span id="ql">2</span> × 54 ₴</small>
+              <button class="pay" id="pay" type="button">
+                🔒 Оплатити
+                <span class="pay-sum"><%= formatPrice(offer.priceKop) %></span>
+              </button>
+
+            <% } else { %>
+
+              <div class="note warn" role="status">
+                <% if (offer.status === 'sold_out' || offer.qtyLeft <= 0) { %>
+                  На жаль, цей товар уже розпродано.
+                <% } else if (offer.status === 'expired') { %>
+                  Час дії цієї пропозиції завершився.
+                <% } else if (offer.status === 'withdrawn') { %>
+                  Цю пропозицію скасовано закладом.
+                <% } else if (offer.status === 'donated') { %>
+                  Цей товар передано на благодійність.
+                <% } else { %>
+                  Цей товар зараз недоступний для замовлення.
+                <% } %>
               </div>
 
-              <span class="line" id="line">108 ₴</span>
-            </div>
+              <a href="/" class="pay">Переглянути інші пропозиції</a>
 
-            <dl>
-              <div>
-                <dt>Без знижки</dt>
-                <dd class="strike" id="full">240 ₴</dd>
-              </div>
+            <% } %>
 
-              <div class="save">
-                <dt>Ви заощаджуєте</dt>
-                <dd id="save">−132 ₴</dd>
-              </div>
-
-              <div class="total">
-                <dt>До сплати</dt>
-                <dd><strong id="total">108 ₴</strong></dd>
-              </div>
-            </dl>
-          </div>
-
-          <!-- Спосіб оплати -->
-          <h3 class="pay-h">Спосіб оплати</h3>
-
-          <button class="method" type="button" aria-pressed="true">
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="2" y="5" width="20" height="14" rx="3" />
-              <path d="M2 10h20" />
-            </svg>
-
-            <span>
-              <b>Банківська картка</b>
-              <span>Visa / Mastercard · Apple Pay · Google Pay</span>
-            </span>
-
-            <span class="radio"></span>
-          </button>
-
-          <div class="note test" role="note">ⓘ Тестовий режим: гроші не списуються</div>
-
-          <!-- Самовивіз -->
-          <div class="note pick">
-            <svg
-              width="30"
-              height="30"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-
-            <div>
-              <b>Самовивіз сьогодні 19:00–21:00</b>
-              <small>вул. Київська, 12 · Хлібна хата</small>
-            </div>
-          </div>
-
-          <div class="note warn" role="note">
-            Якщо не заберете замовлення у вказаний час, кошти не повертаються — їжа піде до
-            благодійного фонду.
-          </div>
-
-          <button class="pay" id="pay" type="button">
-            🔒 Оплатити
-            <span class="pay-sum">108 ₴</span>
-          </button>
-        </aside>
-      </div>
-
-      <!-- Інші пропозиції -->
-      <section class="more">
-        <h3>Ще поруч</h3>
-
-        <div class="cards">
-          <!-- Картка 1 -->
-          <article class="c">
-            <div class="c-img cheesecake">
-              <span class="badge">−56%</span>
-
-              <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
-                <rect x="15" y="35" width="80" height="50" rx="4" fill="#fdeee6" />
-                <rect x="10" y="28" width="90" height="16" rx="8" fill="#e4572e" />
-                <circle cx="35" cy="20" r="7" fill="#e4572e" />
-                <circle cx="55" cy="14" r="7" fill="#e4572e" />
-                <circle cx="75" cy="20" r="7" fill="#e4572e" />
-              </svg>
-            </div>
-
-            <div class="c-body">
-              <div class="c-meta">
-                <span>Кава Ок</span>
-                <span>📍 1.1 км</span>
-              </div>
-
-              <h4>Чизкейк Нью-Йорк, шматок</h4>
-              <div class="c-time">🕗 сьогодні 20:00–22:00</div>
-
-              <div class="c-foot">
-                <span><b>42 ₴</b> <s class="strike">95 ₴</s></span>
-                <span class="left">лишилось 6</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Картка 2 -->
-          <article class="c">
-            <div class="c-img sushi">
-              <span class="badge">−54%</span>
-
-              <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true">
-                <circle cx="35" cy="35" r="30" fill="#1f2a22" />
-                <circle cx="35" cy="35" r="22" fill="#fff" />
-                <circle cx="35" cy="35" r="13" fill="#f08a3c" />
-
-                <circle cx="105" cy="35" r="30" fill="#1f2a22" />
-                <circle cx="105" cy="35" r="22" fill="#fff" />
-                <circle cx="105" cy="35" r="13" fill="#2e8a55" />
-              </svg>
-            </div>
-
-            <div class="c-body">
-              <div class="c-meta">
-                <span>Суші ZT</span>
-                <span>📍 1.6 км</span>
-              </div>
-
-              <h4>Рол Філадельфія, 8 шт</h4>
-              <div class="c-time">🕘 сьогодні 21:00–22:30</div>
-
-              <div class="c-foot">
-                <span><b>119 ₴</b> <s class="strike">260 ₴</s></span>
-                <span class="left">лишилось 1</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Картка 3 -->
-          <article class="c">
-            <div class="c-img bread">
-              <span class="badge">−58%</span>
-
-              <svg width="150" height="80" viewBox="0 0 150 80" aria-hidden="true">
-                <ellipse cx="75" cy="40" rx="72" ry="38" fill="#c98f3f" />
-                <path
-                  d="M30 38q12-14 25 0M65 32q12-14 25 0M95 40q10-12 22 0"
-                  stroke="#f3d39c"
-                  stroke-width="5"
-                  fill="none"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </div>
-
-            <div class="c-body">
-              <div class="c-meta">
-                <span>Пекарня «Полісся»</span>
-                <span>📍 2.3 км</span>
-              </div>
-
-              <h4>Хліб житній на заквасці</h4>
-              <div class="c-time">🕗 завтра 08:00–10:00</div>
-
-              <div class="c-foot">
-                <span><b>20 ₴</b> <s class="strike">48 ₴</s></span>
-                <span class="left">лишилось 9</span>
-              </div>
-            </div>
-          </article>
+          </aside>
         </div>
-      </section>
+
+      <% } %>
+
     </main>
 
-    <!-- Нижня панель мобільної версії -->
-    <div class="m-bar">
-      <div class="qty">
-        <button type="button" data-q="-1" aria-label="Менше">−</button>
-        <output id="qm">2</output>
-        <button type="button" data-q="1" aria-label="Більше">+</button>
-      </div>
+    <% if (offer && isActive) { %>
+      <div class="m-bar">
+        <div class="qty">
+          <button type="button" data-q="-1" aria-label="Менше">−</button>
+          <output id="qm">1</output>
+          <button type="button" data-q="1" aria-label="Більше">+</button>
+        </div>
 
-      <button class="go" id="go" type="button">
-        До оформлення ·
-        <span class="pay-sum">108 ₴</span>
-      </button>
-    </div>
+        <button class="go" id="go" type="button">
+          До оформлення ·
+          <span class="pay-sum"><%= formatPrice(offer.priceKop) %></span>
+        </button>
+      </div>
+    <% } %>
+
   </body>
 </html>
