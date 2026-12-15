@@ -8,6 +8,8 @@ import { venueRouter } from './venues/venue.routes.js';
 import { adminRouter } from './admin/admin.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
+import fs from 'node:fs/promises';
+import { marked } from 'marked';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -53,9 +55,28 @@ app.use('/api/admin', adminRouter);
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
 });
+
 // Old address from the first version of the page
 app.get('/authentication', (req, res) => {
   res.redirect(301, '/register');
+});// Legal pages
+app.get('/terms', async (req, res, next) => {
+  try {
+   const filePath = path.join(
+  process.cwd(),
+  '..',
+  'docs',
+  'legal',
+  'terms-of-use.md'
+);
+
+    const markdown = await fs.readFile(filePath, 'utf-8');
+    const content = await marked.parse(markdown);
+
+    res.render('terms', { content });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Express 5 passes errors from async handlers here automatically
