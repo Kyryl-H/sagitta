@@ -37,6 +37,11 @@ app.use(express.static(path.join(process.cwd(), 'public')));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
+// Keep-alive for the uptime pinger: no DB query, so Neon can still scale to zero
+app.get('/ping', (req, res) => {
+  res.type('text/plain').send('ok');
+});
+
 app.get('/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
