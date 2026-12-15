@@ -6,6 +6,7 @@ import { pool } from './db/pool.js';
 import { authRouter } from './auth/auth.routes.js';
 import { venueRouter } from './venues/venue.routes.js';
 import { adminRouter } from './admin/admin.routes.js';
+import { catalogRouter } from './catalog/catalog.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
 
@@ -48,6 +49,7 @@ app.get('/health', async (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/venues', venueRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api', catalogRouter);
 
 // Pages
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
