@@ -11,6 +11,7 @@ import { getCatalogOffer } from './catalog/catalog.service.js';
 import { parseIdParam } from './utils/validation.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
+import { requirePageRole } from './auth/auth.middleware.js';
 import fs from 'node:fs/promises';
 import { marked } from 'marked';
 
@@ -76,6 +77,15 @@ app.get('/offers/:id', async (req, res, next) => {
     }
     next(err);
   }
+});
+// Venue dashboard: list of venues belonging to the current user
+app.get('/venue', requirePageRole('venue'), (req, res) => {
+  res.render('venue-list');
+});
+
+// Venue dashboard: selected venue
+app.get('/venue/:venueId', requirePageRole('venue'), (req, res) => {
+  res.render('venue-dashboard');
 });
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
