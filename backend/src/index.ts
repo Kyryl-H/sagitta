@@ -85,7 +85,9 @@ app.get('/venue', requirePageRole('venue'), (req, res) => {
 
 // Venue dashboard: selected venue
 app.get('/venue/:venueId', requirePageRole('venue'), (req, res) => {
-  res.render('venue-dashboard');
+  res.render('venue-dashboard', {
+    venueId: req.params.venueId,
+  });
 });
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');

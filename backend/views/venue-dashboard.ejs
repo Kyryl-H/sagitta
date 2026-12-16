@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Кабінет закладу — Їжик</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/css/venue-dashboard.css" />
+    <script src="/js/venue-dashboard.js" defer></script>
+  </head>
+
+  <body data-venue-id="<%= venueId %>">
+    <header class="header">
+      <a class="logo" href="/">
+        <img src="/images/izhyk-logo.png" alt="Їжик" />
+      </a>
+
+      <div class="header-actions">
+        <span class="user-label"><%= user.name %></span>
+        <a class="back-link" href="/venue">Мої заклади</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <a class="back-link mobile-back" href="/venue">← До моїх закладів</a>
+
+      <section class="intro">
+        <div>
+          <span class="eyebrow">КАБІНЕТ ЗАКЛАДУ</span>
+          <h1 id="venueName">Завантажуємо заклад...</h1>
+          <p id="venueAddress"></p>
+        </div>
+
+        <span class="status hidden" id="venueStatus"></span>
+      </section>
+
+      <div class="message hidden" id="loadingMessage">Завантажуємо інформацію...</div>
+
+      <div class="message error-message hidden" id="errorMessage"></div>
+
+      <section class="venue-details hidden" id="venueDetails">
+        <div class="detail-card">
+          <span class="detail-label">Телефон</span>
+          <strong id="venuePhone">—</strong>
+        </div>
+
+        <div class="detail-card">
+          <span class="detail-label">Графік роботи</span>
+          <strong id="venueHours">—</strong>
+        </div>
+
+        <div class="detail-card">
+          <span class="detail-label">Ваша роль</span>
+          <strong id="venueRole">—</strong>
+        </div>
+      </section>
+
+      <section class="offers-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">АСОРТИМЕНТ</span>
+            <h2>Ваші пропозиції</h2>
+          </div>
+
+          <span class="offer-count" id="offerCount">0 пропозицій</span>
+        </div>
+
+        <div class="message hidden" id="offersLoading">Завантажуємо пропозиції...</div>
+
+        <div class="message error-message hidden" id="offersError"></div>
+
+        <div class="empty-state hidden" id="offersEmpty">
+          <div class="empty-icon" aria-hidden="true">🥐</div>
+          <h3>Поки немає пропозицій</h3>
+          <p>Створіть першу пропозицію, щоб покупці могли знайти ваші товари.</p>
+        </div>
+
+        <div class="offers-grid" id="offersGrid"></div>
+      </section>
+
+      <section class="create-section" id="createSection">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">НОВА ПРОПОЗИЦІЯ</span>
+            <h2>Додати товар</h2>
+          </div>
+        </div>
+
+        <div class="notice hidden" id="verificationNotice">
+          Додавати пропозиції можна після підтвердження закладу адміністрацією.
+        </div>
+
+        <form class="offer-form" id="offerForm">
+          <div class="form-grid">
+            <label class="field field-full">
+              <span>Назва товару *</span>
+              <input
+                type="text"
+                name="title"
+                maxlength="120"
+                placeholder="Наприклад, Круасан із шоколадом"
+                required
+              />
+            </label>
+
+            <label class="field field-full">
+              <span>Опис</span>
+              <textarea
+                name="description"
+                maxlength="500"
+                rows="3"
+                placeholder="Коротко опишіть товар"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              <span>Категорія *</span>
+              <select name="category" id="categorySelect" required>
+                <option value="">Завантажуємо категорії...</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Кількість *</span>
+              <input
+                type="number"
+                name="quantity"
+                min="1"
+                max="999"
+                step="1"
+                placeholder="10"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Ціна зі знижкою, грн *</span>
+              <input
+                type="number"
+                name="price"
+                min="0.01"
+                max="50000"
+                step="0.01"
+                placeholder="54"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Стара ціна, грн *</span>
+              <input
+                type="number"
+                name="oldPrice"
+                min="0.02"
+                max="50000"
+                step="0.01"
+                placeholder="120"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Початок видачі</span>
+              <input type="datetime-local" name="pickupFrom" />
+              <small>Якщо не вказати, використовується поточний час.</small>
+            </label>
+
+            <label class="field">
+              <span>Кінець видачі *</span>
+              <input type="datetime-local" name="pickupUntil" required />
+              <small>Пропозиція має бути доступна щонайменше 15 хвилин.</small>
+            </label>
+
+            <label class="field field-full">
+              <span>Фото товару</span>
+              <input type="file" name="photo" accept="image/*" />
+            </label>
+          </div>
+
+          <div class="form-message hidden" id="formMessage"></div>
+
+          <button class="primary-button" type="submit" id="submitButton">Додати пропозицію</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

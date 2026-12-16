@@ -1,0 +1,543 @@
+
+:root {
+  --green: #2e6f40;
+  --green-dark: #245a33;
+  --green-light: #edf5ee;
+  --text: #26352a;
+  --muted: #7c897f;
+  --border: #e8eee9;
+  --background: #f7f9f6;
+  --white: #ffffff;
+  --danger: #c94b4b;
+  --warning: #a66a12;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.header {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo img {
+  display: block;
+  width: 130px;
+  height: auto;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.user-label {
+  font-weight: 800;
+}
+
+.back-link {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.mobile-back {
+  display: none;
+  margin-bottom: 24px;
+}
+
+.container {
+  width: min(1120px, 86%);
+  margin: 0 auto;
+  padding: 52px 0 80px;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+h1 {
+  margin-top: 8px;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.intro p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.status-verified {
+  background: #e8f5e9;
+  color: #26713a;
+}
+
+.status-pending {
+  background: #fff4df;
+  color: var(--warning);
+}
+
+.status-rejected {
+  background: #fff0f0;
+  color: var(--danger);
+}
+
+.status-archived {
+  background: #edf0ee;
+  color: #69756d;
+}
+
+.venue-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 58px;
+}
+
+.detail-card {
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.detail-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detail-card strong {
+  font-size: 15px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.offers-section,
+.create-section {
+  margin-top: 48px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  margin-top: 5px;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.offer-count {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.offer-card {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.offer-photo,
+.offer-placeholder {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.offer-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--green-light);
+  font-size: 36px;
+}
+
+.offer-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.offer-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.offer-card-heading h3 {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.offer-status {
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #edf0ee;
+  color: #69756d;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.offer-status-active {
+  background: #e8f5e9;
+  color: #26713a;
+}
+
+.offer-status-sold_out {
+  background: #fff4df;
+  color: var(--warning);
+}
+
+.offer-description {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.offer-prices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.offer-prices strong {
+  color: var(--green);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.offer-prices span {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: line-through;
+}
+
+.offer-prices b {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.offer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.create-section {
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.notice {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #fff4df;
+  color: var(--warning);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #dce5dd;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.2s;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--green);
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field input[type='file'] {
+  padding: 9px;
+}
+
+.primary-button {
+  min-height: 46px;
+  margin-top: 24px;
+  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 11px;
+  background: var(--green);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.primary-button:hover {
+  background: var(--green-dark);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form-disabled {
+  opacity: 0.55;
+}
+
+.form-message {
+  margin-top: 18px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.error-message {
+  color: var(--danger);
+}
+
+.message,
+.empty-state {
+  padding: 35px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state {
+  background: var(--white);
+  border: 1px dashed #cbd8cd;
+  border-radius: 16px;
+}
+
+.empty-icon {
+  margin-bottom: 12px;
+  font-size: 38px;
+}
+
+.empty-state h3 {
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.empty-state p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 800px) {
+  .offers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .venue-details {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 42px;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    height: 66px;
+    padding: 0 5%;
+  }
+
+  .logo img {
+    width: 112px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+  .user-label {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .back-link {
+    font-size: 13px;
+  }
+
+  .header-actions .back-link {
+    display: none;
+  }
+
+  .mobile-back {
+    display: inline-block;
+  }
+
+  .container {
+    width: 90%;
+    padding: 30px 0 55px;
+  }
+
+  .intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .offer-card {
+    flex-direction: column;
+  }
+
+  .offer-photo,
+  .offer-placeholder {
+    width: 100%;
+    height: 180px;
+    flex-basis: auto;
+  }
+
+  .create-section {
+    padding: 20px 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .field-full {
+    grid-column: auto;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+}
