@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
       alert(error.message);
     }
   });
+
   const venueId = body.dataset.venueId;
 
   const venueName = $('#venueName');
@@ -34,6 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const loadingMessage = $('#loadingMessage');
   const errorMessage = $('#errorMessage');
+  const venueNotFound = $('#venueNotFound');
+  const intro = $('.intro');
+  const offersSection = $('.offers-section');
+  const createSection = $('#createSection');
 
   const offersGrid = $('#offersGrid');
   const offerCount = $('#offerCount');
@@ -74,15 +79,15 @@ document.addEventListener('DOMContentLoaded', () => {
     other: '🍽️',
   };
 
-  function getCategoryEmoji(category) {
-    return CATEGORY_EMOJI[category] || CATEGORY_EMOJI.other;
-  }
-
   const ROLE_LABELS = {
     owner: 'Власник',
     manager: 'Менеджер',
     staff: 'Працівник',
   };
+
+  function getCategoryEmoji(category) {
+    return CATEGORY_EMOJI[category] || CATEGORY_EMOJI.other;
+  }
 
   const escapeHtml = (value = '') =>
     String(value).replace(
@@ -102,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mod100 = count % 100;
 
     if (mod10 === 1 && mod100 !== 11) return `${count} пропозиція`;
+
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
       return `${count} пропозиції`;
     }
@@ -149,7 +155,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || 'Не вдалося виконати запит.');
+      const error = new Error(data.error || 'Не вдалося виконати запит.');
+      error.fields = data.fields;
+      throw error;
     }
 
     return data;
@@ -159,7 +167,17 @@ document.addEventListener('DOMContentLoaded', () => {
     element.textContent = message;
     element.classList.remove('hidden');
   }
+  function showVenueNotFound() {
+    intro.classList.add('hidden');
+    venueDetails.classList.add('hidden');
+    offersSection.classList.add('hidden');
+    createSection.classList.add('hidden');
 
+    loadingMessage.classList.add('hidden');
+    errorMessage.classList.add('hidden');
+
+    venueNotFound.classList.remove('hidden');
+  }
   function renderVenue(venue) {
     venueName.textContent = venue.name || 'Заклад';
     venueAddress.textContent = venue.address || '';
@@ -176,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (venue.status !== 'verified') {
       offerForm.classList.add('form-disabled');
+
       offerForm.querySelectorAll('input, textarea, select, button').forEach((field) => {
         field.disabled = true;
       });
@@ -188,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = OFFER_STATUS_LABELS[offer.status] || 'Невідомий статус';
 
     const photo = offer.photoUrl
-      ? `<img src="${escapeHtml(offer.photoUrl)}" alt="${escapeHtml(offer.title)}">`
+      ? `<img class="offer-photo" src="${escapeHtml(offer.photoUrl)}" alt="${escapeHtml(offer.title)}">`
       : `<div class="offer-placeholder">${getCategoryEmoji(offer.category)}</div>`;
 
     return `
@@ -227,8 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await fetchJson(`/api/venues/${encodeURIComponent(venueId)}`);
       renderVenue(data.venue);
     } catch (error) {
-      showMessage(errorMessage, error.message);
-      loadingMessage.classList.add('hidden');
+      showVenueNotFound();
     } finally {
       loadingMessage.classList.add('hidden');
     }
@@ -276,6 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     } catch (error) {
       categorySelect.innerHTML = '<option value="">Не вдалося завантажити категорії</option>';
+
       categorySelect.disabled = true;
     }
   }
@@ -310,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       showMessage(formMessage, data.message || 'Пропозицію успішно додано.');
+
       formMessage.classList.remove('error-message');
 
       offerForm.reset();
@@ -317,7 +337,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       await loadOffers();
     } catch (error) {
-      showMessage(formMessage, error.message);
+      const fieldErrors = error.fields ? Object.values(error.fields) : [];
+
+      const firstFieldError = fieldErrors.find(
+        (message) => typeof message === 'string' && message.trim(),
+      );
+
+      showMessage(formMessage, firstFieldError || error.message);
       formMessage.classList.add('error-message');
     } finally {
       submitButton.disabled = false;
