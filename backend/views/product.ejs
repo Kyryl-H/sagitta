@@ -1,0 +1,368 @@
+<%
+  const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
+
+  const formatTime = (iso) => {
+    if (!iso) return 'Не вказано';
+
+    return new Date(iso).toLocaleTimeString('uk-UA', {
+      timeZone: 'Europe/Kyiv',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const category = offer?.categoryLabel || offer?.category || 'Продукти';
+  const isActive = offer?.status === 'active' && offer?.qtyLeft > 0;
+  const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
+
+  const pickupTime = offer
+    ? `${formatTime(offer.pickupFrom)}–${formatTime(offer.pickupUntil)}`
+    : '';
+%>
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf5ee" />
+
+    <title><%= offer ? `${offer.title} — Їжик` : 'Товар не знайдено — Їжик' %></title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/css/product.css" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/js/product.js" defer></script>
+  </head>
+
+  <body
+    data-screen="product"
+    <% if (offer) { %>
+      data-price-kop="<%= offer.priceKop %>"
+      data-old-price-kop="<%= offer.oldPriceKop %>"
+      data-max-quantity="<%= maxQuantity %>"
+      data-qty-left="<%= offer.qtyLeft %>"
+      data-status="<%= offer.status %>"
+      data-lat="<%= offer.venue.lat ?? '' %>"
+      data-lng="<%= offer.venue.lng ?? '' %>"
+    <% } %>
+  >
+    <header class="topbar">
+      <div class="logo">
+        <a href="/" aria-label="На головну">
+          <img src="/images/izhyk-logo.png" alt="Їжик" class="logo-img" />
+        </a>
+      </div>
+
+      <nav>
+        <a class="on" href="/">Знайти їжу</a>
+      </nav>
+
+      <div class="top-right">
+        <span class="city">📍 Житомир</span>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+          <div class="avatar" aria-label="Профіль">Ї</div>
+        <% } else { %>
+          <a class="login-link" href="/login">Увійти</a>
+        <% } %>
+      </div>
+    </header>
+
+    <% if (offer) { %>
+      <div class="m-head">
+        <button class="round" id="back" type="button" aria-label="Повернутися до пропозицій">
+          ‹
+        </button>
+        <b>Пропозиція</b>
+      </div>
+    <% } %>
+
+    <main class="wrap">
+
+      <% if (!offer) { %>
+
+        <section class="product-body">
+          <h1>Товар не знайдено</h1>
+          <p class="desc">
+            На жаль, такої пропозиції не існує або її було видалено.
+          </p>
+          <a href="/">Повернутися до пропозицій</a>
+        </section>
+
+      <% } else { %>
+
+        <div class="crumbs">
+          <a href="/">Знайти їжу</a>
+          <span>›</span>
+          <%= category %>
+          <span>›</span>
+          <b><%= offer.title %></b>
+        </div>
+
+        <div class="grid">
+
+          <!-- Інформація про товар -->
+          <section class="product">
+
+            <div class="hero">
+              <span class="badge">−<%= offer.discountPercent %>%</span>
+
+              <div class="m-actions">
+                <button class="round" id="fav" type="button" aria-label="Додати в обране">
+                  ♡
+                </button>
+              </div>
+
+              <% if (offer.photoUrl) { %>
+                <img
+                  src="<%= offer.photoUrl %>"
+                  alt="<%= offer.title %>"
+                  class="product-photo"
+                />
+              <% } else { %>
+                <svg viewBox="0 0 200 130" aria-hidden="true">
+                  <path
+                    d="M5 112C20 50 80 5 100 5s80 45 95 107c-25-6-35-14-50-10-10-18-28-30-45-30s-35 12-45 30c-15-4-25 4-50 10z"
+                    fill="#d99a41"
+                  />
+                  <g stroke="#f6d49a" stroke-width="9" stroke-linecap="round">
+                    <path d="M100 18v58" />
+                    <path d="M62 52l12 38" />
+                    <path d="M138 52l-12 38" />
+                  </g>
+                </svg>
+              <% } %>
+            </div>
+
+            <div class="product-body">
+
+              <div class="tags">
+                <span class="tag g"><%= category %></span>
+                <span class="tag o">
+                  <% if (offer.qtyLeft > 0) { %>
+                    Лишилось <%= offer.qtyLeft %> шт.
+                  <% } else { %>
+                    Немає в наявності
+                  <% } %>
+                </span>
+              </div>
+
+              <h1><%= offer.title %></h1>
+
+              <div class="price-row">
+                <b><%= formatPrice(offer.priceKop) %></b>
+                <s class="strike"><%= formatPrice(offer.oldPriceKop) %></s>
+                <small>за 1 набір</small>
+              </div>
+
+              <!-- Єдиний опис товару -->
+              <p class="desc">
+                <%= offer.description || 'Опис товару поки не додано.' %>
+              </p>
+
+              <!-- Заклад і карта -->
+              <div class="shop-row">
+
+                <button class="shop" type="button">
+                  <span class="ava">
+                    <%= offer.venue.name.trim().charAt(0).toUpperCase() %>
+                  </span>
+
+                  <span>
+                    <b><%= offer.venue.name %></b>
+                    <span><%= offer.venue.address %></span>
+                  </span>
+
+                  <span class="chev">›</span>
+                </button>
+
+                <div class="note pick pickup-m">
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+
+                  <div>
+                    <b>Самовивіз: <%= pickupTime %></b>
+                    <small>Покажіть код замовлення на касі</small>
+                  </div>
+                </div>
+
+                <div class="map" aria-label="Розташування закладу">
+                  <% if (offer.venue.lat != null && offer.venue.lng != null) { %>
+                    <div id="map"></div>
+                  <% } else { %>
+                    <p class="desc">Місце розташування закладу поки не вказано.</p>
+                  <% } %>
+                </div>
+
+              </div>
+
+              <% if (offer.venue.phone) { %>
+                <p class="desc">
+                  Телефон закладу:
+                  <a href="tel:<%= offer.venue.phone %>">
+                    <%= offer.venue.phone %>
+                  </a>
+                </p>
+              <% } %>
+
+              <% if (offer.venue.openingHours) { %>
+                <p class="desc">
+                  Графік роботи: <%= offer.venue.openingHours %>
+                </p>
+              <% } %>
+
+            </div>
+          </section>
+
+          <!-- Панель інформації про замовлення -->
+          <aside class="panel" id="panel">
+
+            <h2>Інформація про пропозицію</h2>
+
+            <% if (isActive) { %>
+
+              <div class="qty-row">
+                <b>Кількість</b>
+
+                <div class="qty">
+                  <button type="button" data-q="-1" aria-label="Менше">−</button>
+                  <output id="qd">1</output>
+                  <button type="button" data-q="1" aria-label="Більше">+</button>
+                </div>
+              </div>
+
+              <div class="sum">
+                <div class="sum-top">
+
+                  <div class="thumb">
+                    <% if (offer.photoUrl) { %>
+                      <img
+                        src="<%= offer.photoUrl %>"
+                        alt="<%= offer.title %>"
+                      />
+                    <% } else { %>
+                      <span>🥐</span>
+                    <% } %>
+                  </div>
+
+                  <div>
+                    <b><%= offer.title %></b>
+                    <small>
+                      <%= offer.venue.name %> ·
+                      <span id="ql">1</span> × <%= formatPrice(offer.priceKop) %>
+                    </small>
+                  </div>
+
+                  <span class="line" id="line">
+                    <%= formatPrice(offer.priceKop) %>
+                  </span>
+
+                </div>
+
+                <dl>
+                  <div>
+                    <dt>Без знижки</dt>
+                    <dd class="strike" id="full">
+                      <%= formatPrice(offer.oldPriceKop) %>
+                    </dd>
+                  </div>
+
+                  <div class="save">
+                    <dt>Ви заощаджуєте</dt>
+                    <dd id="save">
+                      −<%= formatPrice(offer.oldPriceKop - offer.priceKop) %>
+                    </dd>
+                  </div>
+
+                  <div class="total">
+                    <dt>Вартість</dt>
+                    <dd>
+                      <strong id="total"><%= formatPrice(offer.priceKop) %></strong>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="note pick">
+                <svg
+                  width="30"
+                  height="30"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+
+                <div>
+                  <b>Самовивіз: <%= pickupTime %></b>
+                  <small><%= offer.venue.address %> · <%= offer.venue.name %></small>
+                </div>
+              </div>
+
+              <button class="pay" id="pay" type="button" disabled>
+                Бронювання — незабаром
+              </button>
+
+            <% } else { %>
+
+              <div class="note warn" role="status">
+                <% if (offer.status === 'sold_out' || offer.qtyLeft <= 0) { %>
+                  На жаль, цей товар уже розпродано.
+                <% } else if (offer.status === 'expired') { %>
+                  Час дії цієї пропозиції завершився.
+                <% } else if (offer.status === 'withdrawn') { %>
+                  Цю пропозицію скасовано закладом.
+                <% } else if (offer.status === 'donated') { %>
+                  Цей товар передано на благодійність.
+                <% } else { %>
+                  Цей товар зараз недоступний для замовлення.
+                <% } %>
+              </div>
+
+              <a href="/" class="pay">Переглянути інші пропозиції</a>
+
+            <% } %>
+
+          </aside>
+        </div>
+
+      <% } %>
+
+    </main>
+
+    <% if (offer && isActive) { %>
+      <div class="m-bar">
+        <div class="qty">
+          <button type="button" data-q="-1" aria-label="Менше">−</button>
+          <output id="qm">1</output>
+          <button type="button" data-q="1" aria-label="Більше">+</button>
+        </div>
+
+        <button class="go" id="go" type="button" disabled>
+          Бронювання — незабаром
+        </button>
+      </div>
+    <% } %>
+
+  </body>
+</html>

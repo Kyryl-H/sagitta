@@ -7,6 +7,8 @@ import { authRouter } from './auth/auth.routes.js';
 import { venueRouter } from './venues/venue.routes.js';
 import { adminRouter } from './admin/admin.routes.js';
 import { catalogRouter } from './catalog/catalog.routes.js';
+import { getCatalogOffer } from './catalog/catalog.service.js';
+import { parseIdParam } from './utils/validation.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
 import fs from 'node:fs/promises';
@@ -61,6 +63,19 @@ app.use('/api', catalogRouter);
 // Pages
 app.get('/', (req, res) => {
   res.render('home');
+});
+// Product page: offer from the catalog, 404 page if it's missing or not public
+app.get('/offers/:id', async (req, res, next) => {
+  try {
+    const offerId = parseIdParam(req.params.id, 'Товар не знайдено');
+    const offer = await getCatalogOffer(offerId);
+    res.render('product', { offer });
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) {
+      return res.status(404).render('product', { offer: null });
+    }
+    next(err);
+  }
 });
 app.get(['/login', '/register', '/register/venue'], (req, res) => {
   res.render('authentication');
