@@ -1,4 +1,3 @@
-
 <%
   const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
 
@@ -14,7 +13,8 @@
 
   const category = offer?.categoryLabel || offer?.category || 'Продукти';
   const isActive = offer?.status === 'active' && offer?.qtyLeft > 0;
-const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
+  const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
+
   const pickupTime = offer
     ? `${formatTime(offer.pickupFrom)}–${formatTime(offer.pickupUntil)}`
     : '';
@@ -63,23 +63,27 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
 
       <nav>
         <a class="on" href="/">Знайти їжу</a>
-        <a href="/map">Карта</a>
-        <a href="#">Для закладів</a>
-        <a href="#">Фонди</a>
-        <a href="#">Про нас</a>
       </nav>
 
       <div class="top-right">
         <span class="city">📍 Житомир</span>
-        <button class="icon-btn" type="button" aria-label="Кошик">🛍</button>
-        <div class="avatar">Ї</div>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+          <div class="avatar" aria-label="Профіль">Ї</div>
+        <% } else { %>
+          <a class="login-link" href="/login">Увійти</a>
+        <% } %>
       </div>
     </header>
 
-    <div class="m-head">
-      <button class="round" id="back" type="button" aria-label="Назад">‹</button>
-      <b>Оформлення</b>
-    </div>
+    <% if (offer) { %>
+      <div class="m-head">
+        <button class="round" id="back" type="button" aria-label="Повернутися до пропозицій">
+          ‹
+        </button>
+        <b>Пропозиція</b>
+      </div>
+    <% } %>
 
     <main class="wrap">
 
@@ -112,8 +116,9 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
               <span class="badge">−<%= offer.discountPercent %>%</span>
 
               <div class="m-actions">
-                <button class="round" id="backProduct" type="button" aria-label="Назад">‹</button>
-                <button class="round" id="fav" type="button" aria-label="В обране">♡</button>
+                <button class="round" id="fav" type="button" aria-label="Додати в обране">
+                  ♡
+                </button>
               </div>
 
               <% if (offer.photoUrl) { %>
@@ -158,6 +163,7 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
                 <small>за 1 набір</small>
               </div>
 
+              <!-- Єдиний опис товару -->
               <p class="desc">
                 <%= offer.description || 'Опис товару поки не додано.' %>
               </p>
@@ -167,7 +173,7 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
 
                 <button class="shop" type="button">
                   <span class="ava">
-                    <%= offer.venue.name.slice(0, 2).toUpperCase() %>
+                    <%= offer.venue.name.trim().charAt(0).toUpperCase() %>
                   </span>
 
                   <span>
@@ -207,12 +213,6 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
 
               </div>
 
-              <h2 class="h-compo">Склад та опис</h2>
-
-              <p class="desc">
-                <%= offer.description || 'Додаткова інформація про товар відсутня.' %>
-              </p>
-
               <% if (offer.venue.phone) { %>
                 <p class="desc">
                   Телефон закладу:
@@ -231,10 +231,10 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
             </div>
           </section>
 
-          <!-- Панель оформлення замовлення -->
+          <!-- Панель інформації про замовлення -->
           <aside class="panel" id="panel">
 
-            <h2>Оформлення замовлення</h2>
+            <h2>Інформація про пропозицію</h2>
 
             <% if (isActive) { %>
 
@@ -292,39 +292,12 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
                   </div>
 
                   <div class="total">
-                    <dt>До сплати</dt>
+                    <dt>Вартість</dt>
                     <dd>
                       <strong id="total"><%= formatPrice(offer.priceKop) %></strong>
                     </dd>
                   </div>
                 </dl>
-              </div>
-
-              <h3 class="pay-h">Спосіб оплати</h3>
-
-              <button class="method" type="button" aria-pressed="true">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <rect x="2" y="5" width="20" height="14" rx="3" />
-                  <path d="M2 10h20" />
-                </svg>
-
-                <span>
-                  <b>Банківська картка</b>
-                  <span>Visa / Mastercard · Apple Pay · Google Pay</span>
-                </span>
-
-                <span class="radio"></span>
-              </button>
-
-              <div class="note test" role="note">
-                ⓘ Тестовий режим: гроші не списуються
               </div>
 
               <div class="note pick">
@@ -346,14 +319,8 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
                 </div>
               </div>
 
-              <div class="note warn" role="note">
-                Якщо не заберете замовлення у вказаний час, кошти не повертаються —
-                їжа піде до благодійного фонду.
-              </div>
-
-              <button class="pay" id="pay" type="button">
-                🔒 Оплатити
-                <span class="pay-sum"><%= formatPrice(offer.priceKop) %></span>
+              <button class="pay" id="pay" type="button" disabled>
+                Бронювання — незабаром
               </button>
 
             <% } else { %>
@@ -391,9 +358,8 @@ const maxQuantity = Math.max(1, offer?.qtyLeft || 1);
           <button type="button" data-q="1" aria-label="Більше">+</button>
         </div>
 
-        <button class="go" id="go" type="button">
-          До оформлення ·
-          <span class="pay-sum"><%= formatPrice(offer.priceKop) %></span>
+        <button class="go" id="go" type="button" disabled>
+          Бронювання — незабаром
         </button>
       </div>
     <% } %>

@@ -25,8 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
 
-  const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
-
   // Оновлення кількості та вартості
   function renderOrder() {
     const total = quantity * price;
@@ -74,74 +72,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Перемикання між товаром та оформленням
-  function showScreen(screen) {
-    body.dataset.screen = screen;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (screen === 'product' && productMap) {
-      setTimeout(() => productMap.invalidateSize(), 150);
-    }
-  }
-
-  function updateMobileButton() {
-    const button = $('#go');
-
-    if (!button) return;
-
-    const label = body.dataset.screen === 'checkout' ? '🔒 Оплатити · ' : 'До оформлення · ';
-
-    button.innerHTML = `${label}<span class="pay-sum">${formatPrice(quantity * price)}</span>`;
-  }
-
-  // Перехід до оформлення
-  const checkoutButton = $('#go');
-
-  checkoutButton?.addEventListener('click', () => {
-    if (body.dataset.screen === 'product') {
-      window.history.pushState({ screen: 'checkout' }, '', '#checkout');
-
-      showScreen('checkout');
-      updateMobileButton();
-    } else {
-      completeOrder();
-    }
-  });
-
-  // Повернення до товару
-  function returnToProduct() {
-    showScreen('product');
-    updateMobileButton();
-  }
-
+  // Повернення до каталогу
   $('#back')?.addEventListener('click', () => {
-    if (window.history.state?.screen === 'checkout') {
-      window.history.back();
-    } else {
-      returnToProduct();
-    }
+    window.location.href = '/';
   });
-
-  $('#backProduct')?.addEventListener('click', () => {
-    returnToProduct();
-  });
-
-  window.addEventListener('popstate', () => {
-    returnToProduct();
-  });
-
-  // Тестове підтвердження замовлення
-  function completeOrder() {
-    const buttons = $$('.pay, .m-bar .go');
-
-    buttons.forEach((button) => {
-      button.classList.add('done');
-      button.disabled = true;
-      button.textContent = '✓ Замовлення оформлено (тест)';
-    });
-  }
-
-  $('#pay')?.addEventListener('click', completeOrder);
 
   // Обране
   const favoriteButton = $('#fav');
@@ -171,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const marker = L.marker([lat, lng]).addTo(productMap);
 
-    // Назва закладу береться з картки на сторінці
     const shopName = $('.shop b')?.textContent?.trim() || 'Заклад';
 
     const popup = document.createElement('b');
@@ -186,13 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Leaflet не завантажився. Перевір підключення leaflet.js.');
   }
 
-  // При зміні розміру екрана
+  // При зміні розміру екрана оновлюємо розмір карти
   window.addEventListener('resize', () => {
-    if (!isMobile() && body.dataset.screen === 'checkout') {
-      body.dataset.screen = 'product';
-      updateMobileButton();
-    }
-
     if (productMap) {
       productMap.invalidateSize();
     }
@@ -201,6 +129,5 @@ document.addEventListener('DOMContentLoaded', () => {
   // Початкове відображення
   if (isAvailable) {
     renderOrder();
-    updateMobileButton();
   }
 });
