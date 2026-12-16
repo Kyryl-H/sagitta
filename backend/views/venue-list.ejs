@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Мої заклади — Їжик</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/css/venue-list.css" />
+    <script src="/js/venue-list.js" defer></script>
+  </head>
+  <body>
+    <header class="header">
+      <a class="logo" href="/">
+        <img src="/images/izhyk-logo.png" alt="Їжик" />
+      </a>
+
+      <div class="header-actions">
+        <span class="user-label"><%= user.name %></span>
+        <a class="logout-link" href="/">На головну</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="intro">
+        <div>
+          <span class="eyebrow">КАБІНЕТ ЗАКЛАДУ</span>
+          <h1>Мої заклади</h1>
+          <p>Керуйте своїми закладами та пропозиціями в Їжику.</p>
+        </div>
+
+        <a class="primary-button" href="/register/venue">
+          <span aria-hidden="true">+</span>
+          Додати заклад
+        </a>
+      </section>
+
+      <section class="venues-section">
+        <div class="section-heading">
+          <h2>Ваші заклади</h2>
+          <span class="venue-count" id="venueCount">0 закладів</span>
+        </div>
+
+        <div class="message hidden" id="loadingMessage">Завантажуємо ваші заклади...</div>
+
+        <div class="message error-message hidden" id="errorMessage"></div>
+
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon" aria-hidden="true">🏪</div>
+          <h3>У вас поки немає закладів</h3>
+          <p>Додайте свій перший заклад, щоб почати продавати продукти зі знижкою.</p>
+          <a class="primary-button" href="/register/venue">Додати заклад</a>
+        </div>
+
+        <div class="venues-grid" id="venuesGrid"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -21,7 +21,11 @@ export type VenueMemberRole = 'owner' | 'manager' | 'staff';
 export type VenueStatus = 'pending' | 'verified' | 'rejected' | 'archived';
 
 // What venue routes get in res.locals.venue
-export type CurrentVenue = { id: string; memberRole: VenueMemberRole | 'admin'; status: VenueStatus };
+export type CurrentVenue = {
+  id: string;
+  memberRole: VenueMemberRole | 'admin';
+  status: VenueStatus;
+};
 
 const NOT_LOGGED_IN = 'Потрібно увійти';
 const FORBIDDEN = 'Недостатньо прав';
@@ -61,7 +65,11 @@ async function loadFreshUser(req: Request): Promise<CurrentUser> {
 }
 
 // For sensitive routes (payments, role changes): one extra query
-export async function requireFreshAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function requireFreshAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   res.locals.user = await loadFreshUser(req);
   next();
 }
@@ -92,7 +100,9 @@ export function requireApiRole(...roles: string[]) {
 // venueAccess() = any member, venueAccess('owner') = only the owner, etc.
 // Puts { id, memberRole, status } into res.locals.venue.
 export function venueAccess(...memberRoles: VenueMemberRole[]) {
-  const allowed: VenueMemberRole[] = memberRoles.length ? memberRoles : ['owner', 'manager', 'staff'];
+  const allowed: VenueMemberRole[] = memberRoles.length
+    ? memberRoles
+    : ['owner', 'manager', 'staff'];
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const user = res.locals.user as CurrentUser | undefined;
@@ -123,7 +133,11 @@ export function venueAccess(...memberRoles: VenueMemberRole[]) {
       if (row.token_version !== user.tv) throw new HttpError(401, NOT_LOGGED_IN);
       if (row.user_role === 'admin') {
         if (!row.status) throw new HttpError(404, VENUE_NOT_FOUND);
-        res.locals.venue = { id: venueId, memberRole: 'admin', status: row.status } satisfies CurrentVenue;
+        res.locals.venue = {
+          id: venueId,
+          memberRole: 'admin',
+          status: row.status,
+        } satisfies CurrentVenue;
         next();
         return;
       }
@@ -133,7 +147,11 @@ export function venueAccess(...memberRoles: VenueMemberRole[]) {
     if (!row.status || !row.member_role) throw new HttpError(404, VENUE_NOT_FOUND);
     if (!allowed.includes(row.member_role)) throw new HttpError(403, FORBIDDEN);
 
-    res.locals.venue = { id: venueId, memberRole: row.member_role, status: row.status } satisfies CurrentVenue;
+    res.locals.venue = {
+      id: venueId,
+      memberRole: row.member_role,
+      status: row.status,
+    } satisfies CurrentVenue;
     next();
   };
 }
@@ -216,7 +234,11 @@ export function requirePageRole(...roles: string[]) {
       res.redirect(`/login?next=${encodeURIComponent(safeNextPath(req.originalUrl))}`);
       return;
     }
-    if (roles.length && !roles.includes(user.role)) throw new HttpError(403, FORBIDDEN);
+    // Pages: a user with the wrong role just goes home instead of seeing a JSON error
+    if (roles.length && !roles.includes(user.role)) {
+      res.redirect('/');
+      return;
+    }
 
     res.locals.user = user;
     next();
