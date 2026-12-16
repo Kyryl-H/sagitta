@@ -2,6 +2,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = (selector) => document.querySelector(selector);
 
   const body = document.body;
+  const logoutButton = $('#logoutButton');
+
+  logoutButton.addEventListener('click', async () => {
+    logoutButton.disabled = true;
+    logoutButton.textContent = 'Вихід...';
+
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        throw new Error('Не вдалося вийти з акаунта.');
+      }
+
+      window.location.href = '/';
+    } catch (error) {
+      logoutButton.disabled = false;
+      logoutButton.textContent = 'Вийти';
+      alert(error.message);
+    }
+  });
   const venueId = body.dataset.venueId;
 
   const venueName = $('#venueName');
@@ -38,6 +61,22 @@ document.addEventListener('DOMContentLoaded', () => {
     withdrawn: 'Знята з продажу',
     donated: 'Передано на благодійність',
   };
+
+  const CATEGORY_EMOJI = {
+    bakery: '🥐',
+    ready_meal: '🍱',
+    dessert: '🍰',
+    drinks: '🥤',
+    groceries: '🛒',
+    coffee: '☕',
+    sushi: '🍣',
+    healthy: '🥗',
+    other: '🍽️',
+  };
+
+  function getCategoryEmoji(category) {
+    return CATEGORY_EMOJI[category] || CATEGORY_EMOJI.other;
+  }
 
   const ROLE_LABELS = {
     owner: 'Власник',
@@ -149,8 +188,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = OFFER_STATUS_LABELS[offer.status] || 'Невідомий статус';
 
     const photo = offer.photoUrl
-      ? `<img class="offer-photo" src="${escapeHtml(offer.photoUrl)}" alt="${escapeHtml(offer.title)}">`
-      : `<div class="offer-placeholder" aria-hidden="true">🥐</div>`;
+      ? `<img src="${escapeHtml(offer.photoUrl)}" alt="${escapeHtml(offer.title)}">`
+      : `<div class="offer-placeholder">${getCategoryEmoji(offer.category)}</div>`;
 
     return `
       <article class="offer-card">

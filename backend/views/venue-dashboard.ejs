@@ -26,11 +26,12 @@
       <div class="header-actions">
         <span class="user-label"><%= user.name %></span>
         <a class="back-link" href="/venue">Мої заклади</a>
+        <button class="logout-button" type="button" id="logoutButton">Вийти</button>
       </div>
     </header>
 
     <main class="container">
-      <a class="back-link mobile-back" href="/venue">← До моїх закладів</a>
+      <a class="back-link mobile-back" href="/venue"> ← До моїх закладів </a>
 
       <section class="intro">
         <div>
@@ -106,7 +107,7 @@
                 type="text"
                 name="title"
                 maxlength="120"
-                placeholder="Наприклад, Круасан із шоколадом"
+                placeholder="Наприклад, круасан із шоколадом"
                 required
               />
             </label>
@@ -136,7 +137,7 @@
                 min="1"
                 max="999"
                 step="1"
-                placeholder="10"
+                placeholder="Напр. 10"
                 required
               />
             </label>
@@ -149,7 +150,7 @@
                 min="0.01"
                 max="50000"
                 step="0.01"
-                placeholder="54"
+                placeholder="Напр. 54"
                 required
               />
             </label>
@@ -162,7 +163,7 @@
                 min="0.02"
                 max="50000"
                 step="0.01"
-                placeholder="120"
+                placeholder="Напр. 120"
                 required
               />
             </label>
@@ -176,7 +177,7 @@
             <label class="field">
               <span>Кінець видачі *</span>
               <input type="datetime-local" name="pickupUntil" required />
-              <small>Пропозиція має бути доступна щонайменше 15 хвилин.</small>
+              <small> Пропозиція має бути доступна щонайменше 15 хвилин. </small>
             </label>
 
             <label class="field field-full">

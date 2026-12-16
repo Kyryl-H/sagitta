@@ -65,7 +65,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const photo = venue.photoUrl
       ? `<img class="venue-photo" src="${escapeHtml(venue.photoUrl)}" alt="${escapeHtml(venue.name)}">`
-      : `<div class="venue-placeholder" aria-hidden="true">${escapeHtml((venue.name || 'З').charAt(0).toUpperCase())}</div>`;
+      : `<div class="venue-placeholder" aria-hidden="true">${escapeHtml(
+          (venue.name || 'З')
+            .replace(/^(пекарня|кав'ярня|кафе|магазин|ресторан)\s*/i, '')
+            .replace(/^[«"']/, '')
+            .charAt(0)
+            .toLocaleUpperCase('uk-UA'),
+        )}</div>`;
 
     const rejectReason = venue.rejectReason
       ? `<div class="reject-reason"><strong>Причина відхилення:</strong> ${escapeHtml(venue.rejectReason)}</div>`

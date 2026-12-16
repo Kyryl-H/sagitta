@@ -466,16 +466,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (result.ok) {
           const role = result.data?.user?.role;
 
+          if (role === 'venue') {
+            window.location.href = '/venue';
+            return;
+          }
+
           if (role === 'buyer') {
             window.location.href = '/';
             return;
           }
 
-          formStatus.textContent =
-            role === 'venue'
-              ? 'Вхід успішний. Кабінет закладу ще розробляється.'
-              : 'Вхід успішний. Кабінет адміністратора ще розробляється.';
-
+          formStatus.textContent = 'Вхід успішний, але для цього акаунта кабінет поки недоступний.';
           formStatus.hidden = false;
           return;
         }
