@@ -3,7 +3,7 @@ import { HttpError } from '../utils/http-error.js';
 import { fieldErrors, parseIdParam } from '../utils/validation.js';
 import { OFFER_CATEGORIES } from '../offers/categories.js';
 import { catalogQuerySchema } from './catalog.schemas.js';
-import { getCatalogOffer, listCatalog } from './catalog.service.js';
+import { getCatalogOffer, getPublicVenue, listCatalog } from './catalog.service.js';
 import { DISTRICTS } from './districts.js';
 
 // Public catalog for buyers and guests, mounted at /api
@@ -22,6 +22,13 @@ catalogRouter.get('/offers', async (req, res) => {
 catalogRouter.get('/offers/:offerId', async (req, res) => {
   const offerId = parseIdParam(req.params.offerId, 'Товар не знайдено');
   res.json({ offer: await getCatalogOffer(offerId) });
+});
+
+// GET /api/venues/:venueId/public — venue page for buyers (the private one is /api/venues/:venueId).
+// venueRouter is mounted earlier but has no /:venueId/public route, so the request reaches here.
+catalogRouter.get('/venues/:venueId/public', async (req, res) => {
+  const venueId = parseIdParam(req.params.venueId, 'Заклад не знайдено');
+  res.json(await getPublicVenue(venueId));
 });
 
 // GET /api/districts — for the "choose your district" select

@@ -108,3 +108,53 @@ export async function getCatalogOffer(offerId: string) {
     venue: { ...dto.venue, phone: row.venue_phone, openingHours: row.venue_opening_hours, photoUrl: row.venue_photo_url },
   };
 }
+
+type PublicVenueRow = {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  phone: string;
+  opening_hours: string;
+  photo_url: string | null;
+};
+
+// Venue page for buyers: public contacts and what can be picked up now.
+// Not verified (pending, rejected, archived) looks the same as missing: 404.
+export async function getPublicVenue(venueId: string) {
+  const [venueResult, offersResult] = await Promise.all([
+    pool.query<PublicVenueRow>(
+      `SELECT v.id, v.name, v.address, v.lat, v.lng, v.phone, v.opening_hours, v.photo_url
+         FROM venues v
+        WHERE v.id = $1::bigint AND v.status = 'verified'`,
+      [venueId],
+    ),
+    pool.query<CatalogRow>(
+      `SELECT ${CATALOG_FIELDS}, NULL::float8 AS distance_km
+         FROM offers o
+         JOIN venues v ON v.id = o.venue_id
+        WHERE o.venue_id = $1::bigint AND ${VISIBLE}
+        ORDER BY o.pickup_until ASC, o.id
+        LIMIT 100`,
+      [venueId],
+    ),
+  ]);
+
+  const venue = venueResult.rows[0];
+  if (!venue) throw new HttpError(404, 'Заклад не знайдено');
+
+  return {
+    venue: {
+      id: venue.id,
+      name: venue.name,
+      address: venue.address,
+      lat: venue.lat,
+      lng: venue.lng,
+      phone: venue.phone,
+      openingHours: venue.opening_hours,
+      photoUrl: venue.photo_url,
+    },
+    offers: offersResult.rows.map(toCatalogDto),
+  };
+}

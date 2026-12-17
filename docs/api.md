@@ -305,6 +305,28 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 Сторінка товару: те саме + `status` (`active`, `sold_out`, `expired`, `withdrawn`, `donated`) і дані закладу (`venue.phone` — телефон закладу, не власника; `venue.openingHours`, `venue.photoUrl`). Товар закладу, що не підтверджений (`pending`, `rejected`, `archived`), чи неіснуючий → `404 «Товар не знайдено»`.
 
+### `GET /api/venues/:venueId/public`
+
+Сторінка закладу для покупців (`/venues/:id`), без входу. Лише підтверджені заклади; неіснуючий чи не підтверджений (`pending`, `rejected`, `archived`) → `404 «Заклад не знайдено»`.
+
+`offers` — у тому ж форматі, що в `GET /api/offers` (`distanceKm: null`): лише активні, з залишком і з видачею в майбутньому, до 100 штук, спершу ті, що скоро закінчуються.
+
+```json
+{
+  "venue": {
+    "id": "3",
+    "name": "Пекарня «Хлібний двір»",
+    "address": "вул. Київська, 15, Житомир",
+    "lat": 50.25466,
+    "lng": 28.66398,
+    "phone": "+380412421531",
+    "openingHours": "Пн–Нд 07:00–21:00",
+    "photoUrl": null
+  },
+  "offers": []
+}
+```
+
 ### `GET /api/districts`, `GET /api/categories`
 
 Списки для випадаючих меню: `{ districts: [{ code, name, lat, lng }] }`, `{ categories: [{ value, label }] }`.
