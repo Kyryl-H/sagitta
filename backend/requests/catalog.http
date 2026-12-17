@@ -37,3 +37,33 @@ GET {{base}}/venues/999999/public
 
 ### 10. Bad id -> 404, not 500
 GET {{base}}/venues/abc/public
+
+### 11. Search by offer or venue name (case-insensitive)
+GET {{base}}/offers?q=круасан
+
+### 12. Search by venue name: all offers of that venue
+GET {{base}}/offers?q=хлібний
+
+### 13. Wildcards are literal: "%" finds nothing instead of everything
+GET {{base}}/offers?q=%25
+
+### 14. Can be picked up today (Kyiv time)
+GET {{base}}/offers?pickup=today
+
+### 15. Can be picked up tomorrow
+GET {{base}}/offers?pickup=tomorrow
+
+### 16. Cheapest first
+GET {{base}}/offers?sort=cheapest
+
+### 17. Biggest discount first
+GET {{base}}/offers?sort=discount
+
+### 18. Nearest needs a point: with a district -> "sort": "nearest"
+GET {{base}}/offers?district=polova&sort=nearest
+
+### 19. Nearest without a point -> falls back to "sort": "ending"
+GET {{base}}/offers?sort=nearest
+
+### 20. Bad values -> 400 with fields pickup, sort, q
+GET {{base}}/offers?pickup=yesterday&sort=random&q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
