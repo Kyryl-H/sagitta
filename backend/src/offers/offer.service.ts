@@ -1,6 +1,11 @@
 import { pool } from '../db/pool.js';
 import type { CreateOfferInput } from './offer.schemas.js';
-import { OFFER_STATUS_SQL, offerPublicFields, type OfferBaseRow, type OfferStatus } from './offer.dto.js';
+import {
+  OFFER_STATUS_SQL,
+  offerPublicFields,
+  type OfferBaseRow,
+  type OfferStatus,
+} from './offer.dto.js';
 
 // status: see OFFER_STATUS_SQL (expired / sold_out are computed on read)
 const OFFER_FIELDS = `o.id, o.venue_id, o.title, o.description, o.category, o.photo_url,
@@ -26,7 +31,12 @@ export function toOfferDto(row: OfferRow) {
   };
 }
 
-export async function createOffer(venueId: string, userId: string, input: CreateOfferInput, photoUrl: string | null) {
+export async function createOffer(
+  venueId: string,
+  userId: string,
+  input: CreateOfferInput,
+  photoUrl: string | null,
+) {
   const { rows } = await pool.query<OfferRow>(
     `INSERT INTO offers AS o (venue_id, title, description, category, photo_url, price_kop, old_price_kop,
                               qty_total, qty_left, pickup_from, pickup_until, created_by)

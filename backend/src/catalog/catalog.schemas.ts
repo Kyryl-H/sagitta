@@ -67,7 +67,11 @@ export const catalogQuerySchema = z
   .superRefine((value, ctx) => {
     // A point needs both coordinates
     if ((value.lat === null) !== (value.lng === null)) {
-      ctx.addIssue({ code: 'custom', path: ['lat'], message: 'Потрібні обидві координати: lat і lng' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['lat'],
+        message: 'Потрібні обидві координати: lat і lng',
+      });
     }
   });
 
