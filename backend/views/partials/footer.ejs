@@ -1,17 +1,45 @@
 
 <footer class="shared-footer">
   <div class="shared-footer__inner">
-    <a class="shared-footer__logo" href="/" aria-label="Їжик — головна">
-      <img src="/images/izhyk-logo.png" alt="Їжик" />
-    </a>
+    <div class="shared-footer__main">
+      <div class="shared-footer__brand">
+        <a class="shared-footer__logo" href="/" aria-label="Їжик — головна">
+          <img src="/images/izhyk-logo.png" alt="Їжик" />
+        </a>
 
-    <nav class="shared-footer__links" aria-label="Інформація">
-      <a href="/terms">Умови використання</a>
-      <a href="/privacy">Політика конфіденційності</a>
-    </nav>
+        <p class="shared-footer__description">
+          Допомагаємо знаходити смачну їжу зі знижкою та рятувати продукти
+          від зайвих відходів.
+        </p>
+      </div>
 
-    <p class="shared-footer__copy">
-      © <%= new Date().getFullYear() %> Їжик
-    </p>
+      <div class="shared-footer__column">
+        <h3>Покупцям</h3>
+        <a href="/">Знайти їжу</a>
+        <a href="/how-it-works">Як це працює</a>
+        <a href="/profile">Мій профіль</a>
+      </div>
+
+      <div class="shared-footer__column">
+        <h3>Закладам</h3>
+        <a href="/partners">Для закладів</a>
+        <a href="/register/venue">Стати партнером</a>
+      </div>
+
+      <div class="shared-footer__column">
+        <h3>Проєкт</h3>
+        <a href="/about">Про нас</a>
+        <a href="/terms">Умови використання</a>
+        <a href="/privacy">Політика конфіденційності</a>
+      </div>
+    </div>
+
+    <div class="shared-footer__bottom">
+      <p>
+        © <%= new Date().getFullYear() %> Їжик. Усі права захищені.
+      </p>
+
+      <span>Зроблено з турботою у Житомирі 💚</span>
+    </div>
   </div>
 </footer>
