@@ -14,6 +14,7 @@ import { parseIdParam } from '../utils/validation.js';
 
 // HTML pages (EJS). Public pages run optionalAuth, private ones requirePageRole,
 // so every template gets `user` (the logged-in user or null) for the shared header.
+// `activeNav` tells the shared header which tab to highlight: find | how | partners | about.
 // Each route has its own auth middleware on purpose: running both on one request
 // would rotate the refresh token twice.
 export const pagesRouter = Router();
@@ -39,7 +40,16 @@ async function legalHtml(file: string): Promise<string> {
 // ---------- Public pages ----------
 
 pagesRouter.get('/', optionalAuth, (req, res) => {
-  res.render('home');
+  res.render('home', { activeNav: 'find' });
+});
+
+// Marketing pages
+pagesRouter.get('/about', optionalAuth, (req, res) => {
+  res.render('about', { activeNav: 'about' });
+});
+
+pagesRouter.get('/partners', optionalAuth, (req, res) => {
+  res.render('partners', { activeNav: 'partners' });
 });
 
 // Offer page: a 404 page (not JSON) if the offer is missing or its venue is not public
