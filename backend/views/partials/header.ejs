@@ -1,5 +1,6 @@
 
 <%
+  const currentNav = typeof activeNav !== 'undefined' ? activeNav : '';
   const isLoggedIn = typeof user !== 'undefined' && user;
   const isVenue = isLoggedIn && user.role === 'venue';
 
@@ -7,8 +8,6 @@
     isLoggedIn && user.name
       ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
       : 'К';
-
-  const profileUrl = isVenue ? '/venue' : '/profile';
 %>
 
 <header class="shared-header">
@@ -17,13 +16,13 @@
   </a>
 
   <nav class="shared-header__nav" aria-label="Головна навігація">
-    <a href="/" class="<%= activeNav === 'find' ? 'is-active' : '' %>">
+    <a href="/" class="<%= currentNav === 'find' ? 'is-active' : '' %>">
       Знайти їжу
     </a>
-    <a href="/partners" class="<%= activeNav === 'partners' ? 'is-active' : '' %>">
+    <a href="/partners" class="<%= currentNav === 'partners' ? 'is-active' : '' %>">
       Для закладів
     </a>
-    <a href="/about" class="<%= activeNav === 'about' ? 'is-active' : '' %>">
+    <a href="/about" class="<%= currentNav === 'about' ? 'is-active' : '' %>">
       Про нас
     </a>
   </nav>
@@ -127,6 +126,7 @@
       <a class="shared-header__mobile-login" href="/login">Увійти</a>
     <% } %>
   </nav>
-<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script type="module" src="/js/shared.js"></script>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="/js/shared.js"></script>
 </header>
