@@ -26,3 +26,14 @@ GET {{base}}/districts
 
 ###
 GET {{base}}/categories
+
+### 8. Public venue page -> 200 with venue and its active offers
+# venue id: "venue": { "id": ... } from step 1
+@venueId = 94
+GET {{base}}/venues/{{venueId}}/public
+
+### 9. Missing or not verified venue -> 404
+GET {{base}}/venues/999999/public
+
+### 10. Bad id -> 404, not 500
+GET {{base}}/venues/abc/public
