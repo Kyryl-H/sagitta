@@ -18,7 +18,14 @@ const kyivFormatter = new Intl.DateTimeFormat('en-US', {
 function kyivOffsetMs(date: Date): number {
   const parts: Record<string, string> = {};
   for (const part of kyivFormatter.formatToParts(date)) parts[part.type] = part.value;
-  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  const asUtc = Date.UTC(
+    +parts.year,
+    +parts.month - 1,
+    +parts.day,
+    +parts.hour,
+    +parts.minute,
+    +parts.second,
+  );
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 

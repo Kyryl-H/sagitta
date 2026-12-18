@@ -12,4 +12,7 @@ export const OFFER_CATEGORIES = {
 export type OfferCategory = keyof typeof OFFER_CATEGORIES;
 
 // Tuple form for z.enum()
-export const OFFER_CATEGORY_VALUES = Object.keys(OFFER_CATEGORIES) as [OfferCategory, ...OfferCategory[]];
+export const OFFER_CATEGORY_VALUES = Object.keys(OFFER_CATEGORIES) as [
+  OfferCategory,
+  ...OfferCategory[],
+];

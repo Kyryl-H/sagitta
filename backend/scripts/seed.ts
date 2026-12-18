@@ -19,7 +19,9 @@ if (!PASSWORD || PASSWORD.length < 8) {
 // Run only on this Neon branch (current_setting('neon.branch_id')), never on production
 const ALLOWED_BRANCH = process.env.SEED_ALLOWED_BRANCH?.trim();
 if (!ALLOWED_BRANCH) {
-  console.error('Set SEED_ALLOWED_BRANCH in .env to the Neon branch id of the dev database (br-...)');
+  console.error(
+    'Set SEED_ALLOWED_BRANCH in .env to the Neon branch id of the dev database (br-...)',
+  );
   process.exit(1);
 }
 
@@ -117,7 +119,9 @@ async function main() {
         [user.phone, passwordHash, user.role, user.name, TERMS_VERSION],
       );
       if (!rows[0]) {
-        throw new Error(`номер ${user.phone} зайнятий справжнім користувачем (інше ім'я), seed його не чіпає`);
+        throw new Error(
+          `номер ${user.phone} зайнятий справжнім користувачем (інше ім'я), seed його не чіпає`,
+        );
       }
       userIds[user.key] = rows[0].id;
     }
@@ -138,7 +142,10 @@ async function main() {
     );
     for (const venue of oldVenues) {
       if (venue.has_history) {
-        await client.query(`UPDATE offers SET status = 'withdrawn' WHERE venue_id = $1 AND status = 'active'`, [venue.id]);
+        await client.query(
+          `UPDATE offers SET status = 'withdrawn' WHERE venue_id = $1 AND status = 'active'`,
+          [venue.id],
+        );
         await client.query(`UPDATE venues SET status = 'archived' WHERE id = $1`, [venue.id]);
       } else {
         await client.query('DELETE FROM offers WHERE venue_id = $1', [venue.id]);
@@ -157,10 +164,10 @@ async function main() {
         [venue.name, venue.address, venue.lat, venue.lng, venue.phone, venue.openingHours, adminId],
       );
       venueIds.push(rows[0].id);
-      await client.query(`INSERT INTO venue_members (user_id, venue_id, role) VALUES ($1::bigint, $2, 'owner')`, [
-        userIds[venue.owner],
-        rows[0].id,
-      ]);
+      await client.query(
+        `INSERT INTO venue_members (user_id, venue_id, role) VALUES ($1::bigint, $2, 'owner')`,
+        [userIds[venue.owner], rows[0].id],
+      );
     }
 
     // Offers with pickup windows starting now
@@ -169,7 +176,17 @@ async function main() {
         `INSERT INTO offers (venue_id, title, description, category, price_kop, old_price_kop,
                              qty_total, qty_left, pickup_from, pickup_until, created_by)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $7, now(), now() + make_interval(hours => $8), $9::bigint)`,
-        [venueIds[venueIndex], title, description, category, price * 100, oldPrice * 100, qty, hours, userIds[VENUES[venueIndex].owner]],
+        [
+          venueIds[venueIndex],
+          title,
+          description,
+          category,
+          price * 100,
+          oldPrice * 100,
+          qty,
+          hours,
+          userIds[VENUES[venueIndex].owner],
+        ],
       );
     }
 

@@ -1,6 +1,11 @@
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
-import { OFFER_STATUS_SQL, offerPublicFields, type OfferBaseRow, type OfferStatus } from '../offers/offer.dto.js';
+import {
+  OFFER_STATUS_SQL,
+  offerPublicFields,
+  type OfferBaseRow,
+  type OfferStatus,
+} from '../offers/offer.dto.js';
 import type { CatalogQuery } from './catalog.schemas.js';
 import { findDistrict } from './districts.js';
 
@@ -74,7 +79,14 @@ export async function listCatalog(query: CatalogQuery) {
       WHERE $4::float8 IS NULL OR distance_km <= $4::float8
       ORDER BY distance_km ASC NULLS LAST, pickup_until ASC, id
       LIMIT $5 OFFSET $6`,
-    [lat, lng, query.category ?? null, origin ? query.radiusKm : null, query.limit + 1, query.offset],
+    [
+      lat,
+      lng,
+      query.category ?? null,
+      origin ? query.radiusKm : null,
+      query.limit + 1,
+      query.offset,
+    ],
   );
 
   const hasMore = rows.length > query.limit;
@@ -88,7 +100,12 @@ export async function listCatalog(query: CatalogQuery) {
 // Offer page: also shows sold out / expired offers, but only from verified venues
 export async function getCatalogOffer(offerId: string) {
   const { rows } = await pool.query<
-    CatalogRow & { status: OfferStatus; venue_phone: string; venue_opening_hours: string; venue_photo_url: string | null }
+    CatalogRow & {
+      status: OfferStatus;
+      venue_phone: string;
+      venue_opening_hours: string;
+      venue_photo_url: string | null;
+    }
   >(
     `SELECT ${CATALOG_FIELDS}, NULL::float8 AS distance_km,
             ${OFFER_STATUS_SQL} AS status,
@@ -105,6 +122,11 @@ export async function getCatalogOffer(offerId: string) {
   return {
     ...dto,
     status: row.status,
-    venue: { ...dto.venue, phone: row.venue_phone, openingHours: row.venue_opening_hours, photoUrl: row.venue_photo_url },
+    venue: {
+      ...dto.venue,
+      phone: row.venue_phone,
+      openingHours: row.venue_opening_hours,
+      photoUrl: row.venue_photo_url,
+    },
   };
 }

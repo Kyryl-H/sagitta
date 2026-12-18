@@ -83,14 +83,25 @@ export async function createVenue(userId: string, input: CreateVenueInput) {
       [userId],
     );
     if (countRows[0].count >= MAX_PENDING_PER_OWNER) {
-      throw new HttpError(409, 'У вас уже є 3 заклади на перевірці. Дочекайтеся рішення модератора.');
+      throw new HttpError(
+        409,
+        'У вас уже є 3 заклади на перевірці. Дочекайтеся рішення модератора.',
+      );
     }
 
     const { rows } = await client.query<VenueRow>(
       `INSERT INTO venues AS v (name, address, lat, lng, phone, opening_hours, payout_iban, quality_accepted_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, now())
        RETURNING ${VENUE_FIELDS}`,
-      [input.name, input.address, input.lat, input.lng, input.phone, input.openingHours, input.payoutIban],
+      [
+        input.name,
+        input.address,
+        input.lat,
+        input.lng,
+        input.phone,
+        input.openingHours,
+        input.payoutIban,
+      ],
     );
     const venue = rows[0];
 
@@ -123,9 +134,10 @@ export async function listMyVenues(userId: string) {
 }
 
 export async function getVenue(venueId: string, viewer: ViewerRole) {
-  const { rows } = await pool.query<VenueRow>(`SELECT ${VENUE_FIELDS} FROM venues v WHERE v.id = $1::bigint`, [
-    venueId,
-  ]);
+  const { rows } = await pool.query<VenueRow>(
+    `SELECT ${VENUE_FIELDS} FROM venues v WHERE v.id = $1::bigint`,
+    [venueId],
+  );
   if (!rows[0]) throw new HttpError(404, 'Заклад не знайдено');
   return toVenueDto(rows[0], viewer);
 }
@@ -149,7 +161,12 @@ export async function listVenuesForModeration(status: VenueStatus) {
 }
 
 // Changes status only from the allowed states; otherwise explains why not
-async function moderate(venueId: string, sql: string, params: unknown[], allowedFrom: VenueStatus[]) {
+async function moderate(
+  venueId: string,
+  sql: string,
+  params: unknown[],
+  allowedFrom: VenueStatus[],
+) {
   const { rows } = await pool.query<VenueRow>(sql, params);
   if (rows[0]) return toVenueDto(rows[0], 'admin');
 
@@ -159,7 +176,10 @@ async function moderate(venueId: string, sql: string, params: unknown[], allowed
   );
   if (!existing[0]) throw new HttpError(404, 'Заклад не знайдено');
   const from = allowedFrom.map((status) => `«${STATUS_LABELS[status]}»`).join(', ');
-  throw new HttpError(409, `Заклад має статус «${STATUS_LABELS[existing[0].status]}», змінити можна лише зі статусу ${from}`);
+  throw new HttpError(
+    409,
+    `Заклад має статус «${STATUS_LABELS[existing[0].status]}», змінити можна лише зі статусу ${from}`,
+  );
 }
 
 export function verifyVenue(venueId: string, adminId: string) {

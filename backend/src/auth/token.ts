@@ -71,7 +71,10 @@ const cookieOptions = {
 
 export function setAuthCookies(res: Response, tokens: { access: string; refresh: string }): void {
   res.cookie(ACCESS_COOKIE, tokens.access, { ...cookieOptions, maxAge: ACCESS_TTL_SECONDS * 1000 });
-  res.cookie(REFRESH_COOKIE, tokens.refresh, { ...cookieOptions, maxAge: REFRESH_TTL_SECONDS * 1000 });
+  res.cookie(REFRESH_COOKIE, tokens.refresh, {
+    ...cookieOptions,
+    maxAge: REFRESH_TTL_SECONDS * 1000,
+  });
 }
 
 export function clearAuthCookies(res: Response): void {

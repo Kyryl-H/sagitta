@@ -25,7 +25,9 @@ adminRouter.get('/venues', async (req, res) => {
 // POST /api/admin/venues/:venueId/verify — venue appears in the catalog
 adminRouter.post('/venues/:venueId/verify', async (req, res) => {
   const { id: adminId } = res.locals.user as CurrentUser;
-  res.json({ venue: await verifyVenue(parseIdParam(req.params.venueId, VENUE_NOT_FOUND), adminId) });
+  res.json({
+    venue: await verifyVenue(parseIdParam(req.params.venueId, VENUE_NOT_FOUND), adminId),
+  });
 });
 
 // POST /api/admin/venues/:venueId/reject { reason } — owner sees the reason in "my venues"
