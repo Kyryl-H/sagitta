@@ -1,4 +1,3 @@
-
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
 import {
@@ -72,12 +71,10 @@ function resolveOrigin(query: CatalogQuery) {
 const kyivDayStart = (days: number) =>
   `(((now() AT TIME ZONE 'Europe/Kyiv')::date + ${days})::timestamp AT TIME ZONE 'Europe/Kyiv')`;
 
-// "Pick up today / tomorrow": the pickup window overlaps that Kyiv day.
-// Visible offers already end in the future, so for today only the start needs checking.
+// "Pick up today / tomorrow" uses the end of the pickup window.
 const PICKUP_SQL = `($8::text = 'any'
-  OR ($8::text = 'today' AND o.pickup_from < ${kyivDayStart(1)})
+  OR ($8::text = 'today' AND o.pickup_until < ${kyivDayStart(1)})
   OR ($8::text = 'tomorrow' AND o.pickup_from < ${kyivDayStart(2)} AND o.pickup_until > ${kyivDayStart(1)}))`;
-
 // Whitelisted ORDER BY: it's never built from user input
 const ORDER_BY = {
   nearest: 'distance_km ASC NULLS LAST, pickup_until ASC, id',
@@ -96,11 +93,7 @@ export async function listCatalog(query: CatalogQuery) {
 
   // "Nearest" needs a point; without one the most useful order is "ends soonest"
   const sort =
-    query.sort === 'nearest' || !query.sort
-      ? origin
-        ? 'nearest'
-        : 'ending'
-      : query.sort;
+    query.sort === 'nearest' || !query.sort ? (origin ? 'nearest' : 'ending') : query.sort;
 
   // One extra row tells us if there is a next page
   const { rows } = await pool.query<CatalogRow>(

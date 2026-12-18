@@ -1099,3 +1099,59 @@ select:focus-visible {
     width: 100%;
   }
 }
+
+/* Improved offer cards */
+
+.card-thumb {
+  background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
+}
+
+.card-body {
+  gap: 7px;
+}
+
+.card-title {
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.card-category {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.card-venue {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-distance {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .card-title {
+    font-size: 16px;
+  }
+
+  .card-category {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  .card-thumb {
+    background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
+  }
+}
