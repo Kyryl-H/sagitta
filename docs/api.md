@@ -275,7 +275,7 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 Кожен параметр — одне значення: `?category=a&category=b` → `400` «Вкажіть одне значення».
 
-`origin` — від чого рахували відстань: `{ "type": "point" }` (геолокація), `{ "type": "district", "district", "name" }` або `null` (без відстані).
+`origin` — від чого рахували відстань: `{ "type": "point", "lat", "lng" }` (геолокація), `{ "type": "district", "district", "name", "lat", "lng" }` (центр району) або `null` (без відстані). За `lat`/`lng` карта центрується на цій точці.
 
 Помилки: `400` `{ "error": "Некоректні параметри пошуку", "fields": { "lat": "Потрібні обидві координати: lat і lng" } }` — ключі `lat`, `lng`, `district`, `category`, `radiusKm`, `limit`, `offset`, `q`, `pickup`, `sort`.
 
@@ -299,7 +299,7 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
       "venue": { "id": "3", "name": "Пекарня «Хлібний двір»", "address": "вул. Київська, 15, Житомир", "lat": 50.25466, "lng": 28.66398 }
     }
   ],
-  "origin": { "type": "district", "district": "stare-misto", "name": "Старе місто" },
+  "origin": { "type": "district", "district": "stare-misto", "name": "Старе місто", "lat": 50.248122, "lng": 28.666914 },
   "sort": "nearest",
   "hasMore": false
 }
