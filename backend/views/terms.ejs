@@ -8,15 +8,11 @@
     <title>Умови використання — Їжик</title>
 
     <link rel="stylesheet" href="/css/legal.css" />
+    <link rel="stylesheet" href="/css/shared.css" />
   </head>
-  <body>
-    <header class="legal-header">
-      <a href="/" class="legal-logo">
-        <img src="/images/izhyk-logo.png" alt="Їжик" />
-      </a>
 
-      <a href="/register" class="legal-back">Повернутися до реєстрації</a>
-    </header>
+  <body>
+    <%- include('partials/header') %>
 
     <main class="legal-container">
       <article class="legal-content"><%- content %></article>
@@ -26,5 +22,7 @@
         <a href="/">На головну</a>
       </div>
     </main>
+
+    <%- include('partials/footer') %>
   </body>
 </html>
