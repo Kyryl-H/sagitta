@@ -28,10 +28,57 @@
   </nav>
 
   <div class="shared-header__actions">
-    <span class="shared-header__city">
-      <i data-lucide="map-pin"></i>
-      Житомир
-    </span>
+    <div class="shared-header__city-wrapper">
+      <button
+        class="shared-header__city"
+        type="button"
+        id="cityMenuButton"
+        aria-expanded="false"
+        aria-controls="cityDropdown"
+      >
+        <i data-lucide="map-pin"></i>
+        <span>Житомир</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+
+      <div class="shared-header__city-dropdown" id="cityDropdown" hidden>
+        <strong>Місто обслуговування</strong>
+
+        <span class="shared-header__city-current">
+          <i data-lucide="check-circle"></i>
+          Житомир
+        </span>
+
+        <p>Оберіть район, щоб знаходити пропозиції поблизу.</p>
+
+        <label for="headerDistrictSelect">
+          Район Житомира
+        </label>
+
+        <select
+          class="shared-header__district-select"
+          id="headerDistrictSelect"
+          name="district"
+        >
+          <option value="">Увесь Житомир</option>
+        </select>
+
+        <button
+          type="button"
+          class="shared-header__location-button"
+          id="detectLocationButton"
+        >
+          <i data-lucide="locate-fixed"></i>
+          Визначити моє місцезнаходження
+        </button>
+
+        <p
+          class="shared-header__location-status"
+          id="locationStatus"
+          aria-live="polite"
+        ></p>
+      </div>
+    </div>
 
     <% if (isLoggedIn) { %>
       <div class="shared-header__user" id="headerUserMenu">

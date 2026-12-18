@@ -1,8 +1,11 @@
-/* ---------- Shared Header ---------- */
+/* =========================================
+   Shared Header
+   ========================================= */
 
 .shared-header {
   position: relative;
-  z-index: 100;
+  z-index: 10000;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,6 +29,8 @@
   height: auto;
   object-fit: contain;
 }
+
+/* ---------- Desktop Navigation ---------- */
 
 .shared-header__nav {
   display: flex;
@@ -61,29 +66,200 @@
   content: '';
 }
 
+/* ---------- Header Actions ---------- */
+
 .shared-header__actions {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
+/* ---------- City Selector ---------- */
+
+.shared-header__city-wrapper {
+  position: relative;
+}
+
 .shared-header__city {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
   border-radius: 999px;
   background: #edf5ee;
   color: #2e6f40;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.shared-header__city:hover,
+.shared-header__city[aria-expanded='true'] {
+  border-color: #c9dfcd;
+  background: #e2efe4;
 }
 
 .shared-header__city svg {
   width: 16px;
   height: 16px;
+  flex-shrink: 0;
 }
+
+.shared-header__city-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 120;
+  width: 290px;
+  padding: 18px;
+  border: 1px solid #e8eee9;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgb(24 34 27 / 12%);
+}
+
+.shared-header__city-dropdown[hidden] {
+  display: none;
+}
+
+.shared-header__city-dropdown > strong {
+  display: block;
+  margin-bottom: 14px;
+  color: #18221b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.shared-header__city-current {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid #dceade;
+  border-radius: 10px;
+  background: #f0f6f1;
+  color: #2e6f40;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.shared-header__city-current svg {
+  width: 18px;
+  height: 18px;
+}
+/* ---------- District Selector ---------- */
+
+.shared-header__city-dropdown label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #39453c;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.shared-header__district-select {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 38px 0 12px;
+  border: 1px solid #dce6dd;
+  border-radius: 10px;
+  outline: none;
+  background-color: #f7faf7;
+  color: #26372a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23647067' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.shared-header__district-select:hover {
+  border-color: #a9c9ae;
+  background-color: #f0f6f1;
+}
+
+.shared-header__district-select:focus {
+  border-color: #2e6f40;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgb(46 111 64 / 12%);
+}
+
+.shared-header__district-select option {
+  padding: 10px;
+  background: #fff;
+  color: #26372a;
+}
+.shared-header__city-dropdown > p {
+  margin: 12px 0;
+  color: #748078;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.shared-header__location-button {
+  display: flex;
+  margin-top: 16px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 43px;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #2e6f40;
+  border-radius: 10px;
+  background: #fff;
+  color: #2e6f40;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.shared-header__location-button:hover {
+  background: #2e6f40;
+  color: #fff;
+}
+
+.shared-header__location-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.shared-header__location-button svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.shared-header__location-status {
+  margin: 10px 0 0;
+  color: #647067;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Login Button ---------- */
 
 .shared-header__login {
   display: inline-flex;
@@ -107,7 +283,9 @@
   background: #245a33;
 }
 
-/* ---------- Profile Menu ---------- */
+/* =========================================
+   Profile Menu
+   ========================================= */
 
 .shared-header__user {
   position: relative;
@@ -144,7 +322,7 @@
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
-  z-index: 110;
+  z-index: 120;
   width: 250px;
   padding: 10px;
   border: 1px solid #e8eee9;
@@ -247,7 +425,9 @@
   background: #fff0f0;
 }
 
-/* ---------- Mobile Menu Button ---------- */
+/* =========================================
+   Mobile Menu Button
+   ========================================= */
 
 .shared-header__burger {
   display: none;
@@ -267,13 +447,17 @@
   height: 21px;
 }
 
-/* ---------- Mobile Navigation ---------- */
+/* =========================================
+   Mobile Navigation
+   ========================================= */
 
 .shared-header__mobile {
   display: none;
 }
 
-/* ---------- Shared Footer ---------- */
+/* =========================================
+   Shared Footer
+   ========================================= */
 
 .shared-footer {
   width: 100%;
@@ -362,7 +546,9 @@
   line-height: 1.5;
 }
 
-/* ---------- Responsive Header ---------- */
+/* =========================================
+   Responsive Header
+   ========================================= */
 
 @media (max-width: 900px) {
   .shared-header {
@@ -401,13 +587,32 @@
   }
 
   .shared-header__city {
-    padding: 7px 9px;
+    min-height: 38px;
+    gap: 5px;
+    padding: 0 9px;
     font-size: 12px;
   }
 
   .shared-header__city svg {
     width: 14px;
     height: 14px;
+  }
+
+    .shared-header__city-dropdown {
+    position: fixed;
+    top: 76px;
+    right: 12px;
+    left: 12px;
+    z-index: 9999;
+    width: auto;
+    max-width: 420px;
+    max-height: calc(100dvh - 90px);
+    margin: 0 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    box-shadow: 0 12px 35px rgb(24 34 27 / 16%);
   }
 
   .shared-header__login {
@@ -481,7 +686,9 @@
   }
 }
 
-/* ---------- Responsive Footer ---------- */
+/* =========================================
+   Responsive Footer
+   ========================================= */
 
 @media (max-width: 900px) {
   .shared-footer__main {
@@ -537,7 +744,9 @@
   }
 }
 
-/* ---------- Reduced Motion ---------- */
+/* =========================================
+   Reduced Motion
+   ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .shared-header *,

@@ -356,66 +356,6 @@ select:focus-visible {
   color: #fff;
 }
 
-.location-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  max-width: 720px;
-  margin-bottom: 16px;
-}
-
-.location-controls select,
-.location-controls button {
-  min-height: 42px;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.location-controls select {
-  flex: 1;
-  min-width: 180px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-main);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-}
-
-.location-controls button {
-  padding: 0 16px;
-  border: 1px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.location-controls button:hover {
-  transform: translateY(-1px);
-  background: var(--accent);
-  color: #fff;
-}
-
-.location-controls select:focus-visible,
-.location-controls button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.location-status {
-  flex-basis: 100%;
-  min-height: 18px;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 .category-error {
   width: 100%;
   padding: 10px 12px;
@@ -500,7 +440,6 @@ select:focus-visible {
   height: 160px;
   overflow: hidden;
   background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
-  font-size: 44px;
 }
 
 .card-image {
@@ -508,6 +447,13 @@ select:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.thumb-icon {
+  width: 46px;
+  height: 46px;
+  color: var(--accent);
+  stroke-width: 1.6;
 }
 
 .discount-badge {
@@ -547,10 +493,20 @@ select:focus-visible {
 }
 
 .card-distance {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
   color: var(--accent);
   font-size: 11px;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.card-distance svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
 }
 
 .card-title {
@@ -584,8 +540,19 @@ select:focus-visible {
 }
 
 .card-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--text-muted);
   font-size: 11px;
+}
+
+.card-time svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  stroke-width: 1.9;
 }
 
 .card-footer {
@@ -790,7 +757,7 @@ select:focus-visible {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  font-size: 24px;
+  background: var(--accent-soft);
 }
 
 .popup-meta {
@@ -817,7 +784,7 @@ select:focus-visible {
 
 .offers-map {
   position: relative;
-  z-index: 1;
+ z-index: 1; 
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -871,7 +838,12 @@ select:focus-visible {
 }
 
 .price-map-marker {
-  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 65px;
+  padding: 5px 9px;
   border: 2px solid #fff;
   border-radius: 20px;
   background: #2e6f40;
@@ -881,6 +853,13 @@ select:focus-visible {
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+.price-map-marker svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke-width: 2.3;
 }
 
 .price-map-marker.active {
@@ -974,9 +953,11 @@ select:focus-visible {
     padding: 4px 16px 16px;
   }
 
-  .map-pane {
-    display: none;
-  }
+ .map-pane {
+  position: sticky;
+  top: 20px;
+  z-index: 1;
+}
 
   .mobile-header {
     position: sticky;
@@ -1066,7 +1047,11 @@ select:focus-visible {
     width: 92px;
     height: 92px;
     border-radius: 12px;
-    font-size: 34px;
+  }
+
+  .thumb-icon {
+    width: 34px;
+    height: 34px;
   }
 
   .discount-badge {
@@ -1087,9 +1072,13 @@ select:focus-visible {
     gap: 4px;
   }
 
-  .card-distance::before {
-    margin-right: 2px;
-    content: '· ';
+  .card-distance {
+    gap: 2px;
+  }
+
+  .card-distance svg {
+    width: 12px;
+    height: 12px;
   }
 
   .card-title {
@@ -1101,27 +1090,13 @@ select:focus-visible {
     font-size: 10px;
   }
 
-  .card-footer {
-    padding-top: 4px;
-  }
-
-  .location-controls {
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .location-controls select {
-    flex-basis: 100%;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .location-controls button {
-    width: 100%;
-  }
-
-  .location-status {
+  .card-time {
     font-size: 11px;
+  }
+
+  .card-time svg {
+    width: 13px;
+    height: 13px;
   }
 
   .load-more-wrap {

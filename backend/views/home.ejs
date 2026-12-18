@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
   <head>
@@ -12,17 +11,14 @@
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
 
     <link
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
 
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     <title>Їжик — Смачна їжа зі знижкою</title>
 
@@ -31,19 +27,16 @@
   </head>
 
   <body data-sort="nearest">
-
     <%- include('partials/header') %>
 
     <main class="workspace">
       <!-- Offers Section -->
       <section class="listings-pane">
-        <h1 class="hero-title desktop-only">
-          Смачна їжа зі знижкою — поки її не викинули
-        </h1>
+        <h1 class="hero-title desktop-only">Смачна їжа зі знижкою — поки її не викинули</h1>
 
         <p class="hero-subtitle desktop-only">
-          Кафе й пекарні Житомира пропонують свіжу їжу зі знижками.
-          Рятуй продукти, заощаджуй гроші та допомагай зменшувати харчові відходи.
+          Кафе й пекарні Житомира пропонують свіжу їжу зі знижками. Рятуй продукти, заощаджуй гроші
+          та допомагай зменшувати харчові відходи.
         </p>
 
         <h1 class="mobile-title mobile-only">Врятуй смачне</h1>
@@ -74,89 +67,34 @@
             </button>
           </div>
 
-          <select
-            name="pickup"
-            id="pickupSelect"
-            class="pickup-select desktop-only"
-          >
+          <select name="pickup" id="pickupSelect" class="pickup-select desktop-only">
             <option value="today">Забрати: сьогодні</option>
             <option value="tomorrow">Забрати: завтра</option>
             <option value="any">Будь-коли</option>
           </select>
 
-          <button type="submit" class="btn-primary desktop-only">
-            Знайти
-          </button>
+          <button type="submit" class="btn-primary desktop-only">Знайти</button>
         </form>
 
-        <!-- Location -->
-        <div class="location-controls">
-          <button
-            type="button"
-            class="btn-secondary"
-            id="locationButton"
-          >
-            📍 Визначити моє місце
-          </button>
-
-          <label for="districtSelect">
-            Або оберіть район:
-          </label>
-
-          <select
-            id="districtSelect"
-            name="district"
-            aria-label="Район Житомира"
-          >
-            <option value="">Оберіть район Житомира</option>
-          </select>
-
-          <p
-            id="locationStatus"
-            class="location-status"
-            role="status"
-            aria-live="polite"
-          >
-            Можна визначити місцезнаходження або обрати район.
-          </p>
-        </div>
-
         <!-- Categories -->
-        <div
-          class="categories"
-          id="categoryList"
-          aria-label="Категорії"
-        >
-          <a href="#" data-category="" class="cat-pill active">
-            Усе
-          </a>
+        <div class="categories" id="categoryList" aria-label="Категорії">
+          <a href="#" data-category="" class="cat-pill active"> Усе </a>
         </div>
 
         <!-- Mobile Map -->
         <div class="mobile-map-preview mobile-only">
-          <div
-            id="mobileOffersMap"
-            class="mobile-offers-map"
-          ></div>
+          <div id="mobileOffersMap" class="mobile-offers-map"></div>
         </div>
 
         <!-- Results Header -->
         <div class="results-header">
           <span class="results-count" id="resultsCount">
-            <span class="desktop-only">
-              Завантаження пропозицій...
-            </span>
+            <span class="desktop-only"> Завантаження пропозицій... </span>
 
-            <span class="mobile-only">
-              Пропозиції поруч
-            </span>
+            <span class="mobile-only"> Пропозиції поруч </span>
           </span>
 
-          <a
-            href="#"
-            class="sort-link desktop-only"
-            id="sortToggle"
-          >
+          <a href="#" class="sort-link desktop-only" id="sortToggle">
             Сортувати:
             <span id="sortLabel">найближчі</span> ›
           </a>
@@ -164,33 +102,19 @@
 
         <!-- Dynamic Offer Cards -->
         <div class="cards-grid" id="offersContainer">
-          <p class="loading-message">
-            Завантаження пропозицій...
-          </p>
+          <p class="loading-message">Завантаження пропозицій...</p>
         </div>
 
         <!-- Load More -->
         <div class="load-more-wrap">
-          <button
-            type="button"
-            id="loadMoreButton"
-            hidden
-          >
-            Показати ще
-          </button>
+          <button type="button" id="loadMoreButton" hidden>Показати ще</button>
         </div>
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
           <p>Поки немає пропозицій.</p>
 
-          <button
-            type="button"
-            class="btn-secondary"
-            id="resetSearchBtn"
-          >
-            Скинути пошук
-          </button>
+          <button type="button" class="btn-secondary" id="resetSearchBtn">Скинути пошук</button>
         </div>
       </section>
 
@@ -207,13 +131,8 @@
     <!-- Shared Footer -->
     <%- include('partials/footer') %>
 
-   
-
     <!-- Scripts -->
-    <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      defer
-    ></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
     <script src="/js/home.js" defer></script>
   </body>
