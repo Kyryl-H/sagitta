@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogQuerySchema } from '../src/catalog/catalog.schemas.js';
-import { likePattern } from '../src/catalog/catalog.service.js';
+import { likePattern } from '../src/utils/sql.js';
 
 test('catalog: search is trimmed, empty search is ignored, pickup defaults to any', () => {
   const result = catalogQuerySchema.parse({ q: '  круасан ' });

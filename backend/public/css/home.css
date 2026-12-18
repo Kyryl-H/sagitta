@@ -1155,3 +1155,91 @@ select:focus-visible {
     background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
   }
 }
+
+/* =========================================
+   Незалежне прокручування головної сторінки
+   ========================================= */
+
+@media (min-width: 769px) {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    flex-shrink: 0;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .listings-pane {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .map-pane {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .offers-map {
+    height: 100%;
+    width: 100%;
+  }
+
+  .footer {
+    flex-shrink: 0;
+  }
+}
+
+/* На мобільних залишаємо звичайне прокручування */
+
+@media (max-width: 768px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body {
+    overflow-y: auto;
+  }
+
+  .workspace {
+    overflow: visible;
+  }
+
+  .listings-pane {
+    height: auto;
+    overflow: visible;
+  }
+}
+@media (max-width: 768px) {
+  .brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .brand img {
+    display: block;
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+  }
+}

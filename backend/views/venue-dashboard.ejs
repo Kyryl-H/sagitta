@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
   <head>
@@ -14,24 +15,18 @@
     />
 
     <link rel="stylesheet" href="/css/venue-dashboard.css" />
+    <link rel="stylesheet" href="/css/shared.css" />
+
     <script src="/js/venue-dashboard.js" defer></script>
   </head>
 
   <body data-venue-id="<%= venueId %>">
-    <header class="header">
-      <a class="logo" href="/">
-        <img src="/images/izhyk-logo.png" alt="Їжик" />
-      </a>
-
-      <div class="header-actions">
-        <span class="user-label"><%= user.name %></span>
-        <a class="back-link" href="/venue">Мої заклади</a>
-        <button class="logout-button" type="button" id="logoutButton">Вийти</button>
-      </div>
-    </header>
+    <%- include('partials/header', { showLogout: true }) %>
 
     <main class="container">
-      <a class="back-link mobile-back" href="/venue"> ← До моїх закладів </a>
+      <a class="back-link mobile-back" href="/venue">
+        ← До моїх закладів
+      </a>
 
       <section class="intro">
         <div>
@@ -43,7 +38,9 @@
         <span class="status hidden" id="venueStatus"></span>
       </section>
 
-      <div class="message hidden" id="loadingMessage">Завантажуємо інформацію...</div>
+      <div class="message hidden" id="loadingMessage">
+        Завантажуємо інформацію...
+      </div>
 
       <div class="message error-message hidden" id="errorMessage"></div>
 
@@ -54,6 +51,7 @@
           Повернутися до моїх закладів
         </a>
       </div>
+
       <section class="venue-details hidden" id="venueDetails">
         <div class="detail-card">
           <span class="detail-label">Телефон</span>
@@ -81,14 +79,18 @@
           <span class="offer-count" id="offerCount">0 пропозицій</span>
         </div>
 
-        <div class="message hidden" id="offersLoading">Завантажуємо пропозиції...</div>
+        <div class="message hidden" id="offersLoading">
+          Завантажуємо пропозиції...
+        </div>
 
         <div class="message error-message hidden" id="offersError"></div>
 
         <div class="empty-state hidden" id="offersEmpty">
           <div class="empty-icon" aria-hidden="true">🥐</div>
           <h3>Поки немає пропозицій</h3>
-          <p>Створіть першу пропозицію, щоб покупці могли знайти ваші товари.</p>
+          <p>
+            Створіть першу пропозицію, щоб покупці могли знайти ваші товари.
+          </p>
         </div>
 
         <div class="offers-grid" id="offersGrid"></div>
@@ -184,7 +186,7 @@
             <label class="field">
               <span>Кінець видачі *</span>
               <input type="datetime-local" name="pickupUntil" required />
-              <small> Пропозиція має бути доступна щонайменше 15 хвилин. </small>
+              <small>Пропозиція має бути доступна щонайменше 15 хвилин.</small>
             </label>
 
             <label class="field field-full">
@@ -195,9 +197,13 @@
 
           <div class="form-message hidden" id="formMessage"></div>
 
-          <button class="primary-button" type="submit" id="submitButton">Додати пропозицію</button>
+          <button class="primary-button" type="submit" id="submitButton">
+            Додати пропозицію
+          </button>
         </form>
       </section>
     </main>
+
+    <%- include('partials/footer') %>
   </body>
 </html>

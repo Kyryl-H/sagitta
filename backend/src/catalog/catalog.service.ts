@@ -8,6 +8,7 @@ import {
 } from '../offers/offer.dto.js';
 import type { CatalogQuery } from './catalog.schemas.js';
 import { findDistrict } from './districts.js';
+import { likePattern } from '../utils/sql.js';
 
 // Great-circle distance in km between the venue and the point ($1 lat, $2 lng).
 // For a city this is precise enough, and no PostGIS is needed.
@@ -82,11 +83,6 @@ const ORDER_BY = {
   cheapest: 'price_kop ASC, id',
   discount: 'price_kop::float8 / old_price_kop ASC, id',
 } as const;
-
-// % and _ are wildcards in ILIKE: a search for "100%" must match the text literally
-export function likePattern(text: string): string {
-  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
-}
 
 export async function listCatalog(query: CatalogQuery) {
   const { lat, lng, origin } = resolveOrigin(query);

@@ -27,59 +27,12 @@
     <title>Їжик — Смачна їжа зі знижкою</title>
 
     <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/shared.css" />
   </head>
 
   <body data-sort="nearest">
-    <!-- Desktop Header -->
-    <header class="topbar desktop-only">
-      <div class="topbar-left">
-        <a href="/" class="logo" aria-label="Їжик — головна">
-          <img src="/images/izhyk-logo.png" alt="Їжик" />
-        </a>
 
-        <ul class="nav-links">
-          <li><a href="/offers">Знайти їжу</a></li>
-          <li><a href="/venue">Для закладів</a></li>
-        </ul>
-      </div>
-
-      <div class="topbar-right">
-        <span class="city-pill">📍 Житомир</span>
-
-        <% if (typeof user !== 'undefined' && user) { %>
-          <button
-            type="button"
-            class="icon-btn"
-            title="Замовлення"
-            onclick="location.href='/orders'"
-          >
-            🛍️
-          </button>
-
-          <a href="/profile" class="avatar" title="Профіль">В</a>
-        <% } else { %>
-          <a href="/login" class="btn-primary">Увійти</a>
-        <% } %>
-      </div>
-    </header>
-
-    <!-- Mobile Header -->
-    <header class="mobile-header mobile-only">
-      <a href="/" class="brand">
-        <span class="brand-icon">🦔</span>
-        <span>Їжик</span>
-      </a>
-
-      <div class="header-actions">
-        <span class="city-pill">📍 Житомир</span>
-
-        <% if (typeof user !== 'undefined' && user) { %>
-          <a href="/profile" class="avatar" title="Профіль">В</a>
-        <% } else { %>
-          <a href="/login" class="btn-primary">Увійти</a>
-        <% } %>
-      </div>
-    </header>
+    <%- include('partials/header') %>
 
     <main class="workspace">
       <!-- Offers Section -->
@@ -251,16 +204,8 @@
       </aside>
     </main>
 
-    <!-- Footer -->
-    <footer class="footer desktop-only">
-      <div>
-        ♻️ Разом зменшуємо кількість харчових відходів
-      </div>
-
-      <div>
-        © 2026 Їжик · Команда Sagitta
-      </div>
-    </footer>
+    <!-- Shared Footer -->
+    <%- include('partials/footer') %>
 
     <!-- Mobile Navigation -->
     <nav

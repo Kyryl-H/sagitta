@@ -1,0 +1,45 @@
+
+<%
+  const isLoggedIn = typeof user !== 'undefined' && user;
+
+  const userInitial =
+    isLoggedIn && user.name
+      ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
+      : '';
+%>
+
+<header class="shared-header">
+  <a class="shared-header__logo" href="/" aria-label="Їжик — головна">
+    <img src="/images/izhyk-logo.png" alt="Їжик" />
+  </a>
+
+  <nav class="shared-header__nav" aria-label="Головна навігація">
+    <a href="/">Знайти їжу</a>
+    <a href="/venue">Для закладів</a>
+  </nav>
+
+  <div class="shared-header__actions">
+    <span class="shared-header__city">📍 Житомир</span>
+
+    <% if (isLoggedIn) { %>
+      <a
+        class="shared-header__avatar"
+        href="<%= user.role === 'venue' ? '/venue' : '/profile' %>"
+        title="Профіль"
+        aria-label="Профіль"
+      ><%= userInitial %></a>
+    <% } else { %>
+      <a class="shared-header__login" href="/login">Увійти</a>
+    <% } %>
+
+    <% if (typeof showLogout !== 'undefined' && showLogout) { %>
+      <button
+        class="shared-header__logout"
+        type="button"
+        id="logoutButton"
+      >
+        Вийти
+      </button>
+    <% } %>
+  </div>
+</header>
