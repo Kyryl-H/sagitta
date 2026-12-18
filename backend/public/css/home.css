@@ -956,3 +956,146 @@ select:focus-visible {
   padding: 0 16px;
   font-size: 13px;
 }
+
+/* Location controls */
+.location-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 0 16px;
+}
+
+.location-controls select,
+.location-controls button {
+  min-height: 42px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.location-controls select {
+  flex: 1;
+  min-width: 180px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.location-controls button {
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.location-controls button:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.location-controls select:focus-visible,
+.location-controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.location-status {
+  flex-basis: 100%;
+  min-height: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.category-error {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff1ed;
+  color: #b84b2b;
+  font-size: 13px;
+}
+
+.loading-message {
+  padding: 18px;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Load more offers */
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 12px;
+}
+
+#loadMoreButton {
+  min-height: 44px;
+  min-width: 180px;
+  padding: 0 24px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+#loadMoreButton:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+#loadMoreButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Mobile location controls */
+@media (max-width: 900px) {
+  .location-controls {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .location-controls select {
+    min-width: 0;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .location-controls button {
+    width: 100%;
+  }
+
+  .location-status {
+    font-size: 11px;
+  }
+
+  .load-more-wrap {
+    padding: 18px 0 8px;
+  }
+
+  #loadMoreButton {
+    width: 100%;
+  }
+}
