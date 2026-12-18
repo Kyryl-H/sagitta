@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <title>Додавання закладу — Їжик</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="/css/venue-onboarding.css" />
+  </head>
+
+  <body>
+    <header class="header">
+      <a class="logo" href="/">
+        <img src="/images/izhyk-logo.png" alt="Їжик" />
+      </a>
+
+      <div class="header-actions">
+        <span class="user-label"><%= user.name %></span>
+        <a class="back-link" href="/venue">Мої заклади</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <a class="back-link mobile-back" href="/venue"> ← До моїх закладів </a>
+
+      <section class="intro">
+        <span class="eyebrow">НАЛАШТУВАННЯ ЗАКЛАДУ</span>
+
+        <h1>Розкажіть про свій заклад</h1>
+
+        <p>
+          Заповніть інформацію, щоб подати заклад на перевірку та почати продавати продукти зі
+          знижкою.
+        </p>
+      </section>
+
+      <section class="form-section">
+        <div class="section-heading">
+          <h2>Основна інформація</h2>
+          <p>Поля, позначені зірочкою (*), обов'язкові.</p>
+        </div>
+
+        <form id="onboardingForm" novalidate>
+          <div class="form-grid">
+            <label class="field field-full" for="venueName">
+              <span>Назва закладу *</span>
+
+              <input
+                type="text"
+                id="venueName"
+                name="name"
+                maxlength="100"
+                placeholder="Наприклад, Пекарня Їжачок"
+                required
+              />
+            </label>
+
+            <label class="field field-full" for="venueAddress">
+              <span>Адреса закладу *</span>
+
+              <input
+                type="text"
+                id="venueAddress"
+                name="address"
+                minlength="5"
+                maxlength="200"
+                placeholder="Житомир, вулиця Київська, 15"
+                required
+              />
+            </label>
+
+            <div class="field field-full">
+              <span>Розташування на карті *</span>
+
+              <p class="field-hint">
+                Натисніть на карту, щоб позначити точне розташування закладу.
+              </p>
+
+              <div id="venueMap" class="venue-map"></div>
+
+              <div class="coordinates">
+                <span>
+                  Широта:
+                  <strong id="latitude">не вибрано</strong>
+                </span>
+
+                <span>
+                  Довгота:
+                  <strong id="longitude">не вибрано</strong>
+                </span>
+              </div>
+
+              <input type="hidden" id="latitudeInput" />
+
+              <input type="hidden" id="longitudeInput" />
+            </div>
+
+            <label class="field" for="venuePhone">
+              <span>Телефон закладу *</span>
+
+              <input
+                type="tel"
+                id="venuePhone"
+                name="phone"
+                placeholder="+380 __ ___ __ __"
+                required
+              />
+            </label>
+
+            <label class="field" for="openingHours">
+              <span>Графік роботи *</span>
+
+              <input
+                type="text"
+                id="openingHours"
+                name="openingHours"
+                maxlength="100"
+                placeholder="Пн–Нд, 09:00–20:00"
+                required
+              />
+
+              <small>Наприклад: Пн–Пт, 08:00–19:00</small>
+            </label>
+
+            <label class="field field-full" for="payoutIban">
+              <span>IBAN для виплат</span>
+
+              <input
+                type="text"
+                id="payoutIban"
+                name="payoutIban"
+                maxlength="29"
+                placeholder="UA000000000000000000000000000"
+              />
+
+              <small> Необов'язкове поле. Можна додати пізніше. </small>
+            </label>
+          </div>
+
+          <label class="agreement" id="qualityGroup">
+            <input type="checkbox" id="qualityAccepted" name="qualityAccepted" />
+
+            <span>
+              Підтверджую, що продукція мого закладу відповідає вимогам якості та є безпечною для
+              споживання.
+            </span>
+          </label>
+
+          <div class="form-message hidden" id="formMessage" role="alert"></div>
+
+          <button class="primary-button" type="submit" id="submitButton">
+            Надіслати заклад на перевірку
+          </button>
+        </form>
+      </section>
+
+      <p class="page-note">
+        Після надсилання заклад отримає статус очікування перевірки адміністрацією.
+      </p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="/js/venue-onboarding.js"></script>
+  </body>
+</html>

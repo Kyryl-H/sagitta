@@ -88,6 +88,11 @@ pagesRouter.get('/venue', requirePageRole('venue'), (req, res) => {
   res.render('venue-list');
 });
 
+// Create the first venue after registration
+pagesRouter.get('/venue/onboarding', requirePageRole('venue'), (req, res) => {
+  res.render('venue-onboarding');
+});
+
 // One venue: the page loads its data from /api/venues/:venueId (access is checked there)
 pagesRouter.get('/venue/:venueId', requirePageRole('venue'), (req, res) => {
   res.render('venue-dashboard', { venueId: req.params.venueId });
