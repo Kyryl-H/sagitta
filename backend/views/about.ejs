@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f9f7" />
+
+    <title>Про нас — Їжик</title>
+    <meta
+      name="description"
+      content="«Їжик» — студентський проєкт команди Sagitta з Житомира. Допомагаємо кафе й пекарням продавати залишки дня зі знижкою, щоб їжа не потрапляла на смітник."
+    />
+    <link rel="canonical" href="https://izhyk.onrender.com/about" />
+
+    <!-- Open Graph: link preview in Telegram, Viber, Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content="Їжик" />
+    <meta property="og:title" content="Про «Їжик» — їжа має бути з'їдена, а не викинута" />
+    <meta
+      property="og:description"
+      content="Студентський проєкт із Житомира проти харчових відходів: залишки дня зі знижкою від кафе й пекарень."
+    />
+    <meta property="og:url" content="https://izhyk.onrender.com/about" />
+    <!-- TODO: replace with a 1200x630 preview image after the brand task -->
+    <meta property="og:image" content="https://izhyk.onrender.com/images/izhyk-logo.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Same pinned lucide version as on the login page -->
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+    <link rel="stylesheet" href="/css/about.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="logo" aria-label="Їжик — головна">
+          <img src="/images/izhyk-logo.png" alt="Їжик" />
+        </a>
+
+        <nav class="header-nav" aria-label="Розділи сторінки">
+          <a href="#mission">Місія</a>
+          <a href="#problem">Проблема</a>
+          <a href="#team">Команда</a>
+          <a href="#contacts">Контакти</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="/login" class="link-login">Увійти</a>
+          <a href="/" class="btn btn-primary btn-sm header-cta">Знайти їжу</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-inner">
+          <span class="eyebrow">
+            <i data-lucide="map-pin"></i>
+            Житомир · команда Sagitta
+          </span>
+
+          <h1>Їжа має бути з'їдена, а&nbsp;не&nbsp;викинута</h1>
+
+          <p class="lead">
+            «Їжик» з'єднує кафе й пекарні, у яких під вечір залишається свіжа їжа, з людьми
+            поруч, які радо її заберуть зі знижкою. Заклад заробляє замість списання,
+            покупець смачно їсть дешевше, а місто викидає менше.
+          </p>
+        </div>
+      </section>
+
+      <!-- Mission -->
+      <section class="section" id="mission">
+        <div class="container">
+          <div class="section-head">
+            <h2>Наша місія</h2>
+            <p>
+              Зробити так, щоб у Житомирі врятувати їжу було простіше, ніж її викинути.
+            </p>
+          </div>
+
+          <div class="mission-grid">
+            <article class="card mission-card">
+              <span class="card-icon"><i data-lucide="shopping-bag"></i></span>
+              <h3>Для покупців</h3>
+              <p>
+                Свіжа випічка й готові страви з улюблених місць дешевше. Бронюєте онлайн,
+                забираєте за кодом, без черг і пояснень.
+              </p>
+            </article>
+
+            <article class="card mission-card">
+              <span class="card-icon"><i data-lucide="store"></i></span>
+              <h3>Для закладів</h3>
+              <p>
+                Дохід із того, що інакше пішло б у смітник, і нові гості, які дізнаються
+                про заклад через знижку.
+              </p>
+            </article>
+
+            <article class="card mission-card">
+              <span class="card-icon"><i data-lucide="heart-handshake"></i></span>
+              <h3>Для міста</h3>
+              <p>
+                Менше відходів, а те, що не продалось, заклад може безкоштовно передати
+                благодійному фонду.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Problem -->
+      <section class="section section-soft" id="problem">
+        <div class="container">
+          <div class="section-head">
+            <h2>Проблема, яку ми розв'язуємо</h2>
+            <p>Харчові відходи — це не дрібниця, а одна з найбільших проблем світу.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat">
+              <strong>1,05&nbsp;млрд&nbsp;т</strong>
+              <span>їжі викинули у світі за 2022 рік</span>
+            </div>
+            <div class="stat">
+              <strong>≈&nbsp;1/5</strong>
+              <span>усієї їжі, доступної покупцям, іде у відходи</span>
+            </div>
+            <div class="stat">
+              <strong>28%</strong>
+              <span>цих відходів припадає на кафе, ресторани та інший громадський харчопобут</span>
+            </div>
+            <div class="stat">
+              <strong>8–10%</strong>
+              <span>світових викидів парникових газів дають втрати й відходи їжі</span>
+            </div>
+          </div>
+
+          <p class="source">
+            Джерело:
+            <a
+              href="https://www.unep.org/resources/publication/food-waste-index-report-2024"
+              target="_blank"
+              rel="noopener noreferrer"
+              >UNEP, Food Waste Index Report 2024</a
+            >
+          </p>
+
+          <div class="card problem-story">
+            <span class="card-icon"><i data-lucide="croissant"></i></span>
+            <div>
+              <h3>Як це виглядає в кожній пекарні</h3>
+              <p>
+                Вранці печуть із запасом, щоб вітрина була повною. Увечері частина круасанів і
+                булочок лишається, і завтра їх уже не продати як свіжі. Їжа нормальна, просто
+                час вийшов. «Їжик» дає цій їжі ще кілька годин і покупця, який прийде саме
+                по неї.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team -->
+      <section class="section" id="team">
+        <div class="container">
+          <div class="section-head">
+            <h2>Команда Sagitta</h2>
+            <p>
+              Нас четверо. «Їжик» — наш студентський проєкт, який ми створюємо під час
+              практики в Політехніці.
+            </p>
+          </div>
+
+          <div class="team-grid">
+            <article class="card member">
+              <span class="avatar" aria-hidden="true">К</span>
+              <h3>Кирил</h3>
+              <span class="role">Бекенд і тімлід</span>
+              <p>Сервер, база даних, оплата й те, щоб усе це працювало разом.</p>
+            </article>
+
+            <article class="card member">
+              <span class="avatar" aria-hidden="true">В</span>
+              <h3>Віка</h3>
+              <span class="role">Фронтенд</span>
+              <p>Головна, картки пропозицій і кабінет закладу — усе, що ви бачите щодня.</p>
+            </article>
+
+            <article class="card member">
+              <span class="avatar" aria-hidden="true">Л</span>
+              <h3>Ліза</h3>
+              <span class="role">Продукт</span>
+              <p>Розмовляє із закладами й покупцями і вирішує, що робимо далі.</p>
+            </article>
+
+            <article class="card member">
+              <span class="avatar" aria-hidden="true">М</span>
+              <h3>Максим</h3>
+              <span class="role">Маркетинг і бренд</span>
+              <p>Логотип, тексти й сторінки, які розповідають про «Їжик».</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contacts -->
+      <section class="section section-soft" id="contacts">
+        <div class="container">
+          <div class="section-head">
+            <h2>Контакти</h2>
+            <p>Маєте ідею, питання чи хочете підключити свій заклад? Будемо раді.</p>
+          </div>
+
+          <div class="contacts-grid">
+            <div class="card contact">
+              <span class="card-icon"><i data-lucide="map-pin"></i></span>
+              <div>
+                <h3>Де ми</h3>
+                <p>Житомир, Україна</p>
+              </div>
+            </div>
+
+            <!-- TODO: add the team email when it is ready, e.g.
+            <div class="card contact">
+              <span class="card-icon"><i data-lucide="mail"></i></span>
+              <div>
+                <h3>Пошта</h3>
+                <p><a href="mailto:TEAM_EMAIL">TEAM_EMAIL</a></p>
+              </div>
+            </div>
+            -->
+
+            <div class="card contact">
+              <span class="card-icon"><i data-lucide="github"></i></span>
+              <div>
+                <h3>Код проєкту</h3>
+                <p>
+                  <a
+                    href="https://github.com/Kyryl-H/sagitta"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >github.com/Kyryl-H/sagitta</a
+                  >
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-band">
+            <div>
+              <h2>Ви заклад у Житомирі?</h2>
+              <p>Продавайте залишки дня замість того, щоб їх списувати.</p>
+            </div>
+            <a href="/register/venue" class="btn btn-light">
+              Зареєструвати заклад
+              <i data-lucide="arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a href="/" class="logo" aria-label="Їжик — головна">
+          <img src="/images/izhyk-logo.png" alt="Їжик" />
+        </a>
+
+        <nav class="footer-links" aria-label="Документи">
+          <a href="/">Знайти їжу</a>
+          <a href="/terms">Умови використання</a>
+          <a href="/privacy">Політика конфіденційності</a>
+        </nav>
+
+        <p class="footer-copy">Житомир · команда Sagitta, 2026</p>
+      </div>
+    </footer>
+
+    <script>
+      // Replace <i data-lucide="..."> placeholders with SVG icons
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
