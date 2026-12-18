@@ -24,6 +24,14 @@ if (!Number.isInteger(TRUST_PROXY_HOPS) || TRUST_PROXY_HOPS < 0) {
   throw new Error('TRUST_PROXY must be a non-negative integer');
 }
 
+// Public address of the site, for absolute links in pages (og:image, og:url, canonical).
+// Required in production; locally defaults to the dev server.
+const publicUrl = process.env.PUBLIC_URL?.trim() || (IS_PROD ? '' : 'http://localhost:3000');
+if (!/^https?:\/\/[^/\s]+/.test(publicUrl)) {
+  throw new Error('PUBLIC_URL must be set to the site address, e.g. https://example.com');
+}
+export const SITE_URL = publicUrl.replace(/\/+$/, '');
+
 // Access token is short: if it gets stolen, it stops working soon
 export const ACCESS_TTL_SECONDS = 15 * 60;
 // Refresh token keeps the user logged in for a week

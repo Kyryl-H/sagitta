@@ -14,19 +14,13 @@
     />
 
     <link rel="stylesheet" href="/css/venue-list.css" />
+    <link rel="stylesheet" href="/css/shared.css" />
+
     <script src="/js/venue-list.js" defer></script>
   </head>
-  <body>
-    <header class="header">
-      <a class="logo" href="/">
-        <img src="/images/izhyk-logo.png" alt="Їжик" />
-      </a>
 
-      <div class="header-actions">
-        <span class="user-label"><%= user.name %></span>
-        <a class="logout-link" href="/">На головну</a>
-      </div>
-    </header>
+  <body>
+    <%- include('partials/header') %>
 
     <main class="container">
       <section class="intro">
@@ -62,5 +56,7 @@
         <div class="venues-grid" id="venuesGrid"></div>
       </section>
     </main>
+
+    <%- include('partials/footer') %>
   </body>
 </html>

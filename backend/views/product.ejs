@@ -1,3 +1,4 @@
+
 <%
   const formatPrice = (kop) => `${(kop / 100).toFixed(2).replace('.', ',')} ₴`;
 
@@ -37,6 +38,7 @@
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="/css/product.css" />
+    <link rel="stylesheet" href="/css/shared.css" />
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <script src="/js/product.js" defer></script>
@@ -54,27 +56,7 @@
       data-lng="<%= offer.venue.lng ?? '' %>"
     <% } %>
   >
-    <header class="topbar">
-      <div class="logo">
-        <a href="/" aria-label="На головну">
-          <img src="/images/izhyk-logo.png" alt="Їжик" class="logo-img" />
-        </a>
-      </div>
-
-      <nav>
-        <a class="on" href="/">Знайти їжу</a>
-      </nav>
-
-      <div class="top-right">
-        <span class="city">📍 Житомир</span>
-
-        <% if (typeof user !== 'undefined' && user) { %>
-          <div class="avatar" aria-label="Профіль">Ї</div>
-        <% } else { %>
-          <a class="login-link" href="/login">Увійти</a>
-        <% } %>
-      </div>
-    </header>
+    <%- include('partials/header') %>
 
     <% if (offer) { %>
       <div class="m-head">
@@ -86,7 +68,6 @@
     <% } %>
 
     <main class="wrap">
-
       <% if (!offer) { %>
 
         <section class="product-body">
@@ -108,7 +89,6 @@
         </div>
 
         <div class="grid">
-
           <!-- Інформація про товар -->
           <section class="product">
 
@@ -163,7 +143,7 @@
                 <small>за 1 набір</small>
               </div>
 
-              <!-- Єдиний опис товару -->
+              <!-- Опис товару -->
               <p class="desc">
                 <%= offer.description || 'Опис товару поки не додано.' %>
               </p>
@@ -347,7 +327,6 @@
         </div>
 
       <% } %>
-
     </main>
 
     <% if (offer && isActive) { %>

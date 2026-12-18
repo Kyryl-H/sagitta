@@ -956,3 +956,290 @@ select:focus-visible {
   padding: 0 16px;
   font-size: 13px;
 }
+
+/* Location controls */
+.location-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 0 16px;
+}
+
+.location-controls select,
+.location-controls button {
+  min-height: 42px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.location-controls select {
+  flex: 1;
+  min-width: 180px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.location-controls button {
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.location-controls button:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.location-controls select:focus-visible,
+.location-controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.location-status {
+  flex-basis: 100%;
+  min-height: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.category-error {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff1ed;
+  color: #b84b2b;
+  font-size: 13px;
+}
+
+.loading-message {
+  padding: 18px;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Load more offers */
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 12px;
+}
+
+#loadMoreButton {
+  min-height: 44px;
+  min-width: 180px;
+  padding: 0 24px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+#loadMoreButton:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+#loadMoreButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Mobile location controls */
+@media (max-width: 900px) {
+  .location-controls {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .location-controls select {
+    min-width: 0;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .location-controls button {
+    width: 100%;
+  }
+
+  .location-status {
+    font-size: 11px;
+  }
+
+  .load-more-wrap {
+    padding: 18px 0 8px;
+  }
+
+  #loadMoreButton {
+    width: 100%;
+  }
+}
+
+/* Improved offer cards */
+
+.card-thumb {
+  background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
+}
+
+.card-body {
+  gap: 7px;
+}
+
+.card-title {
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.card-category {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.card-venue {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-distance {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .card-title {
+    font-size: 16px;
+  }
+
+  .card-category {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  .card-thumb {
+    background: linear-gradient(135deg, #e6f2e9, #d3e8d8);
+  }
+}
+
+/* =========================================
+   Незалежне прокручування головної сторінки
+   ========================================= */
+
+@media (min-width: 769px) {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    flex-shrink: 0;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .listings-pane {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .map-pane {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .offers-map {
+    height: 100%;
+    width: 100%;
+  }
+
+  .footer {
+    flex-shrink: 0;
+  }
+}
+
+/* На мобільних залишаємо звичайне прокручування */
+
+@media (max-width: 768px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body {
+    overflow-y: auto;
+  }
+
+  .workspace {
+    overflow: visible;
+  }
+
+  .listings-pane {
+    height: auto;
+    overflow: visible;
+  }
+}
+@media (max-width: 768px) {
+  .brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .brand img {
+    display: block;
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+  }
+}
