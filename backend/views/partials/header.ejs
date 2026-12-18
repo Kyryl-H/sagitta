@@ -1,11 +1,14 @@
 
 <%
   const isLoggedIn = typeof user !== 'undefined' && user;
+  const isVenue = isLoggedIn && user.role === 'venue';
 
   const userInitial =
     isLoggedIn && user.name
       ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
-      : '';
+      : 'К';
+
+  const profileUrl = isVenue ? '/venue' : '/profile';
 %>
 
 <header class="shared-header">
@@ -14,32 +17,116 @@
   </a>
 
   <nav class="shared-header__nav" aria-label="Головна навігація">
-    <a href="/">Знайти їжу</a>
-    <a href="/venue">Для закладів</a>
+    <a href="/" class="<%= activeNav === 'find' ? 'is-active' : '' %>">
+      Знайти їжу
+    </a>
+    <a href="/partners" class="<%= activeNav === 'partners' ? 'is-active' : '' %>">
+      Для закладів
+    </a>
+    <a href="/about" class="<%= activeNav === 'about' ? 'is-active' : '' %>">
+      Про нас
+    </a>
   </nav>
 
   <div class="shared-header__actions">
-    <span class="shared-header__city">📍 Житомир</span>
+    <span class="shared-header__city">
+      <i data-lucide="map-pin"></i>
+      Житомир
+    </span>
 
     <% if (isLoggedIn) { %>
-      <a
-        class="shared-header__avatar"
-        href="<%= user.role === 'venue' ? '/venue' : '/profile' %>"
-        title="Профіль"
-        aria-label="Профіль"
-      ><%= userInitial %></a>
+      <div class="shared-header__user" id="headerUserMenu">
+        <button
+          class="shared-header__avatar"
+          type="button"
+          id="profileMenuButton"
+          aria-label="Відкрити меню профілю"
+          aria-expanded="false"
+          aria-controls="profileDropdown"
+        >
+          <%= userInitial %>
+          <i data-lucide="chevron-down"></i>
+        </button>
+
+        <div class="shared-header__dropdown" id="profileDropdown" hidden>
+          <div class="shared-header__dropdown-user">
+            <span class="shared-header__dropdown-avatar"><%= userInitial %></span>
+            <span class="shared-header__dropdown-info">
+              <strong><%= user.name %></strong>
+              <small><%= isVenue ? 'Власник закладу' : 'Покупець' %></small>
+            </span>
+          </div>
+
+          <div class="shared-header__dropdown-divider"></div>
+
+          <% if (isVenue) { %>
+            <a href="/venue">
+              <i data-lucide="store"></i>
+              Мої заклади
+            </a>
+          <% } else { %>
+            <a href="/profile">
+              <i data-lucide="user-round"></i>
+              Мій профіль
+            </a>
+            <a href="/favorites">
+              <i data-lucide="heart"></i>
+              Обране
+            </a>
+            <a href="/bookings">
+              <i data-lucide="shopping-bag"></i>
+              Мої замовлення
+            </a>
+          <% } %>
+
+          <div class="shared-header__dropdown-divider"></div>
+
+          <button type="button" class="shared-header__logout" id="logoutButton">
+            <i data-lucide="log-out"></i>
+            Вийти
+          </button>
+        </div>
+      </div>
     <% } else { %>
       <a class="shared-header__login" href="/login">Увійти</a>
     <% } %>
 
-    <% if (typeof showLogout !== 'undefined' && showLogout) { %>
-      <button
-        class="shared-header__logout"
-        type="button"
-        id="logoutButton"
-      >
+    <button
+      class="shared-header__burger"
+      type="button"
+      id="mobileMenuButton"
+      aria-label="Відкрити меню"
+      aria-expanded="false"
+      aria-controls="mobileNavigation"
+    >
+      <i data-lucide="menu"></i>
+    </button>
+  </div>
+
+  <nav class="shared-header__mobile" id="mobileNavigation" hidden>
+    <a href="/">Знайти їжу</a>
+    <a href="/partners">Для закладів</a>
+    <a href="/about">Про нас</a>
+
+    <% if (isLoggedIn) { %>
+      <div class="shared-header__mobile-divider"></div>
+
+      <% if (isVenue) { %>
+        <a href="/venue">Мої заклади</a>
+      <% } else { %>
+        <a href="/profile">Мій профіль</a>
+        <a href="/favorites">Обране</a>
+        <a href="/bookings">Мої замовлення</a>
+      <% } %>
+
+      <button type="button" id="mobileLogoutButton">
+        <i data-lucide="log-out"></i>
         Вийти
       </button>
+    <% } else { %>
+      <a class="shared-header__mobile-login" href="/login">Увійти</a>
     <% } %>
-  </div>
+  </nav>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script type="module" src="/js/shared.js"></script>
 </header>
