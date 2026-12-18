@@ -1,3 +1,4 @@
+
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
 import {
@@ -52,19 +53,54 @@ function resolveOrigin(query: CatalogQuery) {
   if (query.lat !== null && query.lng !== null) {
     return { lat: query.lat, lng: query.lng, origin: { type: 'point' as const } };
   }
+
   if (query.district) {
     const district = findDistrict(query.district);
+
     return {
       lat: district.lat,
       lng: district.lng,
       origin: { type: 'district' as const, district: district.code, name: district.name },
     };
   }
+
   return { lat: null, lng: null, origin: null };
+}
+
+// Start of a Kyiv calendar day as timestamptz: 0 = today, 1 = tomorrow.
+// The server runs in UTC, so "today" must be counted in Europe/Kyiv.
+const kyivDayStart = (days: number) =>
+  `(((now() AT TIME ZONE 'Europe/Kyiv')::date + ${days})::timestamp AT TIME ZONE 'Europe/Kyiv')`;
+
+// "Pick up today / tomorrow": the pickup window overlaps that Kyiv day.
+// Visible offers already end in the future, so for today only the start needs checking.
+const PICKUP_SQL = `($8::text = 'any'
+  OR ($8::text = 'today' AND o.pickup_from < ${kyivDayStart(1)})
+  OR ($8::text = 'tomorrow' AND o.pickup_from < ${kyivDayStart(2)} AND o.pickup_until > ${kyivDayStart(1)}))`;
+
+// Whitelisted ORDER BY: it's never built from user input
+const ORDER_BY = {
+  nearest: 'distance_km ASC NULLS LAST, pickup_until ASC, id',
+  ending: 'pickup_until ASC, id',
+  cheapest: 'price_kop ASC, id',
+  discount: 'price_kop::float8 / old_price_kop ASC, id',
+} as const;
+
+// % and _ are wildcards in ILIKE: a search for "100%" must match the text literally
+export function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 }
 
 export async function listCatalog(query: CatalogQuery) {
   const { lat, lng, origin } = resolveOrigin(query);
+
+  // "Nearest" needs a point; without one the most useful order is "ends soonest"
+  const sort =
+    query.sort === 'nearest' || !query.sort
+      ? origin
+        ? 'nearest'
+        : 'ending'
+      : query.sort;
 
   // One extra row tells us if there is a next page
   const { rows } = await pool.query<CatalogRow>(
@@ -74,10 +110,12 @@ export async function listCatalog(query: CatalogQuery) {
          JOIN venues v ON v.id = o.venue_id
         WHERE ${VISIBLE}
           AND ($3::offer_category IS NULL OR o.category = $3::offer_category)
+          AND ($7::text IS NULL OR o.title ILIKE $7 ESCAPE '\\' OR v.name ILIKE $7 ESCAPE '\\')
+          AND ${PICKUP_SQL}
      )
      SELECT * FROM c
       WHERE $4::float8 IS NULL OR distance_km <= $4::float8
-      ORDER BY distance_km ASC NULLS LAST, pickup_until ASC, id
+      ORDER BY ${ORDER_BY[sort]}
       LIMIT $5 OFFSET $6`,
     [
       lat,
@@ -86,13 +124,17 @@ export async function listCatalog(query: CatalogQuery) {
       origin ? query.radiusKm : null,
       query.limit + 1,
       query.offset,
+      query.q ? likePattern(query.q) : null,
+      query.pickup,
     ],
   );
 
   const hasMore = rows.length > query.limit;
+
   return {
     offers: rows.slice(0, query.limit).map(toCatalogDto),
     origin,
+    sort,
     hasMore,
   };
 }
@@ -115,10 +157,15 @@ export async function getCatalogOffer(offerId: string) {
       WHERE o.id = $1::bigint AND v.status = 'verified'`,
     [offerId],
   );
+
   const row = rows[0];
-  if (!row) throw new HttpError(404, 'Товар не знайдено');
+
+  if (!row) {
+    throw new HttpError(404, 'Товар не знайдено');
+  }
 
   const dto = toCatalogDto(row);
+
   return {
     ...dto,
     status: row.status,
@@ -164,7 +211,10 @@ export async function getPublicVenue(venueId: string) {
   ]);
 
   const venue = venueResult.rows[0];
-  if (!venue) throw new HttpError(404, 'Заклад не знайдено');
+
+  if (!venue) {
+    throw new HttpError(404, 'Заклад не знайдено');
+  }
 
   return {
     venue: {
