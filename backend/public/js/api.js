@@ -1,4 +1,6 @@
-// Wrapper around fetch: handles JSON requests and refreshes expired sessions
+// Wrapper around fetch: handles JSON requests and refreshes expired sessions.
+// Returns null when the session is gone: the page is already on its way to /login,
+// so callers must stop (`if (!result) return;`).
 export async function api(url, { method = 'GET', body } = {}) {
   const send = () =>
     fetch(url, {
@@ -15,7 +17,9 @@ export async function api(url, { method = 'GET', body } = {}) {
     if (refresh.status === 204 || refresh.status === 409) {
       res = await send();
     } else {
-      window.location.href = '/login';
+      // Come back to this page after login (the login page validates ?next=)
+      const next = encodeURIComponent(location.pathname + location.search);
+      window.location.href = `/login?next=${next}`;
       return null;
     }
   }

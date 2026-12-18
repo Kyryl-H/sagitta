@@ -25,14 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let latitude = null;
   let longitude = null;
 
-  // ---------- Повідомлення ----------
+  let isLeaving = false;
+
+  // ---------- Messages ----------
 
   function showMessage(text, isError = true) {
     message.textContent = text;
     message.classList.remove('hidden');
-
-    message.style.background = isError ? '#fff0f0' : '#edf5ee';
-    message.style.color = isError ? '#c94b4b' : '#2e6f40';
+    message.classList.toggle('is-success', !isError);
   }
 
   function hideMessage() {
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     message.classList.add('hidden');
   }
 
-  // ---------- Телефон ----------
+  // ---------- Phone ----------
 
   function normalizePhone(value) {
     let digits = value.replace(/\D/g, '');
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `+${digits}`;
   }
 
-  // ---------- Карта ----------
+  // ---------- Map ----------
 
   const map = L.map('venueMap').setView([50.2547, 28.6587], 13);
 
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setMarker(event.latlng.lat, event.latlng.lng);
   });
 
-  // ---------- Валідація ----------
+  // ---------- Validation ----------
 
   function validateForm() {
     if (!nameInput.value.trim()) {
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
-  // ---------- Відправлення форми ----------
+  // ---------- Submit ----------
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -180,6 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
         body,
       });
 
+      // The session expired and could not be refreshed: api() is redirecting to /login
+      if (!result) return;
+
       if (!result.ok) {
         const fieldErrors = result.data?.fields;
 
@@ -198,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       showMessage('Заклад успішно надіслано на перевірку!', false);
 
+      isLeaving = true;
       window.location.assign('/venue');
     } catch (error) {
       console.error('Venue creation error:', error);
@@ -206,17 +210,30 @@ document.addEventListener('DOMContentLoaded', () => {
         'Не вдалося зв’язатися із сервером. Перевірте підключення до інтернету та спробуйте ще раз.',
       );
     } finally {
+      // Keep the button disabled while /venue loads, or a second click creates a second venue
+      if (!isLeaving) {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Надіслати заклад на перевірку';
+      }
+    }
+  });
+
+  // ---------- Hide the message while the user edits the form ----------
+
+  form.addEventListener('input', hideMessage);
+  form.addEventListener('change', hideMessage);
+
+  // Back from /venue restores this page from the bfcache with the button disabled
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      isLeaving = false;
+      hideMessage();
       submitButton.disabled = false;
       submitButton.textContent = 'Надіслати заклад на перевірку';
     }
   });
 
-  // ---------- Прибирання повідомлення під час редагування ----------
-
-  form.addEventListener('input', hideMessage);
-  form.addEventListener('change', hideMessage);
-
-  // Leaflet іноді потребує оновлення розмірів після відображення сторінки.
+  // Leaflet needs a size recalculation once the page layout has settled
   setTimeout(() => {
     map.invalidateSize();
   }, 100);

@@ -68,7 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = pathFor(mode, role);
 
     if (location.pathname.replace(/\/+$/, '') !== target) {
-      history.pushState(null, '', target);
+      // Keep ?next= when switching between the login and registration tabs
+      history.pushState(null, '', target + location.search);
     }
 
     render({ mode, role });
@@ -355,6 +356,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ---------- Redirect after login ----------
+
+  let isLeaving = false;
+
+  // ?next= is set by requirePageRole on the server. Same rules as safeNextPath:
+  // only relative paths inside our site, so the link can't send users to another domain.
+  function getNextPath() {
+    const next = new URLSearchParams(location.search).get('next');
+
+    if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
+      return null;
+    }
+
+    return next;
+  }
+
+  function leaveTo(url) {
+    isLeaving = true;
+    window.location.assign(url);
+  }
+
   // ---------- Submit ----------
 
   form.addEventListener('submit', async (event) => {
@@ -417,14 +439,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (result.ok) {
         const userRole = result.data?.user?.role;
+        const next = getNextPath();
 
         if (userRole === 'venue') {
-          window.location.assign(isLogin ? '/venue' : '/venue/onboarding');
+          // A new venue owner has to create the venue first, whatever ?next= says
+          leaveTo(isLogin ? next || '/venue' : '/venue/onboarding');
           return;
         }
 
         if (userRole === 'buyer') {
-          window.location.assign('/');
+          leaveTo(next || '/');
           return;
         }
 
@@ -456,12 +480,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       formStatus.hidden = false;
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = isLogin ? 'Увійти' : 'Зареєструватися';
+      // While the next page loads the button stays disabled: no second submit
+      if (!isLeaving) {
+        submitButton.disabled = false;
+        submitButton.textContent = isLogin ? 'Увійти' : 'Зареєструватися';
+      }
     }
   });
 
   // ---------- Init ----------
 
   render(parsePath());
+
+  // Back from the next page restores this one from the bfcache with the button disabled
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      isLeaving = false;
+      submitButton.disabled = false;
+      submitButton.textContent = currentMode === 'login' ? 'Увійти' : 'Зареєструватися';
+    }
+  });
 });
