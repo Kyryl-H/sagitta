@@ -146,7 +146,9 @@
             📍 Визначити моє місце
           </button>
 
-          <label for="districtSelect">Або оберіть район:</label>
+          <label for="districtSelect">
+            Або оберіть район:
+          </label>
 
           <select
             id="districtSelect"
@@ -156,29 +158,52 @@
             <option value="">Оберіть район Житомира</option>
           </select>
 
-          <p id="locationStatus" role="status" aria-live="polite">
+          <p
+            id="locationStatus"
+            class="location-status"
+            role="status"
+            aria-live="polite"
+          >
             Можна визначити місцезнаходження або обрати район.
           </p>
         </div>
 
         <!-- Categories -->
-        <div class="categories" id="categoryList" aria-label="Категорії">
-          <a href="#" data-category="" class="cat-pill active">Усе</a>
+        <div
+          class="categories"
+          id="categoryList"
+          aria-label="Категорії"
+        >
+          <a href="#" data-category="" class="cat-pill active">
+            Усе
+          </a>
         </div>
 
         <!-- Mobile Map -->
         <div class="mobile-map-preview mobile-only">
-          <div id="mobileOffersMap" class="mobile-offers-map"></div>
+          <div
+            id="mobileOffersMap"
+            class="mobile-offers-map"
+          ></div>
         </div>
 
         <!-- Results Header -->
         <div class="results-header">
           <span class="results-count" id="resultsCount">
-            <span class="desktop-only">Завантаження пропозицій...</span>
-            <span class="mobile-only">Пропозиції поруч</span>
+            <span class="desktop-only">
+              Завантаження пропозицій...
+            </span>
+
+            <span class="mobile-only">
+              Пропозиції поруч
+            </span>
           </span>
 
-          <a href="#" class="sort-link desktop-only" id="sortToggle">
+          <a
+            href="#"
+            class="sort-link desktop-only"
+            id="sortToggle"
+          >
             Сортувати:
             <span id="sortLabel">найближчі</span> ›
           </a>
@@ -186,18 +211,21 @@
 
         <!-- Dynamic Offer Cards -->
         <div class="cards-grid" id="offersContainer">
-          <p>Завантаження пропозицій...</p>
+          <p class="loading-message">
+            Завантаження пропозицій...
+          </p>
         </div>
 
         <!-- Load More -->
-        <button
-          type="button"
-          class="btn-secondary"
-          id="loadMoreButton"
-          hidden
-        >
-          Показати ще
-        </button>
+        <div class="load-more-wrap">
+          <button
+            type="button"
+            id="loadMoreButton"
+            hidden
+          >
+            Показати ще
+          </button>
+        </div>
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
@@ -225,12 +253,20 @@
 
     <!-- Footer -->
     <footer class="footer desktop-only">
-      <div>♻️ Разом зменшуємо кількість харчових відходів</div>
-      <div>© 2026 Їжик · Команда Sagitta</div>
+      <div>
+        ♻️ Разом зменшуємо кількість харчових відходів
+      </div>
+
+      <div>
+        © 2026 Їжик · Команда Sagitta
+      </div>
     </footer>
 
     <!-- Mobile Navigation -->
-    <nav class="bottom-nav mobile-only" aria-label="Нижня навігація">
+    <nav
+      class="bottom-nav mobile-only"
+      aria-label="Нижня навігація"
+    >
       <a href="/" class="nav-item active">
         <span>🏠</span>
         <span>Головна</span>
