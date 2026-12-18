@@ -35,10 +35,8 @@
     <%- include('partials/header') %>
 
     <main class="workspace">
-
       <!-- Offers Section -->
       <section class="listings-pane">
-
         <h1 class="hero-title desktop-only">
           Смачна їжа зі знижкою — поки її не викинули
         </h1>
@@ -48,9 +46,7 @@
           Рятуй продукти, заощаджуй гроші та допомагай зменшувати харчові відходи.
         </p>
 
-        <h1 class="mobile-title mobile-only">
-          Врятуй смачне
-        </h1>
+        <h1 class="mobile-title mobile-only">Врятуй смачне</h1>
 
         <p class="mobile-subtitle mobile-only">
           Кафе й пекарні Житомира пропонують їжу зі знижками
@@ -60,11 +56,12 @@
         <form class="search-row" id="searchForm">
           <div class="search-input-wrap">
             <input
-              type="text"
+              type="search"
               id="searchInput"
               name="q"
-              placeholder="Що шукаємо? Круасани, обід, суші..."
+              placeholder="Що шукаємо? Круасани, обід..."
               autocomplete="off"
+              maxlength="60"
             />
 
             <button
@@ -92,29 +89,74 @@
           </button>
         </form>
 
+        <!-- Location -->
+        <div class="location-controls">
+          <button
+            type="button"
+            class="btn-secondary"
+            id="locationButton"
+          >
+            📍 Визначити моє місце
+          </button>
+
+          <label for="districtSelect">
+            Або оберіть район:
+          </label>
+
+          <select
+            id="districtSelect"
+            name="district"
+            aria-label="Район Житомира"
+          >
+            <option value="">Оберіть район Житомира</option>
+          </select>
+
+          <p
+            id="locationStatus"
+            class="location-status"
+            role="status"
+            aria-live="polite"
+          >
+            Можна визначити місцезнаходження або обрати район.
+          </p>
+        </div>
+
         <!-- Categories -->
-        <div class="categories" id="categoryList">
-          <a href="#" data-category="" class="cat-pill active">Усе</a>
-          <a href="#" data-category="bakery" class="cat-pill">Випічка</a>
-          <a href="#" data-category="lunch" class="cat-pill">Обіди</a>
-          <a href="#" data-category="coffee" class="cat-pill">Кава та десерти</a>
-          <a href="#" data-category="sushi" class="cat-pill">Суші та роли</a>
-          <a href="#" data-category="healthy" class="cat-pill">Здорове</a>
+        <div
+          class="categories"
+          id="categoryList"
+          aria-label="Категорії"
+        >
+          <a href="#" data-category="" class="cat-pill active">
+            Усе
+          </a>
         </div>
 
         <!-- Mobile Map -->
         <div class="mobile-map-preview mobile-only">
-          <div id="mobileOffersMap" class="mobile-offers-map"></div>
+          <div
+            id="mobileOffersMap"
+            class="mobile-offers-map"
+          ></div>
         </div>
 
         <!-- Results Header -->
         <div class="results-header">
           <span class="results-count" id="resultsCount">
-            <span class="desktop-only">Завантаження пропозицій...</span>
-            <span class="mobile-only">Пропозиції поруч</span>
+            <span class="desktop-only">
+              Завантаження пропозицій...
+            </span>
+
+            <span class="mobile-only">
+              Пропозиції поруч
+            </span>
           </span>
 
-          <a href="#" class="sort-link desktop-only" id="sortToggle">
+          <a
+            href="#"
+            class="sort-link desktop-only"
+            id="sortToggle"
+          >
             Сортувати:
             <span id="sortLabel">найближчі</span> ›
           </a>
@@ -122,7 +164,20 @@
 
         <!-- Dynamic Offer Cards -->
         <div class="cards-grid" id="offersContainer">
-          <!-- Картки завантажуються з GET /api/offers через home.js -->
+          <p class="loading-message">
+            Завантаження пропозицій...
+          </p>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-wrap">
+          <button
+            type="button"
+            id="loadMoreButton"
+            hidden
+          >
+            Показати ще
+          </button>
         </div>
 
         <!-- Empty State -->
@@ -137,7 +192,6 @@
             Скинути пошук
           </button>
         </div>
-
       </section>
 
       <!-- Desktop Map -->
@@ -148,14 +202,16 @@
       >
         <div id="offersMap" class="offers-map"></div>
       </aside>
-
     </main>
 
     <!-- Shared Footer -->
     <%- include('partials/footer') %>
 
     <!-- Mobile Navigation -->
-    <nav class="bottom-nav mobile-only" aria-label="Нижня навігація">
+    <nav
+      class="bottom-nav mobile-only"
+      aria-label="Нижня навігація"
+    >
       <a href="/" class="nav-item active">
         <span>🏠</span>
         <span>Головна</span>
@@ -191,6 +247,5 @@
     ></script>
 
     <script src="/js/home.js" defer></script>
-
   </body>
 </html>
