@@ -47,7 +47,10 @@ export async function startSession(user: AuthUser, userAgent?: string): Promise<
 }
 
 // POST /api/auth/refresh: old refresh token is revoked, a new pair is issued (rotation)
-export async function rotateSession(refreshToken: string | undefined, userAgent?: string): Promise<Tokens> {
+export async function rotateSession(
+  refreshToken: string | undefined,
+  userAgent?: string,
+): Promise<Tokens> {
   const payload = refreshToken ? verifyRefreshToken(refreshToken) : null;
   if (!payload) throw new HttpError(401, SESSION_EXPIRED);
 
@@ -89,8 +92,13 @@ export async function rotateSession(refreshToken: string | undefined, userAgent?
       }
       // Rotated long ago and used again -> someone copied it.
       // Kill every session of this user, the real owner will just log in again.
-      await client.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [row.id]);
-      await client.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [row.id]);
+      await client.query(
+        'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL',
+        [row.id],
+      );
+      await client.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [
+        row.id,
+      ]);
       await client.query('COMMIT');
       throw new HttpError(401, SESSION_EXPIRED);
     }
@@ -104,10 +112,10 @@ export async function rotateSession(refreshToken: string | undefined, userAgent?
     };
     const { tokens, jti: newJti } = await issueTokens(client, user, userAgent);
 
-    await client.query('UPDATE refresh_tokens SET revoked_at = now(), replaced_by = $2 WHERE id = $1', [
-      payload.jti,
-      newJti,
-    ]);
+    await client.query(
+      'UPDATE refresh_tokens SET revoked_at = now(), replaced_by = $2 WHERE id = $1',
+      [payload.jti, newJti],
+    );
     await client.query('COMMIT');
     return tokens;
   } catch (err) {
@@ -122,7 +130,8 @@ export async function rotateSession(refreshToken: string | undefined, userAgent?
 export async function endSession(refreshToken: string | undefined): Promise<void> {
   const payload = refreshToken ? verifyRefreshToken(refreshToken) : null;
   if (!payload) return;
-  await pool.query('UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [
-    payload.jti,
-  ]);
+  await pool.query(
+    'UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL',
+    [payload.jti],
+  );
 }

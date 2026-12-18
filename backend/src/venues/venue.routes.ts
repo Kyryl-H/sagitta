@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { requireApiRole, venueAccess, type CurrentUser, type CurrentVenue } from '../auth/auth.middleware.js';
+import {
+  requireApiRole,
+  venueAccess,
+  type CurrentUser,
+  type CurrentVenue,
+} from '../auth/auth.middleware.js';
 import { HttpError } from '../utils/http-error.js';
 import { fieldErrors } from '../utils/validation.js';
 import { createVenueSchema } from './venue.schemas.js';

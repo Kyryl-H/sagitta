@@ -1,6 +1,12 @@
+
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
-import { OFFER_STATUS_SQL, offerPublicFields, type OfferBaseRow, type OfferStatus } from '../offers/offer.dto.js';
+import {
+  OFFER_STATUS_SQL,
+  offerPublicFields,
+  type OfferBaseRow,
+  type OfferStatus,
+} from '../offers/offer.dto.js';
 import type { CatalogQuery } from './catalog.schemas.js';
 import { findDistrict } from './districts.js';
 
@@ -47,14 +53,17 @@ function resolveOrigin(query: CatalogQuery) {
   if (query.lat !== null && query.lng !== null) {
     return { lat: query.lat, lng: query.lng, origin: { type: 'point' as const } };
   }
+
   if (query.district) {
     const district = findDistrict(query.district);
+
     return {
       lat: district.lat,
       lng: district.lng,
       origin: { type: 'district' as const, district: district.code, name: district.name },
     };
   }
+
   return { lat: null, lng: null, origin: null };
 }
 
@@ -84,9 +93,14 @@ export function likePattern(text: string): string {
 
 export async function listCatalog(query: CatalogQuery) {
   const { lat, lng, origin } = resolveOrigin(query);
+
   // "Nearest" needs a point; without one the most useful order is "ends soonest"
   const sort =
-    query.sort === 'nearest' || !query.sort ? (origin ? 'nearest' : 'ending') : query.sort;
+    query.sort === 'nearest' || !query.sort
+      ? origin
+        ? 'nearest'
+        : 'ending'
+      : query.sort;
 
   // One extra row tells us if there is a next page
   const { rows } = await pool.query<CatalogRow>(
@@ -116,6 +130,7 @@ export async function listCatalog(query: CatalogQuery) {
   );
 
   const hasMore = rows.length > query.limit;
+
   return {
     offers: rows.slice(0, query.limit).map(toCatalogDto),
     origin,
@@ -127,7 +142,12 @@ export async function listCatalog(query: CatalogQuery) {
 // Offer page: also shows sold out / expired offers, but only from verified venues
 export async function getCatalogOffer(offerId: string) {
   const { rows } = await pool.query<
-    CatalogRow & { status: OfferStatus; venue_phone: string; venue_opening_hours: string; venue_photo_url: string | null }
+    CatalogRow & {
+      status: OfferStatus;
+      venue_phone: string;
+      venue_opening_hours: string;
+      venue_photo_url: string | null;
+    }
   >(
     `SELECT ${CATALOG_FIELDS}, NULL::float8 AS distance_km,
             ${OFFER_STATUS_SQL} AS status,
@@ -137,14 +157,24 @@ export async function getCatalogOffer(offerId: string) {
       WHERE o.id = $1::bigint AND v.status = 'verified'`,
     [offerId],
   );
+
   const row = rows[0];
-  if (!row) throw new HttpError(404, 'Товар не знайдено');
+
+  if (!row) {
+    throw new HttpError(404, 'Товар не знайдено');
+  }
 
   const dto = toCatalogDto(row);
+
   return {
     ...dto,
     status: row.status,
-    venue: { ...dto.venue, phone: row.venue_phone, openingHours: row.venue_opening_hours, photoUrl: row.venue_photo_url },
+    venue: {
+      ...dto.venue,
+      phone: row.venue_phone,
+      openingHours: row.venue_opening_hours,
+      photoUrl: row.venue_photo_url,
+    },
   };
 }
 
@@ -181,7 +211,10 @@ export async function getPublicVenue(venueId: string) {
   ]);
 
   const venue = venueResult.rows[0];
-  if (!venue) throw new HttpError(404, 'Заклад не знайдено');
+
+  if (!venue) {
+    throw new HttpError(404, 'Заклад не знайдено');
+  }
 
   return {
     venue: {

@@ -33,7 +33,13 @@ type TextFieldOptions = {
 };
 
 // Trimmed user text without control characters
-export function textField({ required, max, min = 1, tooLong = 'Занадто довгий текст', multiline = false }: TextFieldOptions) {
+export function textField({
+  required,
+  max,
+  min = 1,
+  tooLong = 'Занадто довгий текст',
+  multiline = false,
+}: TextFieldOptions) {
   const forbidden = multiline ? CONTROL_CHARS_MULTILINE : CONTROL_CHARS_SINGLE_LINE;
   return z
     .string({ error: required })

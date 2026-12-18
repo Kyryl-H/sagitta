@@ -110,7 +110,10 @@ authRouter.post('/logout', async (req, res) => {
 // GET /api/auth/me — current user; fresh check, so a revoked session gets 401 at once
 authRouter.get('/me', requireFreshAuth, async (req, res) => {
   const { id } = res.locals.user as CurrentUser;
-  const { rows } = await pool.query<AuthUser>('SELECT id, name, phone, role, token_version FROM users WHERE id = $1::bigint', [id]);
+  const { rows } = await pool.query<AuthUser>(
+    'SELECT id, name, phone, role, token_version FROM users WHERE id = $1::bigint',
+    [id],
+  );
   if (!rows[0]) throw new HttpError(401, 'Потрібно увійти');
   res.json({ user: publicUser(rows[0]) });
 });

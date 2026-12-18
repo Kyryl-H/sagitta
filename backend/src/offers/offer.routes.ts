@@ -1,6 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { requireApiRole, venueAccess, type CurrentUser, type CurrentVenue } from '../auth/auth.middleware.js';
+import {
+  requireApiRole,
+  venueAccess,
+  type CurrentUser,
+  type CurrentVenue,
+} from '../auth/auth.middleware.js';
 import { deleteImage, uploadImage, type UploadedImage } from '../utils/cloudinary.js';
 import { HttpError } from '../utils/http-error.js';
 import { assertImageBytes, singlePhoto } from '../utils/upload.js';
@@ -40,34 +45,40 @@ const createOfferLimiter = rateLimit({
 
 // POST /api/venues/:venueId/offers — multipart/form-data:
 // title, description?, category, price, oldPrice, quantity, pickupFrom?, pickupUntil, photo? (file)
-offerRouter.post('/', ...venueMember, requireVerifiedVenue, createOfferLimiter, singlePhoto, async (req, res) => {
-  const parsed = createOfferSchema.safeParse(req.body ?? {});
-  if (!parsed.success) {
-    throw new HttpError(400, 'Перевірте поля форми', fieldErrors(parsed.error));
-  }
+offerRouter.post(
+  '/',
+  ...venueMember,
+  requireVerifiedVenue,
+  createOfferLimiter,
+  singlePhoto,
+  async (req, res) => {
+    const parsed = createOfferSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      throw new HttpError(400, 'Перевірте поля форми', fieldErrors(parsed.error));
+    }
 
-  // Upload only after the fields are valid, so we don't store photos of rejected forms
-  let photo: UploadedImage | null = null;
-  if (req.file) {
-    assertImageBytes(req.file.buffer);
-    photo = await uploadImage(req.file.buffer, 'izhyk/offers');
-  }
+    // Upload only after the fields are valid, so we don't store photos of rejected forms
+    let photo: UploadedImage | null = null;
+    if (req.file) {
+      assertImageBytes(req.file.buffer);
+      photo = await uploadImage(req.file.buffer, 'izhyk/offers');
+    }
 
-  const { id: venueId } = res.locals.venue as CurrentVenue;
-  const { id: userId } = res.locals.user as CurrentUser;
-  try {
-    const offer = await createOffer(venueId, userId, parsed.data, photo?.url ?? null);
-    res.status(201).json({ offer });
-  } catch (err) {
-    // Saving failed: don't leave an orphan photo in Cloudinary
-    if (photo) await deleteImage(photo.publicId);
-    throw err;
-  }
-});
+    const { id: venueId } = res.locals.venue as CurrentVenue;
+    const { id: userId } = res.locals.user as CurrentUser;
+    try {
+      const offer = await createOffer(venueId, userId, parsed.data, photo?.url ?? null);
+      res.status(201).json({ offer });
+    } catch (err) {
+      // Saving failed: don't leave an orphan photo in Cloudinary
+      if (photo) await deleteImage(photo.publicId);
+      throw err;
+    }
+  },
+);
 
 // GET /api/venues/:venueId/offers — offers of the venue for its dashboard
 offerRouter.get('/', ...venueMember, async (req, res) => {
   const { id: venueId } = res.locals.venue as CurrentVenue;
   res.json({ offers: await listVenueOffers(venueId) });
 });
-

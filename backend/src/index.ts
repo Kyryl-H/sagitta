@@ -7,13 +7,9 @@ import { authRouter } from './auth/auth.routes.js';
 import { venueRouter } from './venues/venue.routes.js';
 import { adminRouter } from './admin/admin.routes.js';
 import { catalogRouter } from './catalog/catalog.routes.js';
-import { getCatalogOffer } from './catalog/catalog.service.js';
-import { parseIdParam } from './utils/validation.js';
+import { pagesRouter } from './pages/pages.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { TRUST_PROXY_HOPS } from './config.js';
-import { requirePageRole } from './auth/auth.middleware.js';
-import fs from 'node:fs/promises';
-import { marked } from 'marked';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -56,75 +52,14 @@ app.get('/health', async (req, res) => {
   }
 });
 
+// JSON API
 app.use('/api/auth', authRouter);
 app.use('/api/venues', venueRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', catalogRouter);
 
-// Pages
-app.get('/', (req, res) => {
-  res.render('home');
-});
-// Product page: offer from the catalog, 404 page if it's missing or not public
-app.get('/offers/:id', async (req, res, next) => {
-  try {
-    const offerId = parseIdParam(req.params.id, 'Товар не знайдено');
-    const offer = await getCatalogOffer(offerId);
-    res.render('product', { offer });
-  } catch (err) {
-    if (err instanceof HttpError && err.status === 404) {
-      return res.status(404).render('product', { offer: null });
-    }
-    next(err);
-  }
-});
-// Venue dashboard: list of venues belonging to the current user
-app.get('/venue', requirePageRole('venue'), (req, res) => {
-  res.render('venue-list');
-});
-
-// Venue dashboard: selected venue
-app.get('/venue/:venueId', requirePageRole('venue'), (req, res) => {
-  res.render('venue-dashboard', {
-    venueId: req.params.venueId,
-  });
-});
-app.get(['/login', '/register', '/register/venue'], (req, res) => {
-  res.render('authentication');
-});
-
-// Old address from the first version of the page
-app.get('/authentication', (req, res) => {
-  res.redirect(301, '/register');
-});
-// Legal pages
-
-// Legal pages
-app.get('/terms', async (req, res, next) => {
-  try {
-    const filePath = path.join(process.cwd(), '..', 'docs', 'legal', 'terms-of-use.md');
-
-    const markdown = await fs.readFile(filePath, 'utf-8');
-    const content = await marked.parse(markdown);
-
-    res.render('terms', { content });
-  } catch (error) {
-    next(error);
-  }
-});
-
-app.get('/privacy', async (req, res, next) => {
-  try {
-    const filePath = path.join(process.cwd(), '..', 'docs', 'legal', 'privacy-policy.md');
-
-    const markdown = await fs.readFile(filePath, 'utf-8');
-    const content = await marked.parse(markdown);
-
-    res.render('privacy', { content });
-  } catch (error) {
-    next(error);
-  }
-});
+// HTML pages (src/pages/pages.routes.ts)
+app.use(pagesRouter);
 
 // Express 5 passes errors from async handlers here automatically
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {

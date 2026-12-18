@@ -38,5 +38,7 @@ catalogRouter.get('/districts', (req, res) => {
 
 // GET /api/categories — labels for filters and the offer form
 catalogRouter.get('/categories', (req, res) => {
-  res.json({ categories: Object.entries(OFFER_CATEGORIES).map(([value, label]) => ({ value, label })) });
+  res.json({
+    categories: Object.entries(OFFER_CATEGORIES).map(([value, label]) => ({ value, label })),
+  });
 });
