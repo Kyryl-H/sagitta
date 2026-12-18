@@ -207,38 +207,7 @@
     <!-- Shared Footer -->
     <%- include('partials/footer') %>
 
-    <!-- Mobile Navigation -->
-    <nav
-      class="bottom-nav mobile-only"
-      aria-label="Нижня навігація"
-    >
-      <a href="/" class="nav-item active">
-        <span>🏠</span>
-        <span>Головна</span>
-      </a>
-
-      <a href="/offers" class="nav-item">
-        <span>🍽️</span>
-        <span>Їжа</span>
-      </a>
-
-      <% if (typeof user !== 'undefined' && user) { %>
-        <a href="/orders" class="nav-item">
-          <span>🛍️</span>
-          <span>Замовлення</span>
-        </a>
-
-        <a href="/profile" class="nav-item">
-          <span>👤</span>
-          <span>Профіль</span>
-        </a>
-      <% } else { %>
-        <a href="/login" class="nav-item">
-          <span>👤</span>
-          <span>Увійти</span>
-        </a>
-      <% } %>
-    </nav>
+   
 
     <!-- Scripts -->
     <script
