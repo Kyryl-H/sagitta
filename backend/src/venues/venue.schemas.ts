@@ -41,42 +41,52 @@ const payoutIban = z
     return iban;
   });
 
+// Field parsers shared by onboarding (create) and editing
+const venueFields = {
+  name: textField({
+    required: 'Вкажіть назву закладу',
+    max: 100,
+    tooLong: 'Назва занадто довга',
+  }),
+  address: textField({
+    required: 'Вкажіть адресу',
+    min: 5,
+    max: 200,
+    tooLong: 'Адреса занадто довга',
+  }),
+  phone: phoneSchema,
+  openingHours: textField({ required: 'Вкажіть години роботи', min: 3, max: 100 }),
+  payoutIban,
+};
+
+// Point on the map: both numbers, inside Zhytomyr. null = the error is already in `message`.
+function checkLocation(
+  latValue: unknown,
+  lngValue: unknown,
+): { lat: number; lng: number } | { message: string } {
+  const lat = toCoordinate(latValue);
+  const lng = toCoordinate(lngValue);
+  if (lat === null || lng === null) return { message: 'Оберіть точку на карті' };
+  const b = ZHYTOMYR_BOUNDS;
+  if (lat < b.minLat || lat > b.maxLat || lng < b.minLng || lng > b.maxLng) {
+    return { message: 'Точка має бути в межах Житомира' };
+  }
+  return { lat, lng };
+}
+
 export const createVenueSchema = z
   .object({
-    name: textField({
-      required: 'Вкажіть назву закладу',
-      max: 100,
-      tooLong: 'Назва занадто довга',
-    }),
-    address: textField({
-      required: 'Вкажіть адресу',
-      min: 5,
-      max: 200,
-      tooLong: 'Адреса занадто довга',
-    }),
+    ...venueFields,
     // Checked together below, so every map error lands under one key: "location"
     lat: z.unknown().optional(),
     lng: z.unknown().optional(),
-    phone: phoneSchema,
-    openingHours: textField({ required: 'Вкажіть години роботи', min: 3, max: 100 }),
-    payoutIban,
     qualityAccepted: checkbox('Потрібно підтвердити вимоги до якості продукції'),
   })
   .superRefine(
     (value, ctx) => {
-      const lat = toCoordinate(value.lat);
-      const lng = toCoordinate(value.lng);
-      if (lat === null || lng === null) {
-        ctx.addIssue({ code: 'custom', path: ['location'], message: 'Оберіть точку на карті' });
-        return;
-      }
-      const b = ZHYTOMYR_BOUNDS;
-      if (lat < b.minLat || lat > b.maxLat || lng < b.minLng || lng > b.maxLng) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['location'],
-          message: 'Точка має бути в межах Житомира',
-        });
+      const location = checkLocation(value.lat, value.lng);
+      if ('message' in location) {
+        ctx.addIssue({ code: 'custom', path: ['location'], message: location.message });
       }
     },
     {
@@ -100,3 +110,49 @@ export const rejectVenueSchema = z.object({
 });
 
 export type CreateVenueInput = z.infer<typeof createVenueSchema>;
+
+// ---------- Editing (venue owner) ----------
+
+export type UpdateVenueInput = {
+  name?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+  phone?: string;
+  openingHours?: string;
+  payoutIban?: string | null; // null = remove
+  removePhoto: boolean;
+};
+
+const EDITABLE = ['name', 'address', 'phone', 'openingHours', 'payoutIban'] as const;
+
+// multipart/form-data or JSON; only sent fields change. lat and lng go together ("location").
+export const updateVenueSchema = z
+  .record(z.string(), z.unknown())
+  .transform((body, ctx): UpdateVenueInput => {
+    const result: Record<string, unknown> = {};
+
+    for (const key of EDITABLE) {
+      if (!(key in body) || body[key] === undefined) continue;
+      const parsed = venueFields[key].safeParse(body[key]);
+      if (parsed.success) {
+        result[key] = parsed.data;
+      } else {
+        ctx.addIssue({ code: 'custom', path: [key], message: parsed.error.issues[0].message });
+      }
+    }
+
+    if (body.lat !== undefined || body.lng !== undefined) {
+      const location = checkLocation(body.lat, body.lng);
+      if ('message' in location) {
+        ctx.addIssue({ code: 'custom', path: ['location'], message: location.message });
+      } else {
+        result.lat = location.lat;
+        result.lng = location.lng;
+      }
+    }
+
+    const removePhoto =
+      body.removePhoto === true || body.removePhoto === 'true' || body.removePhoto === 'on';
+    return { ...result, removePhoto } as UpdateVenueInput;
+  });

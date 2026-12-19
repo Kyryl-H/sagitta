@@ -14,15 +14,16 @@ import {
 } from './offer.dto.js';
 
 // status: see OFFER_STATUS_SQL (expired / sold_out are computed on read)
-const OFFER_FIELDS = `o.id, o.venue_id, o.title, o.description, o.category, o.photo_url,
+export const OFFER_FIELDS = `o.id, o.venue_id, o.title, o.description, o.category, o.photo_url,
   o.price_kop, o.old_price_kop, o.qty_total, o.qty_left, o.pickup_from, o.pickup_until,
   ${OFFER_STATUS_SQL} AS status,
-  o.created_at`;
+  o.menu_item_id, o.created_at`;
 
-type OfferRow = OfferBaseRow & {
+export type OfferRow = OfferBaseRow & {
   venue_id: string;
   qty_total: number;
   status: OfferStatus;
+  menu_item_id: string | null;
   created_at: Date;
 };
 
@@ -33,6 +34,8 @@ export function toOfferDto(row: OfferRow) {
     venueId: row.venue_id,
     qtyTotal: row.qty_total,
     status: row.status,
+    // Set when the offer was posted from the venue menu ("Post all")
+    menuItemId: row.menu_item_id,
     createdAt: row.created_at,
   };
 }
@@ -264,12 +267,4 @@ export async function withdrawOffer(venueId: string, offerId: string) {
   } finally {
     client.release();
   }
-}
-
-// True if another offer still shows this photo (e.g. a copy made by "repeat yesterday")
-export async function isPhotoUsed(photoUrl: string): Promise<boolean> {
-  const { rows } = await pool.query('SELECT 1 FROM offers WHERE photo_url = $1 LIMIT 1', [
-    photoUrl,
-  ]);
-  return rows.length > 0;
 }
