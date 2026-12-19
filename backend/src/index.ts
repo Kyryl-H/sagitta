@@ -9,7 +9,7 @@ import { adminRouter } from './admin/admin.routes.js';
 import { catalogRouter } from './catalog/catalog.routes.js';
 import { pagesRouter } from './pages/pages.routes.js';
 import { HttpError } from './utils/http-error.js';
-import { SITE_URL, TRUST_PROXY_HOPS } from './config.js';
+import { GOOGLE_AUTH_ENABLED, SITE_URL, TRUST_PROXY_HOPS } from './config.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -35,6 +35,8 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(process.cwd(), 'views'));
 // Available in every template, e.g. <%= siteUrl %>/images/og-image.png
 app.locals.siteUrl = SITE_URL;
+// The auth page shows "Continue with Google" only when the Google keys are set
+app.locals.googleAuthEnabled = GOOGLE_AUTH_ENABLED;
 app.use(express.static(path.join(process.cwd(), 'public')));
 
 app.use(express.json({ limit: '100kb' }));

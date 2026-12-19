@@ -9,6 +9,7 @@ import { pool } from '../db/pool.js';
 import { normalizePhone } from '../utils/phone.js';
 import { fieldErrors } from '../utils/validation.js';
 import { requireFreshAuth, type CurrentUser } from './auth.middleware.js';
+import { googleRouter } from './google.routes.js';
 
 export const authRouter = Router();
 
@@ -117,3 +118,6 @@ authRouter.get('/me', requireFreshAuth, async (req, res) => {
   if (!rows[0]) throw new HttpError(401, 'Потрібно увійти');
   res.json({ user: publicUser(rows[0]) });
 });
+
+// /api/auth/google — sign in with Google (google.routes.ts)
+authRouter.use('/google', googleRouter);
