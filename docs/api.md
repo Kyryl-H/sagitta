@@ -496,6 +496,106 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 Списки для випадаючих меню: `{ districts: [{ code, name, lat, lng }] }`, `{ categories: [{ value, label }] }`.
 
+## Бронювання й оплата
+
+Покупець бронює товар і одразу оплачує його онлайн (WayForPay, тестовий режим). Кількість товару зменшується в момент бронювання, тож останню штуку не можуть оплатити двоє. На оплату є **15 хвилин** (або менше, якщо видача закінчується раніше). Після оплати покупець бачить **4-значний код** і показує його в закладі.
+
+Статуси броні (`status`):
+
+| Статус | Що означає | Що показуємо |
+|---|---|---|
+| `pending_payment` | створена, чекає оплати до `payUntil` | кнопка «Оплатити» і зворотний відлік |
+| `payment_failed` | не оплачена вчасно, оплату відхилено або покупець скасував до оплати | «Не оплачено» |
+| `active` | оплачена, чекає видачі до `expiresAt` | **код**, адреса й час видачі, кнопка «Скасувати» |
+| `picked_up` | видано | «Отримано» |
+| `cancelled` | скасовано після оплати (`cancelReason`: `buyer` — покупцем, `venue_unavailable` — заклад не зміг видати) | «Скасовано, кошти повертаються» |
+| `expired` | оплачена, але не забрана до `expiresAt` (кінець видачі + 15 хв). **Кошти не повертаються**, про це треба написати покупцю **до** оплати | «Не забрано» |
+
+`refundStatus`: `null` — повернення немає, `pending` — гроші повертаються, `succeeded` — повернено, `failed` — помилка (розбирає адмін). Повертається завжди вся сума.
+
+Об'єкт броні для покупця:
+
+```json
+{
+  "id": "12", "status": "active", "code": "0427",
+  "quantity": 2, "unitPriceKop": 2500, "totalKop": 5000,
+  "payUntil": "…", "expiresAt": "…", "createdAt": "…", "paidAt": "…",
+  "pickedUpAt": null, "cancelledAt": null, "cancelReason": null, "refundStatus": null,
+  "offer": { "id": "7", "title": "Круасани з маслом", "photoUrl": null, "category": "bakery", "pickupFrom": "…", "pickupUntil": "…" },
+  "venue": { "id": "1", "name": "Пекарня «Хлібний двір»", "address": "…", "phone": "+380412…", "lat": 50.25, "lng": 28.66 }
+}
+```
+
+`code` є лише в статусах `active` і `picked_up`, в інших — `null`.
+
+### `POST /api/reservations` `{ offerId, quantity }`
+
+Тільки покупець (`buyer`), інакше `403`. `quantity` — 1…20. → `201 { reservation, checkout }`.
+
+`checkout` — підписана форма оплати. Фронт будує з неї звичайну HTML-форму і відправляє її (браузер переходить на сторінку WayForPay):
+
+```js
+const form = document.createElement('form');
+form.method = checkout.method;      // 'POST'
+form.action = checkout.action;      // https://secure.wayforpay.com/pay
+for (const { name, value } of checkout.fields) {   // порядок і назви як є, напр. "productName[]"
+  const input = document.createElement('input');
+  input.type = 'hidden'; input.name = name; input.value = value;
+  form.append(input);
+}
+document.body.append(form);
+form.submit();
+```
+
+Поля не змінювати: вони підписані, будь-яка зміна → WayForPay відмовить.
+
+Помилки: `400` — `fields.quantity`; `404` — товару немає; `409` — товар уже не доступний, `Залишилось лише N шт.` (`fields.quantity`) або вже 3 активні броні; `503` — оплата не налаштована; `429` — більше 20 спроб за годину.
+
+Тестова картка: `4111 1111 1111 1111`, будь-який майбутній термін і CVV. У тестовому режимі WayForPay сам повертає платежі приблизно через 15 хвилин.
+
+### Повернення з оплати
+
+Після оплати WayForPay повертає покупця на `/payments/wayforpay/return?reservation=<id>`. Бекенд сам перевіряє статус у WayForPay і перенаправляє на сторінку **`/reservations/:id`** (її робить фронт): там показати бронь через `GET /api/reservations/:id`.
+
+Результат може дійти на кілька секунд пізніше. Якщо `status` ще `pending_payment`, повторити запит через 3 с (до ~30 с), далі показати «Перевіряємо оплату…» з кнопкою «Оновити».
+
+### `GET /api/reservations`
+
+Мої броні, новіші першими (до 100): `{ reservations: [ … ] }`. Для сторінки «Мої броні».
+
+### `GET /api/reservations/:id`
+
+`{ reservation }`. Чужа або неіснуюча → `404`.
+
+### `GET /api/reservations/:id/checkout`
+
+Форма оплати ще раз (кнопка «Оплатити» на неоплаченій броні) → `{ checkout }`. `409` — бронь уже не чекає на оплату або час вийшов.
+
+### `POST /api/reservations/:id/cancel`
+
+Скасувати → `{ reservation }`. До оплати: бронь звільняється (`payment_failed`). Після оплати: `cancelled` + повне повернення коштів (`refundStatus: "pending"`), можна до кінця часу видачі. `409` — уже не можна (видано, протерміновано, скасовано).
+
+### Кабінет закладу: броні
+
+Для всіх учасників закладу (власник, менеджер, касир). Код броні заклад **не бачить**: його називає покупець.
+
+Об'єкт броні для закладу: `{ id, status, quantity, totalKop, buyerName, createdAt, paidAt, pickedUpAt, cancelledAt, cancelReason, expiresAt, offer: { id, title, pickupFrom, pickupUntil } }`.
+
+- `GET /api/venues/:venueId/reservations?scope=active|today|all` → `{ reservations }`. `active` (за замовчуванням) — оплачені, чекають видачі; `today` — усе за сьогодні; `all` — останні 200. Неоплачені спроби не показуються.
+- `POST /api/venues/:venueId/reservations/lookup { code }` → `{ reservation }` — касир вводить 4 цифри й бачить, кому й що видати. `404` — оплаченої броні з таким кодом немає. Ліміт 30 спроб за хвилину.
+- `POST /api/venues/:venueId/reservations/:id/redeem` → `{ reservation }` зі статусом `picked_up` — кнопка «Видати». Повторне натискання → `409`.
+- `POST /api/venues/:venueId/reservations/:id/unavailable` → `{ reservation }` зі статусом `cancelled` — кнопка «Не можу видати»: покупцю повертається вся сума, товар знову доступний.
+
+### Фонові задачі (раз на хвилину)
+
+- неоплачені за 15 хв броні → `payment_failed`, кількість повертається в товар;
+- оплачені, але не забрані → `expired` (без повернення коштів);
+- повернення коштів, які не дійшли до WayForPay, повторюються.
+
+### `POST /api/payments/wayforpay/callback`
+
+Для WayForPay (`serviceUrl`), не для фронту. Перевіряється підпис і сума, повторні повідомлення нічого не змінюють. Якщо оплата прийшла вже після 15 хвилин, бронь не відновлюється, а кошти автоматично повертаються.
+
 ## Демо-акаунти
 
 `npm run seed` створює 3 підтверджені заклади з товарами і демо-акаунти (пароль — `SEED_PASSWORD` з `.env`, у репозиторії його немає):

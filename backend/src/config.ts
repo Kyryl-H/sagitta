@@ -47,3 +47,12 @@ export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? 
 export const GOOGLE_AUTH_ENABLED = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 // Must be listed in the client's "Authorized redirect URIs" exactly like this
 export const GOOGLE_REDIRECT_URI = `${SITE_URL}/api/auth/google/callback`;
+
+// Online payment, WayForPay. Test mode uses the public test merchant from the WayForPay docs
+// (account test_merch_n1); its secret is public too, so it lives in .env like a real one would.
+// Without both values booking answers 503 "Оплата тимчасово недоступна".
+export const WAYFORPAY_MERCHANT_ACCOUNT = process.env.WAYFORPAY_MERCHANT_ACCOUNT?.trim() ?? '';
+export const WAYFORPAY_SECRET_KEY = process.env.WAYFORPAY_SECRET_KEY?.trim() ?? '';
+export const PAYMENTS_ENABLED = Boolean(WAYFORPAY_MERCHANT_ACCOUNT && WAYFORPAY_SECRET_KEY);
+// Domain the merchant works on (part of the signed payment form)
+export const WAYFORPAY_DOMAIN = new URL(SITE_URL).host;
