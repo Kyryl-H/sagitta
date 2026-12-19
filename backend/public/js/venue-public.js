@@ -14,9 +14,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const venueAddress = document.querySelector('#venueAddress span');
   const venueHours = document.querySelector('#venueHours strong');
   const venuePhone = document.querySelector('#venuePhone');
+
   const venueOffers = document.querySelector('#venueOffers');
   const venueOffersCount = document.querySelector('#venueOffersCount');
   const venueEmpty = document.querySelector('#venueEmpty');
+
+  const venueFavorite = document.querySelector('#venueFavorite');
+
+  let isFavorite = false;
 
   if (!venueId) {
     loading.hidden = true;
@@ -31,16 +36,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(priceKop / 100);
-  }
-
-  function formatPickupTime(value) {
-    if (!value) return '';
-
-    return new Date(value).toLocaleTimeString('uk-UA', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Europe/Kyiv',
-    });
   }
 
   function createElement(tag, className, text) {
@@ -126,6 +121,84 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       return entities[character];
     });
+  }
+
+  function setFavoriteState(value) {
+    isFavorite = value;
+
+    venueFavorite.classList.toggle('is-active', isFavorite);
+    venueFavorite.setAttribute('aria-pressed', String(isFavorite));
+
+    venueFavorite.setAttribute(
+      'aria-label',
+      isFavorite ? 'Видалити заклад з обраного' : 'Додати заклад в обране',
+    );
+
+    venueFavorite.title = isFavorite ? 'Видалити з обраного' : 'Додати в обране';
+  }
+
+  function redirectToLogin() {
+    const next = encodeURIComponent(location.pathname + location.search);
+    window.location.href = `/login?next=${next}`;
+  }
+
+  async function initializeFavorite() {
+    const userResult = await api('/api/auth/me');
+
+    if (!userResult) return;
+
+    if (userResult.status === 401) {
+      venueFavorite.hidden = false;
+      setFavoriteState(false);
+      venueFavorite.addEventListener('click', redirectToLogin);
+      return;
+    }
+
+    if (!userResult.ok || userResult.data?.user?.role !== 'buyer') {
+      venueFavorite.hidden = true;
+      return;
+    }
+
+    const favoritesResult = await api('/api/favorites/ids');
+
+    if (!favoritesResult) return;
+
+    if (!favoritesResult.ok) {
+      console.error('Favorites loading error:', favoritesResult.data);
+      return;
+    }
+
+    const venueIds = favoritesResult.data?.venueIds || [];
+
+    setFavoriteState(venueIds.includes(String(venueId)));
+
+    venueFavorite.hidden = false;
+    venueFavorite.addEventListener('click', toggleFavorite);
+  }
+
+  async function toggleFavorite() {
+    venueFavorite.disabled = true;
+
+    const nextState = !isFavorite;
+
+    try {
+      const result = await api(`/api/favorites/${encodeURIComponent(venueId)}`, {
+        method: nextState ? 'PUT' : 'DELETE',
+      });
+
+      if (!result) return;
+
+      if (!result.ok) {
+        console.error('Favorite update error:', result.data);
+        return;
+      }
+
+      setFavoriteState(nextState);
+    } catch (requestError) {
+      console.error('Favorite update error:', requestError);
+    } finally {
+      venueFavorite.disabled = false;
+    }
   }
 
   function renderOffers(offers) {
@@ -246,6 +319,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     loading.hidden = true;
     content.hidden = false;
 
+    window.lucide?.createIcons();
+
+    await initializeFavorite();
     window.lucide?.createIcons();
   } catch (requestError) {
     console.error('Venue page error:', requestError);
