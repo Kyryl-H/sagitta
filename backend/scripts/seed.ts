@@ -1,7 +1,7 @@
 // Demo data for Zhytomyr: 10 verified venues, 45 offers and demo accounts.
 // Run from backend/: npm run seed.
-// Safe to run again: existing accounts are reused without changing passwords or roles;
-// missing demo accounts are created, and venues and offers are recreated to refresh pickup times.
+// Safe to run again: demo account passwords and roles are reset;
+// venues and offers are recreated to refresh pickup times.
 // Run this seed on the morning of the demo to make pickup times fresh.
 // Guards: runs only on the Neon branch named in SEED_ALLOWED_BRANCH, and never takes over
 // an account with a demo phone that was created by a real person.
@@ -286,38 +286,29 @@ async function main() {
 
     await client.query('BEGIN');
 
-    // Existing accounts are reused without changing their passwords or roles.
-    // New venue owners are created only once.
+    // Demo accounts are reset to the configured password and role on every seed run.
+    // A phone number belonging to a user with a different name is never overwritten.
     const userIds: Record<string, string> = {};
 
     for (const user of USERS) {
-      const { rows: existingUsers } = await client.query<{
-        id: string;
-        name: string;
-        role: string;
-      }>(`SELECT id, name, role FROM users WHERE phone = $1`, [user.phone]);
-
-      if (existingUsers[0]) {
-        const existing = existingUsers[0];
-
-        if (existing.name !== user.name || existing.role !== user.role) {
-          throw new Error(
-            `Акаунт ${user.phone} вже існує з іншим ім'ям або роллю. Seed його не змінює.`,
-          );
-        }
-
-        userIds[user.key] = existing.id;
-        continue;
-      }
-
-      const { rows: createdUsers } = await client.query<{ id: string }>(
+      const { rows } = await client.query<{ id: string }>(
         `INSERT INTO users (phone, password_hash, role, name, terms_accepted_at, terms_version)
          VALUES ($1, $2, $3, $4, now(), $5)
+         ON CONFLICT (phone) DO UPDATE
+         SET password_hash = EXCLUDED.password_hash,
+             role = EXCLUDED.role
+         WHERE users.name = EXCLUDED.name
          RETURNING id`,
         [user.phone, passwordHash, user.role, user.name, TERMS_VERSION],
       );
 
-      userIds[user.key] = createdUsers[0].id;
+      if (!rows[0]) {
+        throw new Error(
+          `Demo phone ${user.phone} is already used by a real user. Demo account was not created.`,
+        );
+      }
+
+      userIds[user.key] = rows[0].id;
     }
 
     const ownerIds = USERS.filter((u) => u.role === 'venue').map((u) => userIds[u.key]);
@@ -391,7 +382,13 @@ async function main() {
 
     await client.query('COMMIT');
     console.log(`Done: ${VENUES.length} venues, ${OFFERS.length} offers.`);
-    console.log('Existing accounts were reused without changing passwords or roles.');
+    console.log('\nDemo accounts:');
+
+    for (const user of USERS) {
+      console.log(`${user.key}: ${user.phone} (${user.role})`);
+    }
+
+    console.log('Password for all demo accounts: SEED_PASSWORD from .env');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Seed stopped, nothing was changed:', err.message);
