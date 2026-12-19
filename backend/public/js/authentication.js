@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const roleInputs = document.querySelectorAll('input[name="role"]');
 
+  // Shown only when the server has Google keys (views/authentication.ejs)
+  const googleButton = document.getElementById('googleButton');
+
   let currentMode = 'register';
 
   const PHONE_ERROR = 'Введіть номер у форматі +380XXXXXXXXX.';
@@ -132,7 +135,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     formSubtitle.textContent = isLogin
       ? 'Увійдіть до свого акаунта'
-      : 'Лише телефон і пароль — без email';
+      : googleButton
+        ? 'Телефон і пароль або акаунт Google'
+        : 'Лише телефон і пароль — без email';
 
     loginTab.classList.toggle('active', isLogin);
     registerTab.classList.toggle('active', !isLogin);
@@ -488,15 +493,72 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ---------- Sign in with Google ----------
+
+  // Codes from /api/auth/google/callback (google.routes.ts)
+  const GOOGLE_ERRORS = {
+    cancelled: 'Вхід через Google скасовано.',
+    no_account:
+      'Акаунта з цим Google ще немає. Оберіть роль, погодьтеся з умовами й натисніть «Продовжити з Google».',
+    terms: 'Щоб створити акаунт, погодьтеся з умовами використання.',
+    unverified_email: 'Google не підтвердив пошту цього акаунта. Оберіть інший акаунт.',
+    email_taken: 'Ця пошта вже прив’язана до іншого акаунта Їжика.',
+    expired: 'Сторінка входу застаріла. Спробуйте ще раз.',
+    unavailable: 'Вхід через Google зараз недоступний. Увійдіть за телефоном.',
+    failed: 'Не вдалося увійти через Google. Спробуйте ще раз.',
+  };
+
+  googleButton?.addEventListener('click', () => {
+    const isRegister = currentMode === 'register';
+
+    clearAllErrors();
+
+    // A new account needs the same accepted terms as the form
+    if (isRegister && !agreementInput.checked) {
+      showError(agreementInput, 'Потрібно погодитися з умовами використання.');
+      agreementInput.focus();
+      return;
+    }
+
+    const params = new URLSearchParams({
+      intent: isRegister ? 'register' : 'login',
+      role: getSelectedRole() || 'buyer',
+    });
+
+    const next = getNextPath();
+    if (next) params.set('next', next);
+    if (isRegister) params.set('terms', '1');
+
+    googleButton.disabled = true;
+    leaveTo(`/api/auth/google?${params.toString()}`);
+  });
+
+  // After a failed Google sign-in the server comes back with ?google_error=<code>
+  function showGoogleError() {
+    const url = new URL(location.href);
+    const code = url.searchParams.get('google_error');
+
+    if (!code) return;
+
+    formStatus.textContent = GOOGLE_ERRORS[code] || GOOGLE_ERRORS.failed;
+    formStatus.hidden = false;
+
+    // Don't show it again after a reload; ?next= stays
+    url.searchParams.delete('google_error');
+    history.replaceState(null, '', url.pathname + url.search);
+  }
+
   // ---------- Init ----------
 
   render(parsePath());
+  showGoogleError();
 
   // Back from the next page restores this one from the bfcache with the button disabled
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
       isLeaving = false;
       submitButton.disabled = false;
+      if (googleButton) googleButton.disabled = false;
       submitButton.textContent = currentMode === 'login' ? 'Увійти' : 'Зареєструватися';
     }
   });

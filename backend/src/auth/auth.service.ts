@@ -8,7 +8,7 @@ import type { LoginInput, RegisterInput } from './auth.schemas.js';
 export type AuthUser = {
   id: string; // bigint comes from pg as string
   name: string;
-  phone: string;
+  phone: string | null; // null for accounts created with Google
   role: string;
   token_version: number;
 };
@@ -46,20 +46,62 @@ export async function registerUser(input: RegisterInput): Promise<AuthUser> {
 }
 
 export async function loginUser(input: LoginInput): Promise<AuthUser> {
-  const { rows } = await pool.query<AuthUser & { password_hash: string }>(
+  const { rows } = await pool.query<AuthUser & { password_hash: string | null }>(
     `SELECT ${USER_FIELDS}, password_hash FROM users WHERE phone = $1`,
     [input.phone],
   );
   const user = rows[0];
 
-  const hash = user ? user.password_hash : await getDummyHash();
+  // An account without a password (Google only) is checked against the dummy hash too
+  const hash = user?.password_hash ?? (await getDummyHash());
   const passwordOk = await withHashSlot(() => argon2.verify(hash, input.password));
 
   // Same message for wrong phone and wrong password on purpose
-  if (!user || !passwordOk) {
+  if (!user || !user.password_hash || !passwordOk) {
     throw new HttpError(401, 'Невірний телефон або пароль');
   }
 
   const { password_hash, ...safeUser } = user;
   return safeUser;
+}
+
+// ---------- Sign in with Google ----------
+
+export async function findUserByGoogleSub(googleSub: string): Promise<AuthUser | null> {
+  const { rows } = await pool.query<AuthUser>(
+    `SELECT ${USER_FIELDS} FROM users WHERE google_sub = $1`,
+    [googleSub],
+  );
+  return rows[0] ?? null;
+}
+
+export type NewGoogleUser = {
+  googleSub: string;
+  email: string;
+  name: string;
+  role: 'buyer' | 'venue';
+};
+
+// The user ticked "I agree" before going to Google, so terms are accepted now
+export async function createGoogleUser(input: NewGoogleUser): Promise<AuthUser> {
+  try {
+    const { rows } = await pool.query<AuthUser>(
+      `INSERT INTO users (google_sub, email, role, name, terms_accepted_at, terms_version)
+       VALUES ($1, $2, $3, $4, now(), $5)
+       RETURNING ${USER_FIELDS}`,
+      [input.googleSub, input.email, input.role, input.name, TERMS_VERSION],
+    );
+    return rows[0];
+  } catch (err) {
+    // users_email_uq: another account already has this email (an older Google account)
+    if (err.code === '23505' && err.constraint === 'users_email_uq') {
+      throw new HttpError(409, 'email_taken');
+    }
+    // users_google_sub_uq: the same account was just created by a parallel callback
+    if (err.code === '23505' && err.constraint === 'users_google_sub_uq') {
+      const existing = await findUserByGoogleSub(input.googleSub);
+      if (existing) return existing;
+    }
+    throw err;
+  }
 }

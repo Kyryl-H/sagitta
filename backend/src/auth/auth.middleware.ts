@@ -15,7 +15,7 @@ import { RefreshRaceError, rotateSession } from './session.service.js';
 export type CurrentUser = { id: string; role: string; tv: number };
 
 // What EJS pages get in res.locals.user (null for guests)
-export type PageUser = { id: string; name: string; phone: string; role: string };
+export type PageUser = { id: string; name: string; phone: string | null; role: string };
 
 export type VenueMemberRole = 'owner' | 'manager' | 'staff';
 export type VenueStatus = 'pending' | 'verified' | 'rejected' | 'archived';
