@@ -475,9 +475,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const body = createElement('div', 'card-body');
     const meta = createElement('div', 'card-meta-top');
+    const venueLink = createElement('a', 'card-venue', venueName);
 
-    meta.appendChild(createElement('span', 'card-venue', venueName));
+    if (offer.venue?.id != null) {
+      venueLink.href = `/venues/${encodeURIComponent(String(offer.venue.id))}`;
+    }
 
+    meta.appendChild(venueLink);
     const distanceText = formatDistance(offer.distanceKm);
 
     if (distanceText) {
