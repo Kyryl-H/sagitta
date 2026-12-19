@@ -5,7 +5,11 @@ import { HttpError } from './http-error.js';
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const result: Record<string, string> = {};
   for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? 'form');
+    // Lists get the index: ['items', 2, 'quantity'] -> "items.2" (the row to highlight)
+    const key =
+      typeof issue.path[1] === 'number'
+        ? `${String(issue.path[0])}.${issue.path[1]}`
+        : String(issue.path[0] ?? 'form');
     if (!result[key]) result[key] = issue.message;
   }
   return result;

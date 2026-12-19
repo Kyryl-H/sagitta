@@ -16,13 +16,10 @@ import { HttpError } from '../utils/http-error.js';
 import { assertImageBytes, singlePhoto } from '../utils/upload.js';
 import { fieldErrors, parseIdParam } from '../utils/validation.js';
 import { createOfferSchema, updateOfferSchema } from './offer.schemas.js';
-import {
-  createOffer,
-  isPhotoUsed,
-  listVenueOffers,
-  updateOffer,
-  withdrawOffer,
-} from './offer.service.js';
+import { bulkOffersSchema } from '../menu/menu.schemas.js';
+import { postMenuItems } from '../menu/menu.service.js';
+import { isPhotoUsed } from '../utils/photo-usage.js';
+import { createOffer, listVenueOffers, updateOffer, withdrawOffer } from './offer.service.js';
 
 const OFFER_PHOTO_FOLDER = 'izhyk/offers';
 
@@ -87,6 +84,35 @@ offerRouter.post(
       if (photo) await deleteImage(photo.publicId);
       throw err;
     }
+  },
+);
+
+// "Post all" is one request for up to 100 offers, so it has its own, smaller budget
+const bulkOfferLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req, res) => `user:${(res.locals.user as CurrentUser).id}`,
+  message: { error: 'Забагато публікацій з меню за годину. Спробуйте пізніше.' },
+});
+
+// POST /api/venues/:venueId/offers/bulk — JSON, offers from ticked menu items in one transaction:
+// { items: [{ menuItemId, quantity, price? }], discountPercent, pickupFrom?, pickupUntil }
+offerRouter.post(
+  '/bulk',
+  ...venueMember,
+  requireVerifiedVenue,
+  bulkOfferLimiter,
+  async (req, res) => {
+    const parsed = bulkOffersSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      throw new HttpError(400, 'Перевірте поля форми', fieldErrors(parsed.error));
+    }
+
+    const { id: venueId } = res.locals.venue as CurrentVenue;
+    const { id: userId } = res.locals.user as CurrentUser;
+    res.status(201).json({ offers: await postMenuItems(venueId, userId, parsed.data) });
   },
 );
 

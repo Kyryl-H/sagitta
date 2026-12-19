@@ -1,7 +1,7 @@
 import { pool } from '../db/pool.js';
 import { HttpError } from '../utils/http-error.js';
 import type { VenueMemberRole, VenueStatus } from '../auth/auth.middleware.js';
-import type { CreateVenueInput } from './venue.schemas.js';
+import type { CreateVenueInput, UpdateVenueInput } from './venue.schemas.js';
 
 // One owner can't flood moderation: max 3 venues waiting for review at once
 const MAX_PENDING_PER_OWNER = 3;
@@ -140,6 +140,67 @@ export async function getVenue(venueId: string, viewer: ViewerRole) {
   );
   if (!rows[0]) throw new HttpError(404, 'Заклад не знайдено');
   return toVenueDto(rows[0], viewer);
+}
+
+// Venue owner (or admin) changes the venue's details and photo. Only sent fields change.
+// A rejected venue goes back to moderation after the fix; a verified one stays verified.
+export async function updateVenue(
+  venueId: string,
+  input: UpdateVenueInput,
+  newPhotoUrl: string | null,
+  viewer: ViewerRole,
+) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows } = await client.query<VenueRow>(
+      `SELECT ${VENUE_FIELDS} FROM venues v WHERE v.id = $1::bigint FOR UPDATE`,
+      [venueId],
+    );
+    const current = rows[0];
+    if (!current) throw new HttpError(404, 'Заклад не знайдено');
+    if (current.status === 'archived') {
+      throw new HttpError(409, 'Заклад в архіві, змінювати його не можна');
+    }
+
+    const photoUrl = newPhotoUrl ?? (input.removePhoto ? null : current.photo_url);
+    const backToReview = current.status === 'rejected';
+
+    const { rows: updated } = await client.query<VenueRow>(
+      `UPDATE venues AS v
+          SET name = $2, address = $3, lat = $4, lng = $5, phone = $6, opening_hours = $7,
+              payout_iban = $8, photo_url = $9,
+              status = CASE WHEN $10 THEN 'pending'::org_status ELSE status END,
+              reject_reason = CASE WHEN $10 THEN NULL ELSE reject_reason END
+        WHERE v.id = $1::bigint
+       RETURNING ${VENUE_FIELDS}`,
+      [
+        venueId,
+        input.name ?? current.name,
+        input.address ?? current.address,
+        input.lat ?? current.lat,
+        input.lng ?? current.lng,
+        input.phone ?? current.phone,
+        input.openingHours ?? current.opening_hours,
+        input.payoutIban === undefined ? current.payout_iban : input.payoutIban,
+        photoUrl,
+        backToReview,
+      ],
+    );
+
+    await client.query('COMMIT');
+    return {
+      venue: toVenueDto(updated[0], viewer),
+      replacedPhotoUrl:
+        current.photo_url && current.photo_url !== photoUrl ? current.photo_url : null,
+    };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 // ---------- Moderation (admin) ----------
