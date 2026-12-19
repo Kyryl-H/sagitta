@@ -7,6 +7,8 @@ import { authRouter } from './auth/auth.routes.js';
 import { venueRouter } from './venues/venue.routes.js';
 import { adminRouter } from './admin/admin.routes.js';
 import { catalogRouter } from './catalog/catalog.routes.js';
+import { favoritesRouter } from './favorites/favorites.routes.js';
+import { profileRouter } from './profile/profile.routes.js';
 import { pagesRouter } from './pages/pages.routes.js';
 import { HttpError } from './utils/http-error.js';
 import { GOOGLE_AUTH_ENABLED, SITE_URL, TRUST_PROXY_HOPS } from './config.js';
@@ -60,6 +62,8 @@ app.get('/health', async (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/venues', venueRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/profile', profileRouter);
+app.use('/api/favorites', favoritesRouter);
 app.use('/api', catalogRouter);
 
 // HTML pages (src/pages/pages.routes.ts)

@@ -18,14 +18,15 @@ const DISTANCE_KM = `CASE WHEN $1::float8 IS NULL THEN NULL ELSE
     cos(radians($1::float8)) * cos(radians(v.lat)) * power(sin(radians(v.lng - $2::float8) / 2), 2)
   )) END`;
 
-const CATALOG_FIELDS = `o.id, o.title, o.description, o.category, o.photo_url, o.price_kop, o.old_price_kop,
+// Shared with favorites (favorites.service.ts)
+export const CATALOG_FIELDS = `o.id, o.title, o.description, o.category, o.photo_url, o.price_kop, o.old_price_kop,
   o.qty_left, o.pickup_from, o.pickup_until,
   v.id AS venue_id, v.name AS venue_name, v.address AS venue_address, v.lat AS venue_lat, v.lng AS venue_lng`;
 
 // What a buyer may see: offer is active, not expired, not sold out, venue passed moderation
-const VISIBLE = `o.status = 'active' AND o.qty_left > 0 AND o.pickup_until > now() AND v.status = 'verified'`;
+export const VISIBLE = `o.status = 'active' AND o.qty_left > 0 AND o.pickup_until > now() AND v.status = 'verified'`;
 
-type CatalogRow = OfferBaseRow & {
+export type CatalogRow = OfferBaseRow & {
   venue_id: string;
   venue_name: string;
   venue_address: string;
@@ -34,7 +35,7 @@ type CatalogRow = OfferBaseRow & {
   distance_km: number | null;
 };
 
-function toCatalogDto(row: CatalogRow) {
+export function toCatalogDto(row: CatalogRow) {
   return {
     ...offerPublicFields(row),
     distanceKm: row.distance_km === null ? null : Math.round(row.distance_km * 10) / 10,
