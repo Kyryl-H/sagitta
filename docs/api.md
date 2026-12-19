@@ -31,6 +31,7 @@
 
 - `error` — загальне повідомлення, показуємо над формою.
 - `fields` — є лише при помилках валідації (`400`) і для зайнятого номера (`409`). Ключ = назва поля, показуємо текст під відповідним полем. Не `alert()`.
+- Для списків ключ має індекс рядка: `items.2` — помилка в третьому рядку списку `items` (підсвітити саме його).
 
 **Коди відповідей.**
 
@@ -194,6 +195,51 @@ if (result.ok) {
 
 Акаунт Google не має телефону: у відповідях `user.phone` може бути `null`.
 
+## Профіль
+
+Для будь-якого користувача, що увійшов (покупець, заклад, адмін).
+
+### `GET /api/profile`
+
+- `200` — `{ "profile": { "id", "name", "phone", "email", "role", "hasPassword", "hasGoogle", "createdAt" } }`. `phone` — `null` для Google-акаунта, `email` — лише з Google. `hasPassword: false` → форму зміни пароля не показуємо.
+
+### `PATCH /api/profile`  `{ name }`
+
+- `200` — `{ profile }`; `400` з `fields.name`.
+
+### `POST /api/profile/password`  `{ currentPassword, newPassword }`
+
+Новий пароль — ті самі правила, що при реєстрації, і не такий, як поточний. Усі інші пристрої виходять з акаунта; цей отримує нову сесію (нові cookies).
+
+- `204`; `400` з `fields` (`currentPassword: "Неправильний поточний пароль"`); `409` — у акаунта немає пароля (вхід через Google); `429` — 5 спроб за 15 хв.
+
+### `POST /api/profile/logout-all`
+
+Вихід з усіх пристроїв, цей теж: refresh-токени відкликано, `token_version` +1, cookies видалено.
+
+- `204` → перехід на `/`.
+
+## Обране
+
+Улюблені **заклади** покупця (пропозиції живуть кілька годин, тому стежать за закладом). Лише роль `buyer`, іншим — `403`, гостю — `401`.
+
+### `GET /api/favorites`
+
+Заклади від останнього доданого. Заклад, що вийшов з каталогу (не `verified`), не показується, але лишається збереженим.
+
+```json
+{ "venues": [ { "id", "name", "address", "lat", "lng", "phone", "openingHours", "photoUrl",
+                "offersCount": 4, "offers": [ /* до 3, що закінчуються найраніше; формат як у каталозі */ ] } ] }
+```
+
+### `GET /api/favorites/ids`
+
+`{ "venueIds": ["101", "100"] }` — щоб позначити сердечка на сторінці.
+
+### `PUT /api/favorites/:venueId` · `DELETE /api/favorites/:venueId`
+
+Додати / прибрати. Обидва безпечно повторювати. `204`; `404` — закладу немає в каталозі (PUT); `409` — більше 200 закладів; `429` — 60 змін за хвилину.
+
 ## Заклади
 
 Потрібен вхід (гість → `401 «Потрібно увійти»`). Створити заклад може лише користувач з роллю `venue`; переглядати — учасники закладу й адмін.
@@ -237,6 +283,55 @@ if (result.ok) {
 
 Дані закладу для кабінету, лише для його учасників; чужий або неіснуючий → `404`. `payoutIban` бачать тільки `owner` і адмін.
 
+### `PATCH /api/venues/:venueId`
+
+Редагування закладу і його фото. Лише власник (`owner`) і адмін; менеджер і персонал → `404` (як чужий заклад). `multipart/form-data` (якщо є фото) або JSON; змінюються тільки надіслані поля, правила ті самі, що в онбордингу.
+
+| Поле | Що робить |
+|---|---|
+| `name`, `address`, `phone`, `openingHours` | як у `POST /api/venues` |
+| `lat` + `lng` | лише разом; точка в межах Житомира, помилка — у `fields.location` |
+| `payoutIban` | порожній рядок прибирає IBAN |
+| `photo` | фото закладу (jpg/png/webp, до 5 МБ), замінює старе; старе видаляється з Cloudinary |
+| `removePhoto` | `"true"` — прибрати фото |
+
+- Відхилений заклад (`rejected`) після редагування знову йде на перевірку: `status: "pending"`, `rejectReason: null`. Підтверджений лишається підтвердженим.
+- Відповіді: `200` `{ venue }` (як `GET /api/venues/:venueId`); `400` з `fields`; `404`; `409` — заклад в архіві; `413` — фото завелике; `429` — 30 змін на годину; `503` — фото зараз не завантажити.
+- Фото показується покупцям у `GET /api/venues/:venueId/public` (`photoUrl`).
+
+## Меню закладу
+
+Те, що заклад зазвичай має в кінці дня. З меню товари виставляються одним кліком («Виставити все», див. `POST …/offers/bulk`). Меню можна готувати, поки заклад на перевірці.
+
+Читати — будь-який учасник закладу (персонал виставляє з меню); додавати, змінювати, видаляти — `owner` і `manager` (іншим → `404`).
+
+### `GET /api/venues/:venueId/menu`
+
+```json
+{ "items": [ {
+  "id": "3", "venueId": "1", "title": "Еклер", "description": "З заварним кремом", "category": "dessert",
+  "photoUrl": null, "regularPriceKop": 6000, "defaultQuantity": 5,
+  "activeOffer": { "id": "12", "qtyLeft": 3, "pickupUntil": "2026-12-19T19:00:00.000Z" },
+  "createdAt": "…", "updatedAt": "…"
+} ] }
+```
+
+Порядок: за категорією, потім за назвою. `activeOffer` — пропозиція з цієї позиції, яку зараз можна забронювати; `null` — можна виставляти. Замість галочки показуємо «В продажу до …».
+
+### `POST /api/venues/:venueId/menu`
+
+`multipart/form-data`: `title` (до 120), `description?` (до 500), `category`, `regularPrice` (звичайна ціна, «42,50»), `defaultQuantity?` (1–999, за замовчуванням 1 — пропонована кількість для «Виставити все»), `photo?`.
+
+- `201` `{ item }`; `400` з `fields`; `409` — у меню вже 200 позицій; `429` — 120 змін на годину.
+
+### `PATCH /api/venues/:venueId/menu/:itemId`
+
+Ті самі поля, лише надіслані змінюються; `description: ""` прибирає опис, `photo` замінює фото, `removePhoto: "true"` прибирає. Уже виставлені пропозиції не змінюються. `200` `{ item }`; `404`.
+
+### `DELETE /api/venues/:venueId/menu/:itemId`
+
+`204`. Пропозиції, виставлені з цієї позиції, лишаються як є (у них `menuItemId` стає `null`).
+
 ## Товари закладу
 
 ### `POST /api/venues/:venueId/offers`
@@ -268,7 +363,27 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 ### `GET /api/venues/:venueId/offers`
 
-Товари закладу для кабінету: `{ offers: [{ id, venueId, title, description, category, categoryLabel, photoUrl, priceKop, oldPriceKop, discountPercent, qtyTotal, qtyLeft, pickupFrom, pickupUntil, status, createdAt }] }`, ті, що ще продаються, — зверху. `status`: `active`, `sold_out` (усе розібрали), `expired`, `withdrawn`, `donated` — так само, як на сторінці товару в каталозі.
+Товари закладу для кабінету: `{ offers: [{ id, venueId, title, description, category, categoryLabel, photoUrl, priceKop, oldPriceKop, discountPercent, qtyTotal, qtyLeft, pickupFrom, pickupUntil, status, menuItemId, createdAt }] }`, ті, що ще продаються, — зверху. `status`: `active`, `sold_out` (усе розібрали), `expired`, `withdrawn`, `donated` — так само, як на сторінці товару в каталозі.
+
+### `POST /api/venues/:venueId/offers/bulk`
+
+«Виставити все»: товари з відмічених позицій меню, одна транзакція — або всі, або жодного. Лише підтверджений заклад, будь-який учасник. JSON:
+
+```json
+{
+  "items": [ { "menuItemId": "1", "quantity": 6 }, { "menuItemId": "2", "quantity": 4, "price": "15" } ],
+  "discountPercent": 50,
+  "pickupFrom": "2026-12-19T18:00",
+  "pickupUntil": "2026-12-19T21:00"
+}
+```
+
+- `items` — 1–100 різних позицій; `quantity` 1–999 (зазвичай `defaultQuantity` з меню, можна змінити).
+- `discountPercent` — 10–90, спільна для всіх. Ціна = звичайна ціна мінус знижка, округлена вниз до гривні (85 ₴ −50% = 42 ₴). `price` у рядку замінює знижку для цієї позиції (має бути меншою за звичайну).
+- `pickupFrom?`, `pickupUntil` — спільне вікно видачі, правила як при створенні товару.
+- Назва, опис, категорія і фото копіюються з меню; `oldPriceKop` = звичайна ціна; `menuItemId` — з якої позиції.
+
+Відповіді: `201` `{ offers: [...] }` (формат як у `GET …/offers`); `400` з `fields` — `pickupUntil`, `discountPercent` або `items.N` (позиції немає в меню, уже в продажу, ціна менша за 1 ₴ чи не менша за звичайну); `403` — заклад не підтверджений; `429` — 20 публікацій на годину.
 
 ### `PATCH /api/venues/:venueId/offers/:offerId`
 

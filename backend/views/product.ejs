@@ -151,7 +151,7 @@
               <!-- Заклад і карта -->
               <div class="shop-row">
 
-                <button class="shop" type="button">
+                <a class="shop" href="/venues/<%= offer.venue.id %>">
                   <span class="ava">
                     <%= offer.venue.name.trim().charAt(0).toUpperCase() %>
                   </span>
@@ -162,7 +162,7 @@
                   </span>
 
                   <span class="chev">›</span>
-                </button>
+                </a>
 
                 <div class="note pick pickup-m">
                   <svg

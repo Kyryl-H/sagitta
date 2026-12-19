@@ -7,12 +7,12 @@ import { OFFER_CATEGORY_VALUES } from './categories.js';
 // Limits from the business rules
 export const MIN_SELL_TIME_MINUTES = 15; // buyer needs time to book, pay and come
 export const MAX_PICKUP_HOURS = 24;
-const MAX_PRICE_KOP = 50_000 * 100;
+export const MAX_PRICE_KOP = 50_000 * 100;
 
 // Multipart forms send every field as text, so values are parsed by hand.
 // Every z.unknown() here is .optional(): in zod v4 a missing key would otherwise fail
 // with "expected nonoptional" before our transform can answer in Ukrainian (or return null).
-const money = (missing: string) =>
+export const money = (missing: string) =>
   z
     .unknown()
     .optional()
@@ -33,7 +33,7 @@ const money = (missing: string) =>
     });
 
 // Strings only as plain digits: Number() would also accept "0x10" (16) and "1e2" (100)
-const quantity = z
+export const quantity = z
   .unknown()
   .optional()
   .transform((value, ctx) => {
@@ -49,7 +49,7 @@ const quantity = z
     return number;
   });
 
-const dateTime = (missing: string | null) =>
+export const dateTime = (missing: string | null) =>
   z
     .unknown()
     .optional()
@@ -68,7 +68,7 @@ const dateTime = (missing: string | null) =>
     });
 
 // Empty description from a form = no description
-const description = z.preprocess(
+export const description = z.preprocess(
   (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
   textField({
     required: 'Опис занадто короткий',
@@ -79,7 +79,7 @@ const description = z.preprocess(
 );
 
 // Field parsers shared by creating and editing an offer
-const offerFields = {
+export const offerFields = {
   title: textField({
     required: 'Вкажіть назву товару',
     max: 120,

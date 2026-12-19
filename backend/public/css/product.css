@@ -1371,3 +1371,213 @@ h1 {
     animation: none !important;
   }
 }
+
+
+/* ========================================
+   COMPACT PRODUCT PAGE DESIGN
+======================================== */
+
+@media (min-width: 861px) {
+  .wrap {
+    max-width: 1240px;
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+
+  .crumbs {
+    padding: 22px 0;
+    font-size: 14px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 26px;
+  }
+
+  .hero {
+    aspect-ratio: 2.1 / 1;
+    border-radius: 20px;
+  }
+
+  .badge {
+    top: 16px;
+    left: 16px;
+    padding: 7px 12px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
+  .tags {
+    gap: 8px;
+    margin: 18px 0 10px;
+  }
+
+  .tag {
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  h1 {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+
+  .desc {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .shop-row {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: 14px;
+    margin-top: 22px;
+  }
+
+  .shop {
+    min-height: 82px;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 15px;
+  }
+
+  .shop .ava {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+    border-radius: 13px;
+    font-size: 16px;
+  }
+
+  .shop b {
+    font-size: 15px;
+  }
+
+  .shop span {
+    font-size: 12px;
+  }
+
+  .map {
+    height: 180px;
+    min-height: 180px;
+    border-radius: 15px;
+  }
+
+  .pickup-m {
+    display: flex;
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding: 13px 15px;
+  }
+
+  .note.pick b {
+    font-size: 14px;
+  }
+
+  .note.pick small {
+    font-size: 12px;
+  }
+
+  .panel {
+    top: 18px;
+    padding: 21px;
+    border-radius: 20px;
+  }
+
+  .panel h2 {
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+
+  .qty-row {
+    margin-bottom: 16px;
+  }
+
+  .qty-row > b {
+    font-size: 15px;
+  }
+
+  .qty {
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  .qty button {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 19px;
+  }
+
+  .qty output {
+    min-width: 28px;
+    font-size: 16px;
+  }
+
+  .sum {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .sum-top {
+    gap: 10px;
+    padding-bottom: 13px;
+  }
+
+  .thumb {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    border-radius: 11px;
+    font-size: 23px;
+  }
+
+  .sum-top b {
+    font-size: 14px;
+  }
+
+  .sum-top small {
+    font-size: 11px;
+  }
+
+  .sum-top .line {
+    font-size: 15px;
+  }
+
+  .sum dl > div {
+    padding: 5px 0;
+    font-size: 13px;
+  }
+
+  .sum dl .total {
+    font-size: 15px;
+  }
+
+  .sum dl .total strong {
+    font-size: 24px;
+  }
+
+  .pay {
+    min-height: 52px;
+    margin-top: 15px;
+    padding: 11px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 18px;
+  }
+
+  .wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .shop-row {
+    grid-template-columns: 1fr;
+  }
+}

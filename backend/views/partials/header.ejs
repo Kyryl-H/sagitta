@@ -1,11 +1,16 @@
 
 <%
-  const isLoggedIn = typeof user !== 'undefined' && user;
+  const ACCOUNT_PAGES_READY = false;
 
-  const userInitial =
-    isLoggedIn && user.name
-      ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
-      : '';
+  const currentNav = typeof activeNav !== 'undefined' ? activeNav : '';
+  const isLoggedIn = typeof user !== 'undefined' && user;
+  const isVenue = isLoggedIn && user.role === 'venue';
+  const isAdmin = isLoggedIn && user.role === 'admin';
+  const hasUserName = isLoggedIn && typeof user.name === 'string' && user.name.trim();
+
+  const userInitial = hasUserName
+    ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
+    : '';
 %>
 
 <header class="shared-header">
@@ -14,32 +19,186 @@
   </a>
 
   <nav class="shared-header__nav" aria-label="Головна навігація">
-    <a href="/">Знайти їжу</a>
-    <a href="/venue">Для закладів</a>
+    <a href="/" class="<%= currentNav === 'find' ? 'is-active' : '' %>">
+      Знайти їжу
+    </a>
+    <a href="/about#how" class="<%= currentNav === 'how' ? 'is-active' : '' %>">
+      Як це працює
+    </a>
+    <a href="/partners" class="<%= currentNav === 'partners' ? 'is-active' : '' %>">
+      Для закладів
+    </a>
+    <a href="/about" class="<%= currentNav === 'about' ? 'is-active' : '' %>">
+      Про нас
+    </a>
   </nav>
 
   <div class="shared-header__actions">
-    <span class="shared-header__city">📍 Житомир</span>
+    <div class="shared-header__city-wrapper">
+      <button
+        class="shared-header__city"
+        type="button"
+        id="cityMenuButton"
+        aria-expanded="false"
+        aria-controls="cityDropdown"
+      >
+        <i data-lucide="map-pin"></i>
+        <span id="headerLocationLabel">Житомир</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+
+      <div class="shared-header__city-dropdown" id="cityDropdown" hidden>
+        <strong>Місто обслуговування</strong>
+
+        <span class="shared-header__city-current">
+          <i data-lucide="check-circle"></i>
+          Житомир
+        </span>
+
+        <p>Оберіть район, щоб знаходити пропозиції поблизу.</p>
+
+        <label for="headerDistrictSelect">
+          Район Житомира
+        </label>
+
+        <select
+          class="shared-header__district-select"
+          id="headerDistrictSelect"
+          name="district"
+        >
+          <option value="">Увесь Житомир</option>
+        </select>
+
+        <button
+          type="button"
+          class="shared-header__location-button"
+          id="detectLocationButton"
+        >
+          <i data-lucide="locate-fixed"></i>
+          Визначити моє місцезнаходження
+        </button>
+
+        <p
+          class="shared-header__location-status"
+          id="locationStatus"
+          aria-live="polite"
+        ></p>
+      </div>
+    </div>
 
     <% if (isLoggedIn) { %>
-      <a
-        class="shared-header__avatar"
-        href="<%= user.role === 'venue' ? '/venue' : '/profile' %>"
-        title="Профіль"
-        aria-label="Профіль"
-      ><%= userInitial %></a>
+      <div class="shared-header__user" id="headerUserMenu">
+        <button
+          class="shared-header__avatar"
+          type="button"
+          id="profileMenuButton"
+          aria-label="Відкрити меню профілю"
+          aria-expanded="false"
+          aria-controls="profileDropdown"
+        >
+          <% if (userInitial) { %>
+            <%= userInitial %>
+          <% } else { %>
+            <i data-lucide="user-round"></i>
+          <% } %>
+          <i data-lucide="chevron-down"></i>
+        </button>
+
+        <div class="shared-header__dropdown" id="profileDropdown" hidden>
+          <div class="shared-header__dropdown-user">
+            <span class="shared-header__dropdown-avatar">
+              <% if (userInitial) { %>
+                <%= userInitial %>
+              <% } else { %>
+                <i data-lucide="user-round"></i>
+              <% } %>
+            </span>
+            <span class="shared-header__dropdown-info">
+              <strong><%= hasUserName ? user.name : 'Користувач' %></strong>
+              <small>
+                <%= isVenue ? 'Власник закладу' : isAdmin ? 'Адміністратор' : 'Покупець' %>
+              </small>
+            </span>
+          </div>
+
+          <% if (isVenue || isAdmin) { %>
+            <div class="shared-header__dropdown-divider"></div>
+          <% } %>
+
+          <% if (isVenue) { %>
+            <a href="/venue">
+              <i data-lucide="store"></i>
+              Мої заклади
+            </a>
+          <% } else if (!isAdmin && ACCOUNT_PAGES_READY) { %>
+            <a href="/profile">
+              <i data-lucide="user-round"></i>
+              Мій профіль
+            </a>
+            <a href="/favorites">
+              <i data-lucide="heart"></i>
+              Обране
+            </a>
+            <a href="/my">
+              <i data-lucide="shopping-bag"></i>
+              Мої замовлення
+            </a>
+          <% } %>
+
+          <% if (!isVenue && !isAdmin && ACCOUNT_PAGES_READY) { %>
+            <div class="shared-header__dropdown-divider"></div>
+          <% } %>
+
+          <button type="button" class="shared-header__logout" id="logoutButton">
+            <i data-lucide="log-out"></i>
+            Вийти
+          </button>
+        </div>
+      </div>
     <% } else { %>
       <a class="shared-header__login" href="/login">Увійти</a>
     <% } %>
 
-    <% if (typeof showLogout !== 'undefined' && showLogout) { %>
-      <button
-        class="shared-header__logout"
-        type="button"
-        id="logoutButton"
-      >
+    <button
+      class="shared-header__burger"
+      type="button"
+      id="mobileMenuButton"
+      aria-label="Відкрити меню"
+      aria-expanded="false"
+      aria-controls="mobileNavigation"
+    >
+      <i data-lucide="menu"></i>
+    </button>
+  </div>
+
+  <nav class="shared-header__mobile" id="mobileNavigation" hidden>
+    <a href="/">Знайти їжу</a>
+    <a href="/about#how">Як це працює</a>
+    <a href="/partners">Для закладів</a>
+    <a href="/about">Про нас</a>
+
+    <% if (isLoggedIn) { %>
+      <% if (isVenue || (!isAdmin && ACCOUNT_PAGES_READY)) { %>
+        <div class="shared-header__mobile-divider"></div>
+      <% } %>
+
+      <% if (isVenue) { %>
+        <a href="/venue">Мої заклади</a>
+      <% } else if (!isAdmin && ACCOUNT_PAGES_READY) { %>
+        <a href="/profile">Мій профіль</a>
+        <a href="/favorites">Обране</a>
+        <a href="/my">Мої замовлення</a>
+      <% } %>
+
+      <button type="button" id="mobileLogoutButton">
+        <i data-lucide="log-out"></i>
         Вийти
       </button>
+    <% } else { %>
+      <a class="shared-header__mobile-login" href="/login">Увійти</a>
     <% } %>
-  </div>
+  </nav>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="/js/shared.js"></script>
 </header>
