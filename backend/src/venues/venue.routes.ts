@@ -20,6 +20,7 @@ import { createVenueSchema, updateVenueSchema } from './venue.schemas.js';
 import { createVenue, getVenue, listMyVenues, updateVenue } from './venue.service.js';
 import { offerRouter } from '../offers/offer.routes.js';
 import { menuRouter } from '../menu/menu.routes.js';
+import { venueReservationRouter } from '../reservations/reservation.routes.js';
 
 export const venueRouter = Router();
 
@@ -104,3 +105,6 @@ venueRouter.use('/:venueId/offers', offerRouter);
 
 // /api/venues/:venueId/menu — the venue's usual items for "Post all"
 venueRouter.use('/:venueId/menu', menuRouter);
+
+// Bookings of the venue: list, code lookup, hand out, "can't hand out"
+venueRouter.use('/:venueId/reservations', venueReservationRouter);

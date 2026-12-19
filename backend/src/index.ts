@@ -10,6 +10,9 @@ import { catalogRouter } from './catalog/catalog.routes.js';
 import { favoritesRouter } from './favorites/favorites.routes.js';
 import { profileRouter } from './profile/profile.routes.js';
 import { pagesRouter } from './pages/pages.routes.js';
+import { reservationRouter } from './reservations/reservation.routes.js';
+import { paymentApiRouter, paymentReturnRouter } from './payments/payment.routes.js';
+import { startExpiryJob } from './reservations/expiry.js';
 import { HttpError } from './utils/http-error.js';
 import { GOOGLE_AUTH_ENABLED, SITE_URL, TRUST_PROXY_HOPS } from './config.js';
 
@@ -64,7 +67,12 @@ app.use('/api/venues', venueRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/favorites', favoritesRouter);
+app.use('/api/reservations', reservationRouter);
+app.use('/api/payments', paymentApiRouter);
 app.use('/api', catalogRouter);
+
+// The buyer's browser comes back from the payment page
+app.use('/payments', paymentReturnRouter);
 
 // HTML pages (src/pages/pages.routes.ts)
 app.use(pagesRouter);
@@ -96,4 +104,6 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  // Releases unpaid bookings, marks no-shows, retries refunds (once a minute)
+  startExpiryJob();
 });
