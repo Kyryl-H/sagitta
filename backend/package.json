@@ -44,9 +44,5 @@
     "prettier": "^3.10.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
-  },
-  "allowScripts": {
-    "argon2@0.45.2": true,
-    "esbuild@0.28.2": true
   }
 }
