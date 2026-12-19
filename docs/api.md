@@ -144,7 +144,7 @@ if (result.ok) {
 
 Відповіді:
 
-- `200` — `{ "user": { "id", "name", "phone", "role" } }`, cookie встановлено
+- `200` — `{ "user": { "id", "name", "phone", "role" } }` (`phone: null` для акаунтів, створених через Google), cookie встановлено
 - `400` — порожні або неправильні поля в `fields`
 - `401` — «Невірний телефон або пароль» (навмисно одне повідомлення для обох випадків)
 - `429` — 5 спроб за хвилину з одного IP або 10 невдалих спроб для одного номера за 15 хв
@@ -173,8 +173,26 @@ if (result.ok) {
 
 Поточний користувач. Перевіряє сесію в базі, тому відкликана сесія одразу дає `401`.
 
-- `200` — `{ "user": { "id", "name", "phone", "role" } }`
+- `200` — `{ "user": { "id", "name", "phone", "role" } }` (`phone: null` для акаунтів, створених через Google)
 - `401` — не увійшов
+
+### Вхід через Google
+
+Звичайні переходи браузера (не `fetch`): кнопка «Продовжити з Google» на `/login`, `/register`, `/register/venue`. Кнопка показується, лише якщо на сервері задані `GOOGLE_CLIENT_ID` і `GOOGLE_CLIENT_SECRET` (`googleAuthEnabled` у шаблонах).
+
+`GET /api/auth/google?intent=login|register&role=buyer|venue&next=/path&terms=1` → редірект на вибір акаунта Google.
+- `intent=register` потребує `terms=1` (галочка «Погоджуюсь з умовами» на формі), інакше повернення з `google_error=terms`.
+- `next` — лише шлях усередині сайту, як на сторінці входу.
+- Захист: `state` (CSRF), `nonce`, PKCE (S256). Усе це живе 10 хвилин у підписаній httpOnly cookie `google_oauth`.
+
+`GET /api/auth/google/callback` — сюди повертає Google. Перевіряє ID token (підпис, `aud`, `nonce`), приймає лише підтверджений Google email.
+- Акаунт з цим Google є → вхід (ті самі cookies, що після `POST /api/auth/login`) → `next` або `/` (покупець) / `/venue` (заклад).
+- Акаунта немає і `intent=register` → новий користувач з `role`, ім'ям і email з Google, без телефону й пароля → `/` або `/venue/onboarding` для закладу.
+- Акаунта немає і `intent=login` → `/register?google_error=no_account`: людина обирає роль і погоджується з умовами.
+
+Помилки — редірект назад на сторінку входу чи реєстрації з `?google_error=`: `cancelled` (натиснули «Скасувати»), `no_account`, `terms`, `unverified_email`, `email_taken` (ця пошта вже в іншого акаунта), `expired` (cookie застаріла або `state` не збігся), `unavailable` (ключі не задані), `failed`.
+
+Акаунт Google не має телефону: у відповідях `user.phone` може бути `null`.
 
 ## Заклади
 
@@ -252,6 +270,32 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 Товари закладу для кабінету: `{ offers: [{ id, venueId, title, description, category, categoryLabel, photoUrl, priceKop, oldPriceKop, discountPercent, qtyTotal, qtyLeft, pickupFrom, pickupUntil, status, createdAt }] }`, ті, що ще продаються, — зверху. `status`: `active`, `sold_out` (усе розібрали), `expired`, `withdrawn`, `donated` — так само, як на сторінці товару в каталозі.
 
+### `PATCH /api/venues/:venueId/offers/:offerId`
+
+Редагування товару, що ще продається (`active` або `sold_out`). Лише для підтвердженого закладу, як і створення. `multipart/form-data` (якщо є нове фото) або JSON. Змінюються тільки надіслані поля, правила ті самі, що й при створенні.
+
+| Поле | Що робить |
+|---|---|
+| `title`, `category`, `price`, `oldPrice` | як при створенні; `oldPrice` має бути більшою за `price` (з урахуванням збережених значень) |
+| `description` | порожній рядок прибирає опис |
+| `quantity` | скільки доступно **відтепер**, 1–999. Заброньовані штуки лишаються заброньованими: `qtyTotal = заброньовані + quantity` (разом не більше 999) |
+| `pickupFrom` | новий початок не в минулому. Не надсилайте, якщо не змінювали (у формі немає секунд; та сама хвилина = без змін, порожній рядок = без змін) |
+| `pickupUntil` | щонайменше через 15 хв від зараз і не пізніше ніж через 24 год **після створення** товару |
+| `photo` | нове фото замінює старе (старе видаляється з Cloudinary, якщо його не використовує інший товар) |
+| `removePhoto` | `"true"` — прибрати фото |
+
+Якщо на товар є живі бронювання (`pending_payment`, `active`), час видачі можна лише розширити: `pickupFrom` — раніше, `pickupUntil` — пізніше. Ціна в уже зроблених бронюваннях не змінюється.
+
+Відповіді: `200` `{ offer }`; `400` з `fields`; `404 «Товар не знайдено»` (чужий або неіснуючий); `409` — товар уже знято з продажу або час видачі минув; `413` — фото завелике; `429` — забагато змін за годину (120).
+
+### `POST /api/venues/:venueId/offers/:offerId/withdraw`
+
+Зняти товар з продажу: статус `withdrawn`, у каталозі й пошуку його більше немає. Повернути в продаж не можна — додається новий товар. Працює за будь-якого статусу закладу. Повторний виклик безпечний: уже знятий товар повертається як є.
+
+Бронювання, зроблені раніше, лишаються дійсними: `liveReservations` — скільки з них ще треба видати.
+
+Відповіді: `200` `{ offer, liveReservations }`; `404`; `409` — час видачі вже минув або товар передано на благодійність.
+
 ## Каталог (публічний, без входу)
 
 ### `GET /api/offers`
@@ -275,7 +319,7 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
 
 Кожен параметр — одне значення: `?category=a&category=b` → `400` «Вкажіть одне значення».
 
-`origin` — від чого рахували відстань: `{ "type": "point" }` (геолокація), `{ "type": "district", "district", "name" }` або `null` (без відстані).
+`origin` — від чого рахували відстань: `{ "type": "point", "lat", "lng" }` (геолокація), `{ "type": "district", "district", "name", "lat", "lng" }` (центр району) або `null` (без відстані). За `lat`/`lng` карта центрується на цій точці.
 
 Помилки: `400` `{ "error": "Некоректні параметри пошуку", "fields": { "lat": "Потрібні обидві координати: lat і lng" } }` — ключі `lat`, `lng`, `district`, `category`, `radiusKm`, `limit`, `offset`, `q`, `pickup`, `sort`.
 
@@ -299,7 +343,7 @@ const res = await fetch(`/api/venues/${venueId}/offers`, { method: 'POST', body:
       "venue": { "id": "3", "name": "Пекарня «Хлібний двір»", "address": "вул. Київська, 15, Житомир", "lat": 50.25466, "lng": 28.66398 }
     }
   ],
-  "origin": { "type": "district", "district": "stare-misto", "name": "Старе місто" },
+  "origin": { "type": "district", "district": "stare-misto", "name": "Старе місто", "lat": 50.248122, "lng": 28.666914 },
   "sort": "nearest",
   "hasMore": false
 }

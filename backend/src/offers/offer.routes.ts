@@ -6,12 +6,25 @@ import {
   type CurrentUser,
   type CurrentVenue,
 } from '../auth/auth.middleware.js';
-import { deleteImage, uploadImage, type UploadedImage } from '../utils/cloudinary.js';
+import {
+  deleteImage,
+  publicIdFromUrl,
+  uploadImage,
+  type UploadedImage,
+} from '../utils/cloudinary.js';
 import { HttpError } from '../utils/http-error.js';
 import { assertImageBytes, singlePhoto } from '../utils/upload.js';
-import { fieldErrors } from '../utils/validation.js';
-import { createOfferSchema } from './offer.schemas.js';
-import { createOffer, listVenueOffers } from './offer.service.js';
+import { fieldErrors, parseIdParam } from '../utils/validation.js';
+import { createOfferSchema, updateOfferSchema } from './offer.schemas.js';
+import {
+  createOffer,
+  isPhotoUsed,
+  listVenueOffers,
+  updateOffer,
+  withdrawOffer,
+} from './offer.service.js';
+
+const OFFER_PHOTO_FOLDER = 'izhyk/offers';
 
 // Mounted at /api/venues/:venueId/offers; mergeParams gives us req.params.venueId
 export const offerRouter = Router({ mergeParams: true });
@@ -61,7 +74,7 @@ offerRouter.post(
     let photo: UploadedImage | null = null;
     if (req.file) {
       assertImageBytes(req.file.buffer);
-      photo = await uploadImage(req.file.buffer, 'izhyk/offers');
+      photo = await uploadImage(req.file.buffer, OFFER_PHOTO_FOLDER);
     }
 
     const { id: venueId } = res.locals.venue as CurrentVenue;
@@ -81,4 +94,67 @@ offerRouter.post(
 offerRouter.get('/', ...venueMember, async (req, res) => {
   const { id: venueId } = res.locals.venue as CurrentVenue;
   res.json({ offers: await listVenueOffers(venueId) });
+});
+
+// Edits can upload a photo too, so they are limited per account as well (separately from creation)
+const editOfferLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req, res) => `user:${(res.locals.user as CurrentUser).id}`,
+  message: { error: 'Забагато змін за годину. Спробуйте пізніше.' },
+});
+
+// A photo this offer no longer shows: delete it from Cloudinary, unless it isn't ours
+// or another offer still uses it (copies share the photo)
+async function cleanUpPhoto(photoUrl: string): Promise<void> {
+  const publicId = publicIdFromUrl(photoUrl, OFFER_PHOTO_FOLDER);
+  if (publicId && !(await isPhotoUsed(photoUrl))) await deleteImage(publicId);
+}
+
+// PATCH /api/venues/:venueId/offers/:offerId — multipart/form-data or JSON, only the sent fields change:
+// title, description ("" removes it), category, price, oldPrice, quantity (available from now on),
+// pickupFrom, pickupUntil, photo (file, replaces the old one), removePhoto ("true")
+offerRouter.patch(
+  '/:offerId',
+  ...venueMember,
+  requireVerifiedVenue,
+  editOfferLimiter,
+  singlePhoto,
+  async (req, res) => {
+    const offerId = parseIdParam(req.params.offerId, 'Товар не знайдено');
+    const parsed = updateOfferSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      throw new HttpError(400, 'Перевірте поля форми', fieldErrors(parsed.error));
+    }
+
+    let photo: UploadedImage | null = null;
+    if (req.file) {
+      assertImageBytes(req.file.buffer);
+      photo = await uploadImage(req.file.buffer, OFFER_PHOTO_FOLDER);
+    }
+
+    const { id: venueId } = res.locals.venue as CurrentVenue;
+    let result;
+    try {
+      result = await updateOffer(venueId, offerId, parsed.data, photo?.url ?? null);
+    } catch (err) {
+      // The edit was rejected: the new photo is not used anywhere
+      if (photo) await deleteImage(photo.publicId);
+      throw err;
+    }
+
+    if (result.replacedPhotoUrl) await cleanUpPhoto(result.replacedPhotoUrl);
+    res.json({ offer: result.offer });
+  },
+);
+
+// POST /api/venues/:venueId/offers/:offerId/withdraw — take the offer off sale.
+// Works for any venue status: a venue must always be able to stop selling.
+// liveReservations: bookings made before, they stay valid and must be handed out.
+offerRouter.post('/:offerId/withdraw', ...venueMember, async (req, res) => {
+  const offerId = parseIdParam(req.params.offerId, 'Товар не знайдено');
+  const { id: venueId } = res.locals.venue as CurrentVenue;
+  res.json(await withdrawOffer(venueId, offerId));
 });

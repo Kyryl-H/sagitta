@@ -54,3 +54,16 @@ export async function deleteImage(publicId: string): Promise<void> {
     console.error('Cloudinary delete failed:', publicId, err?.message);
   }
 }
+
+// Public id of a photo we uploaded, taken from its URL:
+// https://res.cloudinary.com/<cloud>/image/upload/v1700000000/izhyk/offers/abc.jpg -> izhyk/offers/abc
+// Returns null for anything outside our folder (seed photos, other hosts), so it is never deleted.
+export function publicIdFromUrl(url: string, folder: string): string | null {
+  const match =
+    /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/(?:[^?#]*\/)?v\d+\/([^?#]+)\.[a-z0-9]+$/i.exec(
+      url,
+    );
+  if (!match) return null;
+  const publicId = match[1];
+  return publicId.startsWith(`${folder}/`) ? publicId : null;
+}

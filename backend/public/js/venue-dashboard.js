@@ -51,6 +51,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const formMessage = $('#formMessage');
   const categorySelect = $('#categorySelect');
   const verificationNotice = $('#verificationNotice');
+  const offersNotice = $('#offersNotice');
+
+  const editDialog = $('#editDialog');
+  const editForm = $('#editForm');
+  const editMessage = $('#editMessage');
+  const editSubmitButton = $('#editSubmitButton');
+  const editCategorySelect = $('#editCategorySelect');
+  const editBookedHint = $('#editBookedHint');
+  const removePhotoField = $('#removePhotoField');
+
+  const withdrawDialog = $('#withdrawDialog');
+  const withdrawOfferTitle = $('#withdrawOfferTitle');
+  const withdrawMessage = $('#withdrawMessage');
+  const withdrawConfirmButton = $('#withdrawConfirmButton');
+
+  // Offers of the last load, by id: the dialogs are filled in from them
+  const offersById = new Map();
+  let isVenueVerified = false;
+  let editingOffer = null;
+  let editInitialPickupFrom = '';
+  let withdrawingOffer = null;
+
+  // Only offers that are still on sale can be edited or taken off sale
+  const EDITABLE_STATUSES = ['active', 'sold_out'];
 
   const STATUS_LABELS = {
     pending: 'На перевірці',
@@ -137,6 +161,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }).format(date);
   };
 
+  // Value for <input type="datetime-local"> in the browser's time zone (minutes, no seconds)
+  const toLocalInput = (value) => {
+    const date = new Date(value);
+    const offset = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+  };
+
+  // Kopecks -> value for <input type="number" step="0.01">
+  const toUahInput = (kopecks) => (Number(kopecks) / 100).toFixed(2);
+
   async function fetchJson(url, options = {}) {
     const response = await fetch(url, {
       credentials: 'same-origin',
@@ -192,6 +226,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     venueDetails.classList.remove('hidden');
 
+    isVenueVerified = venue.status === 'verified';
+
     if (venue.status !== 'verified') {
       offerForm.classList.add('form-disabled');
 
@@ -201,6 +237,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       verificationNotice.classList.remove('hidden');
     }
+  }
+
+  function renderOfferActions(offer) {
+    if (!EDITABLE_STATUSES.includes(offer.status)) return '';
+
+    // Editing needs a verified venue (like adding); taking off sale is always allowed
+    const editButton = isVenueVerified
+      ? `<button class="card-button" type="button" data-action="edit" data-offer-id="${escapeHtml(offer.id)}">Редагувати</button>`
+      : '';
+
+    return `
+      <div class="offer-actions">
+        ${editButton}
+        <button class="card-button card-button-danger" type="button" data-action="withdraw" data-offer-id="${escapeHtml(offer.id)}">
+          Зняти з продажу
+        </button>
+      </div>
+    `;
   }
 
   function renderOffer(offer) {
@@ -236,6 +290,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>Залишилось: ${escapeHtml(offer.qtyLeft)}</span>
             <span>До: ${formatDateTime(offer.pickupUntil)}</span>
           </div>
+
+          ${renderOfferActions(offer)}
         </div>
       </article>
     `;
@@ -262,6 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const offers = Array.isArray(data.offers) ? data.offers : [];
 
+      offersById.clear();
+      offers.forEach((offer) => offersById.set(String(offer.id), offer));
+
       offerCount.textContent = formatCount(offers.length);
 
       if (offers.length === 0) {
@@ -283,15 +342,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await fetchJson('/api/categories');
       const categories = Array.isArray(data.categories) ? data.categories : [];
 
-      categorySelect.innerHTML = `
-        <option value="">Оберіть категорію</option>
-        ${categories
-          .map(
-            (category) =>
-              `<option value="${escapeHtml(category.value)}">${escapeHtml(category.label)}</option>`,
-          )
-          .join('')}
-      `;
+      const options = categories
+        .map(
+          (category) =>
+            `<option value="${escapeHtml(category.value)}">${escapeHtml(category.label)}</option>`,
+        )
+        .join('');
+
+      categorySelect.innerHTML = `<option value="">Оберіть категорію</option>${options}`;
+      editCategorySelect.innerHTML = options;
     } catch (error) {
       categorySelect.innerHTML = '<option value="">Не вдалося завантажити категорії</option>';
 
@@ -303,11 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const pickupUntil = offerForm.elements.pickupUntil;
     const now = new Date();
     const later = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-
-    const toLocalInput = (date) => {
-      const offset = date.getTimezoneOffset() * 60000;
-      return new Date(date.getTime() - offset).toISOString().slice(0, 16);
-    };
 
     pickupUntil.value = toLocalInput(later);
     pickupUntil.min = toLocalInput(new Date(now.getTime() + 15 * 60 * 1000));
@@ -351,6 +405,157 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ---------- Edit and withdraw ----------
+
+  function clearEditErrors() {
+    editForm.querySelectorAll('[data-error-for]').forEach((element) => {
+      element.textContent = '';
+      element.classList.add('hidden');
+    });
+    editMessage.classList.add('hidden');
+  }
+
+  // Errors next to their fields; anything without a field goes to the message under the form
+  function showEditErrors(error) {
+    const unplaced = [];
+
+    Object.entries(error.fields || {}).forEach(([key, message]) => {
+      const element = editForm.querySelector(`[data-error-for="${key}"]`);
+
+      if (element) {
+        element.textContent = message;
+        element.classList.remove('hidden');
+      } else {
+        unplaced.push(message);
+      }
+    });
+
+    if (unplaced.length || !error.fields) {
+      showMessage(editMessage, unplaced.join(' ') || error.message);
+    }
+  }
+
+  function openEditDialog(offer) {
+    editingOffer = offer;
+    editForm.reset();
+    clearEditErrors();
+
+    const fields = editForm.elements;
+    fields.title.value = offer.title;
+    fields.description.value = offer.description || '';
+    fields.category.value = offer.category;
+    fields.quantity.value = offer.qtyLeft;
+    fields.price.value = toUahInput(offer.priceKop);
+    fields.oldPrice.value = toUahInput(offer.oldPriceKop);
+    fields.pickupFrom.value = toLocalInput(offer.pickupFrom);
+    fields.pickupUntil.value = toLocalInput(offer.pickupUntil);
+    fields.pickupUntil.min = toLocalInput(Date.now() + 15 * 60 * 1000);
+
+    editInitialPickupFrom = fields.pickupFrom.value;
+
+    const booked = Number(offer.qtyTotal) - Number(offer.qtyLeft);
+    editBookedHint.textContent =
+      booked > 0
+        ? `Уже заброньовано: ${booked}. Вони не враховуються.`
+        : 'Скільки ще можна забронювати.';
+
+    removePhotoField.classList.toggle('hidden', !offer.photoUrl);
+
+    editDialog.showModal();
+  }
+
+  editForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!editingOffer) return;
+
+    clearEditErrors();
+
+    const formData = new FormData(editForm);
+
+    // The start in the form has no seconds: send it only if the owner changed it
+    if (formData.get('pickupFrom') === editInitialPickupFrom) {
+      formData.delete('pickupFrom');
+    }
+
+    const photo = formData.get('photo');
+    if (!(photo instanceof File) || photo.size === 0) {
+      formData.delete('photo');
+    }
+
+    editSubmitButton.disabled = true;
+    editSubmitButton.textContent = 'Зберігаємо...';
+
+    try {
+      await fetchJson(
+        `/api/venues/${encodeURIComponent(venueId)}/offers/${encodeURIComponent(editingOffer.id)}`,
+        { method: 'PATCH', body: formData },
+      );
+
+      editDialog.close();
+      await loadOffers();
+    } catch (error) {
+      showEditErrors(error);
+    } finally {
+      editSubmitButton.disabled = false;
+      editSubmitButton.textContent = 'Зберегти зміни';
+    }
+  });
+
+  function openWithdrawDialog(offer) {
+    withdrawingOffer = offer;
+    withdrawOfferTitle.textContent = offer.title;
+    withdrawMessage.classList.add('hidden');
+    withdrawDialog.showModal();
+  }
+
+  withdrawConfirmButton.addEventListener('click', async () => {
+    if (!withdrawingOffer) return;
+
+    withdrawConfirmButton.disabled = true;
+    withdrawConfirmButton.textContent = 'Знімаємо...';
+
+    try {
+      const data = await fetchJson(
+        `/api/venues/${encodeURIComponent(venueId)}/offers/${encodeURIComponent(withdrawingOffer.id)}/withdraw`,
+        { method: 'POST' },
+      );
+
+      withdrawDialog.close();
+
+      // Bookings made before stay valid: remind the venue to hand them out
+      if (data.liveReservations > 0) {
+        showMessage(
+          offersNotice,
+          `«${withdrawingOffer.title}» знято з продажу. Бронювань, які ще треба видати: ${data.liveReservations}.`,
+        );
+      } else {
+        offersNotice.classList.add('hidden');
+      }
+
+      await loadOffers();
+    } catch (error) {
+      showMessage(withdrawMessage, error.message);
+    } finally {
+      withdrawConfirmButton.disabled = false;
+      withdrawConfirmButton.textContent = 'Зняти з продажу';
+    }
+  });
+
+  offersGrid.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+
+    const offer = offersById.get(button.dataset.offerId);
+    if (!offer) return;
+
+    if (button.dataset.action === 'edit') openEditDialog(offer);
+    if (button.dataset.action === 'withdraw') openWithdrawDialog(offer);
+  });
+
+  document.querySelectorAll('[data-close-dialog]').forEach((button) => {
+    button.addEventListener('click', () => button.closest('dialog').close());
+  });
+
   async function init() {
     if (!venueId) {
       showMessage(errorMessage, 'Не вдалося визначити заклад.');
@@ -359,7 +564,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setDefaultPickupTime();
 
-    await Promise.all([loadVenue(), loadOffers(), loadCategories()]);
+    // Offer buttons depend on the venue status, so the venue loads first
+    await Promise.all([loadVenue(), loadCategories()]);
+    await loadOffers();
   }
 
   init();

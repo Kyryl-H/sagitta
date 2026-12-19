@@ -48,10 +48,15 @@ function toCatalogDto(row: CatalogRow) {
   };
 }
 
-// Point from geolocation wins; otherwise the center of the chosen district; otherwise no distance
+// Point from geolocation wins; otherwise the center of the chosen district; otherwise no distance.
+// `origin` carries its coordinates, so the map can center on the point distances are counted from.
 function resolveOrigin(query: CatalogQuery) {
   if (query.lat !== null && query.lng !== null) {
-    return { lat: query.lat, lng: query.lng, origin: { type: 'point' as const } };
+    return {
+      lat: query.lat,
+      lng: query.lng,
+      origin: { type: 'point' as const, lat: query.lat, lng: query.lng },
+    };
   }
 
   if (query.district) {
@@ -60,7 +65,13 @@ function resolveOrigin(query: CatalogQuery) {
     return {
       lat: district.lat,
       lng: district.lng,
-      origin: { type: 'district' as const, district: district.code, name: district.name },
+      origin: {
+        type: 'district' as const,
+        district: district.code,
+        name: district.name,
+        lat: district.lat,
+        lng: district.lng,
+      },
     };
   }
 

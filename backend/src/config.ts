@@ -39,3 +39,11 @@ export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 // Bump this when terms/privacy policy text changes
 export const TERMS_VERSION = '2026-12';
+
+// Sign in with Google (Google Auth Platform -> Clients). Optional: without the keys
+// the "Continue with Google" button is hidden and /api/auth/google answers with an error.
+export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID?.trim() ?? '';
+export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? '';
+export const GOOGLE_AUTH_ENABLED = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+// Must be listed in the client's "Authorized redirect URIs" exactly like this
+export const GOOGLE_REDIRECT_URI = `${SITE_URL}/api/auth/google/callback`;

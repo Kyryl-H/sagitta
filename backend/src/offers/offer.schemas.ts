@@ -78,67 +78,90 @@ const description = z.preprocess(
   }).optional(),
 );
 
+// Field parsers shared by creating and editing an offer
+const offerFields = {
+  title: textField({
+    required: 'Вкажіть назву товару',
+    max: 120,
+    tooLong: 'Назва до 120 символів',
+  }),
+  description,
+  category: z.enum(OFFER_CATEGORY_VALUES, {
+    error: 'Оберіть категорію',
+  }),
+  price: money('Вкажіть ціну зі знижкою'),
+  oldPrice: money('Вкажіть звичайну ціну'),
+  quantity,
+  // Optional on create: by default the pickup window starts right now
+  pickupFrom: dateTime(null),
+  pickupUntil: dateTime('Вкажіть, до котрої можна забрати'),
+};
+
+export type OfferRuleIssue = { path: 'oldPrice' | 'pickupFrom' | 'pickupUntil'; message: string };
+
+export type OfferRuleInput = {
+  price: number;
+  oldPrice: number;
+  pickupFrom: Date;
+  pickupUntil: Date;
+  // false when editing keeps the start that was saved before (it may already be in the past)
+  checkPickupFrom: boolean;
+  // The latest allowed end of pickup: 24 hours from creation (the DB checks the same)
+  latestUntil: Date;
+  latestUntilMessage: string;
+  now?: number;
+};
+
+// Cross-field rules of an offer (prices, pickup window), for both create and edit
+export function offerRuleIssues(input: OfferRuleInput): OfferRuleIssue[] {
+  const issues: OfferRuleIssue[] = [];
+  const now = input.now ?? Date.now();
+  const from = input.pickupFrom.getTime();
+  const until = input.pickupUntil.getTime();
+
+  if (input.oldPrice <= input.price) {
+    issues.push({ path: 'oldPrice', message: 'Звичайна ціна має бути більшою за ціну зі знижкою' });
+  }
+
+  // 5 minutes of slack for a form that was open for a while
+  if (input.checkPickupFrom && from < now - 5 * 60 * 1000) {
+    issues.push({ path: 'pickupFrom', message: 'Початок видачі не може бути в минулому' });
+  }
+
+  if (until <= now) {
+    issues.push({ path: 'pickupUntil', message: 'Час видачі вже минув' });
+  } else if (until <= from) {
+    issues.push({ path: 'pickupUntil', message: 'Кінець видачі має бути пізніше за початок' });
+  } else if (until < now + MIN_SELL_TIME_MINUTES * 60 * 1000) {
+    issues.push({
+      path: 'pickupUntil',
+      message: `Залиште покупцям щонайменше ${MIN_SELL_TIME_MINUTES} хвилин`,
+    });
+  } else if (until > input.latestUntil.getTime()) {
+    issues.push({ path: 'pickupUntil', message: input.latestUntilMessage });
+  }
+
+  return issues;
+}
+
 export const createOfferSchema = z
-  .object({
-    title: textField({
-      required: 'Вкажіть назву товару',
-      max: 120,
-      tooLong: 'Назва до 120 символів',
-    }),
-    description,
-    category: z.enum(OFFER_CATEGORY_VALUES, {
-      error: 'Оберіть категорію',
-    }),
-    price: money('Вкажіть ціну зі знижкою'),
-    oldPrice: money('Вкажіть звичайну ціну'),
-    quantity,
-    // Optional: by default the pickup window starts right now
-    pickupFrom: dateTime(null),
-    pickupUntil: dateTime('Вкажіть, до котрої можна забрати'),
-  })
+  .object(offerFields)
   // Cross-field rules (prices, pickup window)
   .superRefine(
     (value, ctx) => {
-      if (value.oldPrice <= value.price) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['oldPrice'],
-          message: 'Звичайна ціна має бути більшою за ціну зі знижкою',
-        });
-      }
-
       const now = Date.now();
-      const from = value.pickupFrom ? value.pickupFrom.getTime() : now;
-      const until = value.pickupUntil.getTime();
-
-      // 5 minutes of slack for a form that was open for a while
-      if (from < now - 5 * 60 * 1000) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['pickupFrom'],
-          message: 'Початок видачі не може бути в минулому',
-        });
-      }
-      if (until <= now) {
-        ctx.addIssue({ code: 'custom', path: ['pickupUntil'], message: 'Час видачі вже минув' });
-      } else if (until <= from) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['pickupUntil'],
-          message: 'Кінець видачі має бути пізніше за початок',
-        });
-      } else if (until < now + MIN_SELL_TIME_MINUTES * 60 * 1000) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['pickupUntil'],
-          message: `Залиште покупцям щонайменше ${MIN_SELL_TIME_MINUTES} хвилин`,
-        });
-      } else if (until > now + MAX_PICKUP_HOURS * 60 * 60 * 1000) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['pickupUntil'],
-          message: `Видача не пізніше ніж через ${MAX_PICKUP_HOURS} години`,
-        });
+      const issues = offerRuleIssues({
+        price: value.price,
+        oldPrice: value.oldPrice,
+        pickupFrom: value.pickupFrom ?? new Date(now),
+        pickupUntil: value.pickupUntil,
+        checkPickupFrom: true,
+        latestUntil: new Date(now + MAX_PICKUP_HOURS * 60 * 60 * 1000),
+        latestUntilMessage: `Видача не пізніше ніж через ${MAX_PICKUP_HOURS} години`,
+        now,
+      });
+      for (const issue of issues) {
+        ctx.addIssue({ code: 'custom', path: [issue.path], message: issue.message });
       }
     },
     {
@@ -160,3 +183,65 @@ export const createOfferSchema = z
   .transform((value) => ({ ...value, pickupFrom: value.pickupFrom ?? new Date() }));
 
 export type CreateOfferInput = z.infer<typeof createOfferSchema>;
+
+// Edit: every field is optional, only the sent ones change.
+// Cross-field rules need the saved offer, so they run in the service (offerRuleIssues).
+type OfferFieldName = keyof typeof offerFields;
+
+export type UpdateOfferInput = {
+  title?: string;
+  // null = remove the description (the form sent an empty field)
+  description?: string | null;
+  category?: CreateOfferInput['category'];
+  price?: number;
+  oldPrice?: number;
+  // How many are available from now on (already booked pieces are not counted)
+  quantity?: number;
+  pickupFrom?: Date;
+  pickupUntil?: Date;
+  removePhoto: boolean;
+};
+
+const EDITABLE_FIELDS: OfferFieldName[] = [
+  'title',
+  'description',
+  'category',
+  'price',
+  'oldPrice',
+  'quantity',
+  'pickupFrom',
+  'pickupUntil',
+];
+
+export const updateOfferSchema = z
+  .record(z.string(), z.unknown())
+  .transform((body, ctx): UpdateOfferInput => {
+    const result: Record<string, unknown> = {};
+
+    for (const key of EDITABLE_FIELDS) {
+      if (!(key in body) || body[key] === undefined) continue;
+      const value = body[key];
+
+      // An emptied description field removes the description
+      if (
+        key === 'description' &&
+        (value === null || (typeof value === 'string' && !value.trim()))
+      ) {
+        result.description = null;
+        continue;
+      }
+      // An emptied start keeps the saved one (a start can't be removed)
+      if (key === 'pickupFrom' && (value === null || value === '')) continue;
+
+      const parsed = offerFields[key].safeParse(value);
+      if (parsed.success) {
+        result[key] = parsed.data;
+      } else {
+        ctx.addIssue({ code: 'custom', path: [key], message: parsed.error.issues[0].message });
+      }
+    }
+
+    const removePhoto =
+      body.removePhoto === true || body.removePhoto === 'true' || body.removePhoto === 'on';
+    return { ...result, removePhoto } as UpdateOfferInput;
+  });

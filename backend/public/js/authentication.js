@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const roleInputs = document.querySelectorAll('input[name="role"]');
 
+  // Shown only when the server has Google keys (views/authentication.ejs)
+  const googleButton = document.getElementById('googleButton');
+
   let currentMode = 'register';
 
   const PHONE_ERROR = 'Введіть номер у форматі +380XXXXXXXXX.';
@@ -68,7 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = pathFor(mode, role);
 
     if (location.pathname.replace(/\/+$/, '') !== target) {
-      history.pushState(null, '', target);
+      // Keep ?next= when switching between the login and registration tabs
+      history.pushState(null, '', target + location.search);
     }
 
     render({ mode, role });
@@ -131,7 +135,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     formSubtitle.textContent = isLogin
       ? 'Увійдіть до свого акаунта'
-      : 'Лише телефон і пароль — без email';
+      : googleButton
+        ? 'Телефон і пароль або акаунт Google'
+        : 'Лише телефон і пароль — без email';
 
     loginTab.classList.toggle('active', isLogin);
     registerTab.classList.toggle('active', !isLogin);
@@ -355,6 +361,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ---------- Redirect after login ----------
+
+  let isLeaving = false;
+
+  // ?next= is set by requirePageRole on the server. Same rules as safeNextPath:
+  // only relative paths inside our site, so the link can't send users to another domain.
+  function getNextPath() {
+    const next = new URLSearchParams(location.search).get('next');
+
+    if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
+      return null;
+    }
+
+    return next;
+  }
+
+  function leaveTo(url) {
+    isLeaving = true;
+    window.location.assign(url);
+  }
+
   // ---------- Submit ----------
 
   form.addEventListener('submit', async (event) => {
@@ -417,14 +444,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (result.ok) {
         const userRole = result.data?.user?.role;
+        const next = getNextPath();
 
         if (userRole === 'venue') {
-          window.location.assign(isLogin ? '/venue' : '/venue/onboarding');
+          // A new venue owner has to create the venue first, whatever ?next= says
+          leaveTo(isLogin ? next || '/venue' : '/venue/onboarding');
           return;
         }
 
         if (userRole === 'buyer') {
-          window.location.assign('/');
+          leaveTo(next || '/');
           return;
         }
 
@@ -456,12 +485,81 @@ document.addEventListener('DOMContentLoaded', () => {
 
       formStatus.hidden = false;
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = isLogin ? 'Увійти' : 'Зареєструватися';
+      // While the next page loads the button stays disabled: no second submit
+      if (!isLeaving) {
+        submitButton.disabled = false;
+        submitButton.textContent = isLogin ? 'Увійти' : 'Зареєструватися';
+      }
     }
   });
+
+  // ---------- Sign in with Google ----------
+
+  // Codes from /api/auth/google/callback (google.routes.ts)
+  const GOOGLE_ERRORS = {
+    cancelled: 'Вхід через Google скасовано.',
+    no_account:
+      'Акаунта з цим Google ще немає. Оберіть роль, погодьтеся з умовами й натисніть «Продовжити з Google».',
+    terms: 'Щоб створити акаунт, погодьтеся з умовами використання.',
+    unverified_email: 'Google не підтвердив пошту цього акаунта. Оберіть інший акаунт.',
+    email_taken: 'Ця пошта вже прив’язана до іншого акаунта Їжика.',
+    expired: 'Сторінка входу застаріла. Спробуйте ще раз.',
+    unavailable: 'Вхід через Google зараз недоступний. Увійдіть за телефоном.',
+    failed: 'Не вдалося увійти через Google. Спробуйте ще раз.',
+  };
+
+  googleButton?.addEventListener('click', () => {
+    const isRegister = currentMode === 'register';
+
+    clearAllErrors();
+
+    // A new account needs the same accepted terms as the form
+    if (isRegister && !agreementInput.checked) {
+      showError(agreementInput, 'Потрібно погодитися з умовами використання.');
+      agreementInput.focus();
+      return;
+    }
+
+    const params = new URLSearchParams({
+      intent: isRegister ? 'register' : 'login',
+      role: getSelectedRole() || 'buyer',
+    });
+
+    const next = getNextPath();
+    if (next) params.set('next', next);
+    if (isRegister) params.set('terms', '1');
+
+    googleButton.disabled = true;
+    leaveTo(`/api/auth/google?${params.toString()}`);
+  });
+
+  // After a failed Google sign-in the server comes back with ?google_error=<code>
+  function showGoogleError() {
+    const url = new URL(location.href);
+    const code = url.searchParams.get('google_error');
+
+    if (!code) return;
+
+    formStatus.textContent = GOOGLE_ERRORS[code] || GOOGLE_ERRORS.failed;
+    formStatus.hidden = false;
+
+    // Don't show it again after a reload; ?next= stays
+    url.searchParams.delete('google_error');
+    history.replaceState(null, '', url.pathname + url.search);
+  }
 
   // ---------- Init ----------
 
   render(parsePath());
+  showGoogleError();
+
+  // Back from the next page restores this one from the bfcache with the button disabled
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      isLeaving = false;
+      submitButton.disabled = false;
+      if (googleButton) googleButton.disabled = false;
+      submitButton.textContent = currentMode === 'login' ? 'Увійти' : 'Зареєструватися';
+    }
+  });
 });
