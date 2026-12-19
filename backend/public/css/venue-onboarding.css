@@ -236,6 +236,11 @@ h1 {
   line-height: 1.5;
 }
 
+.form-message.is-success {
+  background: #edf5ee;
+  color: #2e6f40;
+}
+
 .hidden {
   display: none !important;
 }
