@@ -85,6 +85,8 @@
 
         <div class="message error-message hidden" id="offersError"></div>
 
+        <div class="notice hidden" id="offersNotice" role="status"></div>
+
         <div class="empty-state hidden" id="offersEmpty">
           <div class="empty-icon" aria-hidden="true">🥐</div>
           <h3>Поки немає пропозицій</h3>
@@ -202,8 +204,117 @@
           </button>
         </form>
       </section>
+
+      <!-- Edit an offer: filled in from the card, sends only what changed in the pickup start -->
+      <dialog class="dialog" id="editDialog" aria-labelledby="editDialogTitle">
+        <form class="offer-form" id="editForm" method="dialog" novalidate>
+          <div class="dialog-heading">
+            <h2 id="editDialogTitle">Редагувати пропозицію</h2>
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Закрити">
+              ×
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field field-full">
+              <span>Назва товару *</span>
+              <input type="text" name="title" maxlength="120" required />
+              <small class="field-error hidden" data-error-for="title"></small>
+            </label>
+
+            <label class="field field-full">
+              <span>Опис</span>
+              <textarea name="description" maxlength="500" rows="3"></textarea>
+              <small class="field-error hidden" data-error-for="description"></small>
+            </label>
+
+            <label class="field">
+              <span>Категорія *</span>
+              <select name="category" id="editCategorySelect" required></select>
+              <small class="field-error hidden" data-error-for="category"></small>
+            </label>
+
+            <label class="field">
+              <span>Доступно зараз *</span>
+              <input type="number" name="quantity" min="1" max="999" step="1" required />
+              <small id="editBookedHint">Заброньовані штуки не враховуються.</small>
+              <small class="field-error hidden" data-error-for="quantity"></small>
+            </label>
+
+            <label class="field">
+              <span>Ціна зі знижкою, грн *</span>
+              <input type="number" name="price" min="0.01" max="50000" step="0.01" required />
+              <small class="field-error hidden" data-error-for="price"></small>
+            </label>
+
+            <label class="field">
+              <span>Стара ціна, грн *</span>
+              <input type="number" name="oldPrice" min="0.02" max="50000" step="0.01" required />
+              <small class="field-error hidden" data-error-for="oldPrice"></small>
+            </label>
+
+            <label class="field">
+              <span>Початок видачі</span>
+              <input type="datetime-local" name="pickupFrom" />
+              <small class="field-error hidden" data-error-for="pickupFrom"></small>
+            </label>
+
+            <label class="field">
+              <span>Кінець видачі *</span>
+              <input type="datetime-local" name="pickupUntil" required />
+              <small>Не пізніше ніж через 24 години після додавання товару.</small>
+              <small class="field-error hidden" data-error-for="pickupUntil"></small>
+            </label>
+
+            <label class="field field-full">
+              <span>Нове фото</span>
+              <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" />
+              <small class="field-error hidden" data-error-for="photo"></small>
+            </label>
+
+            <label class="checkbox-field field-full hidden" id="removePhotoField">
+              <input type="checkbox" name="removePhoto" value="true" />
+              <span>Прибрати поточне фото</span>
+            </label>
+          </div>
+
+          <div class="form-message error-message hidden" id="editMessage" role="alert"></div>
+
+          <div class="dialog-actions">
+            <button class="secondary-button" type="button" data-close-dialog>Скасувати</button>
+            <button class="primary-button" type="submit" id="editSubmitButton">
+              Зберегти зміни
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Confirm taking an offer off sale -->
+      <dialog class="dialog dialog-small" id="withdrawDialog" aria-labelledby="withdrawDialogTitle">
+        <div class="dialog-heading">
+          <h2 id="withdrawDialogTitle">Зняти з продажу?</h2>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Закрити">
+            ×
+          </button>
+        </div>
+
+        <p class="dialog-text">
+          «<span id="withdrawOfferTitle"></span>» більше не побачать покупці. Повернути товар у
+          продаж не можна — за потреби додайте його заново. Бронювання, зроблені раніше,
+          лишаються дійсними.
+        </p>
+
+        <div class="form-message error-message hidden" id="withdrawMessage" role="alert"></div>
+
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" data-close-dialog>Скасувати</button>
+          <button class="danger-button" type="button" id="withdrawConfirmButton">
+            Зняти з продажу
+          </button>
+        </div>
+      </dialog>
     </main>
 
     <%- include('partials/footer') %>
   </body>
-</html>
+</html>
