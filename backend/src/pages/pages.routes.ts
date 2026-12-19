@@ -11,7 +11,7 @@ import {
 import { getCatalogOffer } from '../catalog/catalog.service.js';
 import { HttpError } from '../utils/http-error.js';
 import { parseIdParam } from '../utils/validation.js';
-
+import { getPublicVenue } from '../catalog/catalog.service.js';
 // HTML pages (EJS). Public pages run optionalAuth, private ones requirePageRole,
 // so every template gets `user` (the logged-in user or null) for the shared header.
 // `activeNav` tells the shared header which tab to highlight: find | how | partners | about.
@@ -66,11 +66,27 @@ pagesRouter.get('/offers/:id', optionalAuth, async (req, res) => {
   }
 });
 // Public venue page
-pagesRouter.get('/venues/:venueId', optionalAuth, (req, res) => {
-  res.render('venue-public', {
-    venueId: req.params.venueId,
-    activeNav: 'find',
-  });
+pagesRouter.get('/venues/:venueId', optionalAuth, async (req, res) => {
+  try {
+    const venueId = parseIdParam(req.params.venueId, 'Заклад не знайдено');
+
+    await getPublicVenue(venueId);
+
+    res.render('venue-public', {
+      venueId,
+      activeNav: 'find',
+    });
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) {
+      res.status(404).render('venue-public', {
+        venueId: null,
+        activeNav: 'find',
+      });
+      return;
+    }
+
+    throw err;
+  }
 });
 
 pagesRouter.get('/terms', optionalAuth, async (req, res) => {
