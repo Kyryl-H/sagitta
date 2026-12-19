@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { getSavedLocation, saveLocation, LOCATION_CHANGE_EVENT } from './location.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const profileMenuButton = document.querySelector('#profileMenuButton');
@@ -9,60 +10,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const cityMenuButton = document.querySelector('#cityMenuButton');
   const cityDropdown = document.querySelector('#cityDropdown');
+  const headerLocationLabel = document.querySelector('#headerLocationLabel');
 
   const districtSelect = document.querySelector('#headerDistrictSelect');
   const detectLocationButton = document.querySelector('#detectLocationButton');
   const locationStatus = document.querySelector('#locationStatus');
-
-  const LOCATION_STORAGE_KEY = 'izhykLocation';
 
   const logoutButtons = [
     document.querySelector('#logoutButton'),
     document.querySelector('#mobileLogoutButton'),
   ].filter(Boolean);
 
-  // Initialize Lucide icons
+  let districts = [];
+
   if (window.lucide) {
     window.lucide.createIcons();
   }
 
-  // Read saved location
-  function getSavedLocation() {
-    try {
-      const savedLocation = localStorage.getItem(LOCATION_STORAGE_KEY);
-
-      return savedLocation ? JSON.parse(savedLocation) : null;
-    } catch (error) {
-      console.error('Не вдалося прочитати збережене місце:', error);
-      return null;
-    }
-  }
-
-  // Save location and notify the current page
-  function saveLocation(location) {
-    try {
-      localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(location));
-
-      window.dispatchEvent(
-        new CustomEvent('izhyk:locationchange', {
-          detail: location,
-        }),
-      );
-    } catch (error) {
-      console.error('Не вдалося зберегти місце:', error);
-    }
-  }
-
-  // Update location status
   function setLocationStatus(message) {
     if (locationStatus) {
       locationStatus.textContent = message;
     }
   }
 
-  // Load districts from API
+  function updateHeaderLocation(location) {
+    if (!headerLocationLabel) return;
+
+    if (location?.district) {
+      const selectedDistrict = districts.find((district) => district.code === location.district);
+
+      const selectedOption =
+        districtSelect?.selectedOptions[0]?.value === location.district
+          ? districtSelect.selectedOptions[0].textContent
+          : null;
+
+      headerLocationLabel.textContent = selectedDistrict?.name || selectedOption || 'Житомир';
+
+      return;
+    }
+
+    if (location?.lat != null && location?.lng != null) {
+      headerLocationLabel.textContent = 'Моє місцезнаходження';
+      return;
+    }
+
+    headerLocationLabel.textContent = 'Житомир';
+  }
+
+  function updateLocationUI(location) {
+    if (districtSelect) {
+      districtSelect.value = location?.district || '';
+    }
+
+    updateHeaderLocation(location);
+  }
+
   async function loadDistricts() {
-    if (!districtSelect) return;
+    if (!districtSelect) {
+      updateHeaderLocation(getSavedLocation());
+      return;
+    }
 
     try {
       const response = await fetch('/api/districts', {
@@ -74,7 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const result = await response.json();
-      const districts = Array.isArray(result.districts) ? result.districts : [];
+
+      districts = Array.isArray(result.districts) ? result.districts : [];
 
       districtSelect.replaceChildren();
 
@@ -95,39 +103,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const savedLocation = getSavedLocation();
 
+      updateLocationUI(savedLocation);
+
       if (savedLocation?.district) {
-        const districtExists = districts.some(
+        const selectedDistrict = districts.find(
           (district) => district.code === savedLocation.district,
         );
 
-        if (districtExists) {
-          districtSelect.value = savedLocation.district;
-
-          const selectedDistrict = districts.find(
-            (district) => district.code === savedLocation.district,
-          );
-
+        if (selectedDistrict) {
           setLocationStatus(`Обраний район: ${selectedDistrict.name}.`);
+        } else {
+          saveLocation(null);
+          setLocationStatus('Показуються пропозиції з усього Житомира.');
         }
       } else if (savedLocation?.lat != null && savedLocation?.lng != null) {
         setLocationStatus('Використовується ваше місцезнаходження.');
       }
     } catch (error) {
-      console.error('Не вдалося завантажити райони:', error);
+      console.error('Failed to load districts:', error);
       setLocationStatus('Не вдалося завантажити список районів.');
+      updateHeaderLocation(getSavedLocation());
     }
   }
 
   loadDistricts();
 
-  // Select a district
+  window.addEventListener(LOCATION_CHANGE_EVENT, (event) => {
+    const location = event.detail ?? getSavedLocation();
+
+    updateLocationUI(location);
+
+    if (location?.district) {
+      const selectedDistrict = districts.find((district) => district.code === location.district);
+
+      setLocationStatus(
+        selectedDistrict ? `Обраний район: ${selectedDistrict.name}.` : 'Обраний район.',
+      );
+    } else if (location?.lat != null && location?.lng != null) {
+      setLocationStatus('Використовується ваше місцезнаходження.');
+    } else {
+      setLocationStatus('Показуються пропозиції з усього Житомира.');
+    }
+  });
+
   districtSelect?.addEventListener('change', () => {
     const district = districtSelect.value;
 
     if (district) {
-      saveLocation({ district });
-
       const selectedDistrict = districtSelect.selectedOptions[0];
+
+      saveLocation({ district });
 
       setLocationStatus(`Обраний район: ${selectedDistrict.textContent}.`);
     } else {
@@ -136,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Close profile dropdown
   const closeProfileMenu = () => {
     if (!profileMenuButton || !profileDropdown) return;
 
@@ -144,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
     profileMenuButton.setAttribute('aria-expanded', 'false');
   };
 
-  // Toggle profile dropdown
   profileMenuButton?.addEventListener('click', (event) => {
     event.stopPropagation();
 
@@ -154,7 +177,6 @@ document.addEventListener('DOMContentLoaded', () => {
     profileMenuButton.setAttribute('aria-expanded', String(!isExpanded));
   });
 
-  // Close city dropdown
   const closeCityMenu = () => {
     if (!cityMenuButton || !cityDropdown) return;
 
@@ -162,7 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
     cityMenuButton.setAttribute('aria-expanded', 'false');
   };
 
-  // Toggle city dropdown
   cityMenuButton?.addEventListener('click', (event) => {
     event.stopPropagation();
 
@@ -176,7 +197,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Detect user's location
   detectLocationButton?.addEventListener('click', () => {
     if (!navigator.geolocation) {
       setLocationStatus('Ваш браузер не підтримує визначення геолокації.');
@@ -194,10 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
           lat: latitude,
           lng: longitude,
         });
-
-        if (districtSelect) {
-          districtSelect.value = '';
-        }
 
         setLocationStatus('Місцезнаходження визначено. Шукаємо пропозиції поблизу.');
 
@@ -222,7 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   });
 
-  // Close mobile navigation
   const closeMobileMenu = () => {
     if (!mobileMenuButton || !mobileNavigation) return;
 
@@ -231,7 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuButton.setAttribute('aria-label', 'Відкрити меню');
   };
 
-  // Toggle mobile navigation
   mobileMenuButton?.addEventListener('click', () => {
     const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
 
@@ -241,7 +255,6 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuButton.setAttribute('aria-label', isExpanded ? 'Відкрити меню' : 'Закрити меню');
   });
 
-  // Close menus when clicking outside
   document.addEventListener('click', (event) => {
     if (
       profileDropdown &&
@@ -268,7 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Close menus with Escape
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeProfileMenu();
@@ -277,15 +289,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Close mobile menu after navigation
   mobileNavigation?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', closeMobileMenu);
   });
 
-  // Logout from the current session
+  function getLogoutStatus(button) {
+    let status = button.nextElementSibling;
+
+    if (status?.dataset.logoutStatus === 'true') {
+      return status;
+    }
+
+    status = document.createElement('p');
+    status.className = 'shared-header__logout-status';
+    status.dataset.logoutStatus = 'true';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    button.insertAdjacentElement('afterend', status);
+
+    return status;
+  }
+
   logoutButtons.forEach((button) => {
     button.addEventListener('click', async () => {
-      button.disabled = true;
+      const status = getLogoutStatus(button);
+
+      logoutButtons.forEach((item) => {
+        item.disabled = true;
+      });
+
+      status.textContent = '';
 
       try {
         const response = await api('/api/auth/logout', {
@@ -297,12 +331,16 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        button.disabled = false;
-        alert('Не вдалося вийти з акаунта. Спробуйте ще раз.');
-      } catch {
-        button.disabled = false;
-        alert('Помилка з’єднання. Перевірте інтернет і спробуйте ще раз.');
+        status.textContent = 'Не вдалося вийти з акаунта. Спробуйте ще раз.';
+      } catch (error) {
+        console.error('Logout failed:', error);
+
+        status.textContent = 'Помилка з’єднання. Перевірте інтернет і спробуйте ще раз.';
       }
+
+      logoutButtons.forEach((item) => {
+        item.disabled = false;
+      });
     });
   });
 });

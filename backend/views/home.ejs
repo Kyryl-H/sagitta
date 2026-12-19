@@ -30,7 +30,6 @@
     <%- include('partials/header') %>
 
     <main class="workspace">
-      <!-- Offers Section -->
       <section class="listings-pane">
         <h1 class="hero-title desktop-only">Смачна їжа зі знижкою — поки її не викинули</h1>
 
@@ -45,7 +44,6 @@
           Кафе й пекарні Житомира пропонують їжу зі знижками
         </p>
 
-        <!-- Search -->
         <form class="search-row" id="searchForm">
           <div class="search-input-wrap">
             <input
@@ -76,22 +74,18 @@
           <button type="submit" class="btn-primary desktop-only">Знайти</button>
         </form>
 
-        <!-- Categories -->
         <div class="categories" id="categoryList" aria-label="Категорії">
-          <a href="#" data-category="" class="cat-pill active"> Усе </a>
+          <a href="#" data-category="" class="cat-pill active">Усе</a>
         </div>
 
-        <!-- Mobile Map -->
         <div class="mobile-map-preview mobile-only">
           <div id="mobileOffersMap" class="mobile-offers-map"></div>
         </div>
 
-        <!-- Results Header -->
         <div class="results-header">
           <span class="results-count" id="resultsCount">
-            <span class="desktop-only"> Завантаження пропозицій... </span>
-
-            <span class="mobile-only"> Пропозиції поруч </span>
+            <span class="desktop-only">Завантаження пропозицій...</span>
+            <span class="mobile-only">Пропозиції поруч</span>
           </span>
 
           <a href="#" class="sort-link desktop-only" id="sortToggle">
@@ -100,17 +94,14 @@
           </a>
         </div>
 
-        <!-- Dynamic Offer Cards -->
         <div class="cards-grid" id="offersContainer">
           <p class="loading-message">Завантаження пропозицій...</p>
         </div>
 
-        <!-- Load More -->
         <div class="load-more-wrap">
           <button type="button" id="loadMoreButton" hidden>Показати ще</button>
         </div>
 
-        <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
           <p>Поки немає пропозицій.</p>
 
@@ -118,7 +109,6 @@
         </div>
       </section>
 
-      <!-- Desktop Map -->
       <aside
         class="map-pane desktop-only"
         id="desktopMapPane"
@@ -128,12 +118,10 @@
       </aside>
     </main>
 
-    <!-- Shared Footer -->
     <%- include('partials/footer') %>
 
-    <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
-    <script src="/js/home.js" defer></script>
+    <script type="module" src="/js/home.js"></script>
   </body>
 </html>

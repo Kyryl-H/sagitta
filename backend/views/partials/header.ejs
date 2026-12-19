@@ -1,13 +1,16 @@
 
 <%
+  const ACCOUNT_PAGES_READY = false;
+
   const currentNav = typeof activeNav !== 'undefined' ? activeNav : '';
   const isLoggedIn = typeof user !== 'undefined' && user;
   const isVenue = isLoggedIn && user.role === 'venue';
+  const isAdmin = isLoggedIn && user.role === 'admin';
+  const hasUserName = isLoggedIn && typeof user.name === 'string' && user.name.trim();
 
-  const userInitial =
-    isLoggedIn && user.name
-      ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
-      : 'К';
+  const userInitial = hasUserName
+    ? user.name.trim().charAt(0).toLocaleUpperCase('uk-UA')
+    : '';
 %>
 
 <header class="shared-header">
@@ -18,6 +21,9 @@
   <nav class="shared-header__nav" aria-label="Головна навігація">
     <a href="/" class="<%= currentNav === 'find' ? 'is-active' : '' %>">
       Знайти їжу
+    </a>
+    <a href="/about#how" class="<%= currentNav === 'how' ? 'is-active' : '' %>">
+      Як це працює
     </a>
     <a href="/partners" class="<%= currentNav === 'partners' ? 'is-active' : '' %>">
       Для закладів
@@ -37,7 +43,7 @@
         aria-controls="cityDropdown"
       >
         <i data-lucide="map-pin"></i>
-        <span>Житомир</span>
+        <span id="headerLocationLabel">Житомир</span>
         <i data-lucide="chevron-down"></i>
       </button>
 
@@ -90,27 +96,41 @@
           aria-expanded="false"
           aria-controls="profileDropdown"
         >
-          <%= userInitial %>
+          <% if (userInitial) { %>
+            <%= userInitial %>
+          <% } else { %>
+            <i data-lucide="user-round"></i>
+          <% } %>
           <i data-lucide="chevron-down"></i>
         </button>
 
         <div class="shared-header__dropdown" id="profileDropdown" hidden>
           <div class="shared-header__dropdown-user">
-            <span class="shared-header__dropdown-avatar"><%= userInitial %></span>
+            <span class="shared-header__dropdown-avatar">
+              <% if (userInitial) { %>
+                <%= userInitial %>
+              <% } else { %>
+                <i data-lucide="user-round"></i>
+              <% } %>
+            </span>
             <span class="shared-header__dropdown-info">
-              <strong><%= user.name %></strong>
-              <small><%= isVenue ? 'Власник закладу' : 'Покупець' %></small>
+              <strong><%= hasUserName ? user.name : 'Користувач' %></strong>
+              <small>
+                <%= isVenue ? 'Власник закладу' : isAdmin ? 'Адміністратор' : 'Покупець' %>
+              </small>
             </span>
           </div>
 
-          <div class="shared-header__dropdown-divider"></div>
+          <% if (isVenue || isAdmin) { %>
+            <div class="shared-header__dropdown-divider"></div>
+          <% } %>
 
           <% if (isVenue) { %>
             <a href="/venue">
               <i data-lucide="store"></i>
               Мої заклади
             </a>
-          <% } else { %>
+          <% } else if (!isAdmin && ACCOUNT_PAGES_READY) { %>
             <a href="/profile">
               <i data-lucide="user-round"></i>
               Мій профіль
@@ -119,13 +139,15 @@
               <i data-lucide="heart"></i>
               Обране
             </a>
-            <a href="/bookings">
+            <a href="/my">
               <i data-lucide="shopping-bag"></i>
               Мої замовлення
             </a>
           <% } %>
 
-          <div class="shared-header__dropdown-divider"></div>
+          <% if (!isVenue && !isAdmin && ACCOUNT_PAGES_READY) { %>
+            <div class="shared-header__dropdown-divider"></div>
+          <% } %>
 
           <button type="button" class="shared-header__logout" id="logoutButton">
             <i data-lucide="log-out"></i>
@@ -151,18 +173,21 @@
 
   <nav class="shared-header__mobile" id="mobileNavigation" hidden>
     <a href="/">Знайти їжу</a>
+    <a href="/about#how">Як це працює</a>
     <a href="/partners">Для закладів</a>
     <a href="/about">Про нас</a>
 
     <% if (isLoggedIn) { %>
-      <div class="shared-header__mobile-divider"></div>
+      <% if (isVenue || (!isAdmin && ACCOUNT_PAGES_READY)) { %>
+        <div class="shared-header__mobile-divider"></div>
+      <% } %>
 
       <% if (isVenue) { %>
         <a href="/venue">Мої заклади</a>
-      <% } else { %>
+      <% } else if (!isAdmin && ACCOUNT_PAGES_READY) { %>
         <a href="/profile">Мій профіль</a>
         <a href="/favorites">Обране</a>
-        <a href="/bookings">Мої замовлення</a>
+        <a href="/my">Мої замовлення</a>
       <% } %>
 
       <button type="button" id="mobileLogoutButton">

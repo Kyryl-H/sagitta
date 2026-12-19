@@ -30,7 +30,7 @@
   object-fit: contain;
 }
 
-/* ---------- Desktop Navigation ---------- */
+/* Desktop Navigation */
 
 .shared-header__nav {
   display: flex;
@@ -66,7 +66,7 @@
   content: '';
 }
 
-/* ---------- Header Actions ---------- */
+/* Header Actions */
 
 .shared-header__actions {
   display: flex;
@@ -74,7 +74,7 @@
   gap: 14px;
 }
 
-/* ---------- City Selector ---------- */
+/* City Selector */
 
 .shared-header__city-wrapper {
   position: relative;
@@ -117,7 +117,7 @@
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
-  z-index: 120;
+  z-index: 9999;
   width: 290px;
   padding: 18px;
   border: 1px solid #e8eee9;
@@ -155,7 +155,8 @@
   width: 18px;
   height: 18px;
 }
-/* ---------- District Selector ---------- */
+
+/* District Selector */
 
 .shared-header__city-dropdown label {
   display: block;
@@ -174,15 +175,15 @@
   border-radius: 10px;
   outline: none;
   background-color: #f7faf7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23647067' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
   color: #26372a;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23647067' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -205,6 +206,7 @@
   background: #fff;
   color: #26372a;
 }
+
 .shared-header__city-dropdown > p {
   margin: 12px 0;
   color: #748078;
@@ -212,13 +214,15 @@
   line-height: 1.6;
 }
 
+/* Geolocation Button */
+
 .shared-header__location-button {
   display: flex;
-  margin-top: 16px;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: 43px;
+  margin-top: 16px;
   gap: 9px;
   padding: 10px 12px;
   border: 1px solid #2e6f40;
@@ -259,7 +263,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Login Button ---------- */
+/* Login Button */
 
 .shared-header__login {
   display: inline-flex;
@@ -314,6 +318,12 @@
 }
 
 .shared-header__avatar svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.shared-header__avatar:has(.lucide-chevron-down) svg {
   width: 13px;
   height: 13px;
 }
@@ -355,6 +365,11 @@
   color: #2e6f40;
   font-size: 16px;
   font-weight: 900;
+}
+
+.shared-header__dropdown-avatar svg {
+  width: 20px;
+  height: 20px;
 }
 
 .shared-header__dropdown-info {
@@ -423,6 +438,16 @@
 
 .shared-header__dropdown > .shared-header__logout:hover {
   background: #fff0f0;
+}
+
+/* Logout Status */
+
+.shared-header__logout-status {
+  margin: 5px 10px 8px;
+  color: #c04444;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -567,6 +592,10 @@
   }
 }
 
+/* =========================================
+   Mobile Header
+   ========================================= */
+
 @media (max-width: 700px) {
   .shared-header {
     min-height: 68px;
@@ -598,7 +627,7 @@
     height: 14px;
   }
 
-    .shared-header__city-dropdown {
+  .shared-header__city-dropdown {
     position: fixed;
     top: 76px;
     right: 12px;
@@ -611,7 +640,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #ffffff;
+    background: #fff;
     box-shadow: 0 12px 35px rgb(24 34 27 / 16%);
   }
 
@@ -683,6 +712,11 @@
     margin-top: 8px;
     background: #2e6f40 !important;
     color: #fff !important;
+  }
+
+  .shared-header__logout-status {
+    margin-left: 12px;
+    margin-right: 12px;
   }
 }
 

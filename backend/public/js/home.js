@@ -1,7 +1,8 @@
+import { getSavedLocation, LOCATION_CHANGE_EVENT } from './location.js';
+
 document.addEventListener('DOMContentLoaded', async () => {
   const $ = (selector) => document.querySelector(selector);
 
-  // Елементи сторінки
   const searchForm = $('#searchForm');
   const searchInput = $('#searchInput');
   const pickupSelect = $('#pickupSelect');
@@ -20,10 +21,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!offersContainer) return;
 
-  // Налаштування
   const ZHYTOMYR_CENTER = [50.2547, 28.6587];
   const PAGE_SIZE = 30;
-  const LOCATION_STORAGE_KEY = 'izhykLocation';
 
   const CATEGORY_ICONS = {
     bakery: 'croissant',
@@ -52,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let hasMore = false;
 
   let origin = null;
+  let mapOrigin = null;
   let selectedDistrictCode = '';
 
   let requestNumber = 0;
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let searchTimeout = null;
 
-  // Допоміжні функції
+  // DOM helpers
 
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.lucide.createIcons();
     }
   }
+
+  // Formatting helpers
 
   function formatPrice(priceKop) {
     const price = Number(priceKop);
@@ -137,52 +139,88 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `${values.year}-${values.month}-${values.day}`;
   }
 
-  function getKyivToday() {
-    return getKyivDateKey(new Date());
+  function addDaysToDateKey(dateKey, days) {
+    if (!dateKey) return '';
+
+    const [year, month, day] = dateKey.split('-').map(Number);
+
+    const date = new Date(Date.UTC(year, month - 1, day + days, 12));
+
+    return getKyivDateKey(date);
   }
 
-  function getKyivTomorrow() {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+  function getDayLabel(dateKey, todayKey) {
+    if (dateKey === todayKey) return 'Сьогодні';
+    if (dateKey === addDaysToDateKey(todayKey, 1)) return 'Завтра';
+    if (dateKey === addDaysToDateKey(todayKey, 2)) return 'післязавтра';
+
+    const [year, month, day] = dateKey.split('-').map(Number);
+
+    return new Intl.DateTimeFormat('uk-UA', {
+      day: 'numeric',
+      month: 'long',
       timeZone: 'Europe/Kyiv',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(new Date());
-
-    const values = {};
-
-    parts.forEach((part) => {
-      values[part.type] = Number(part.value);
-    });
-
-    const tomorrow = new Date(Date.UTC(values.year, values.month - 1, values.day + 1, 12));
-
-    return getKyivDateKey(tomorrow);
+    }).format(new Date(Date.UTC(year, month - 1, day, 12)));
   }
 
   function formatPickupTime(from, until) {
-    const start = formatTime(from);
-    const end = formatTime(until);
+    if (!from && !until) return '';
 
-    if (!start && !end) return '';
+    const now = new Date();
+    const todayKey = getKyivDateKey(now);
 
-    const pickupDate = until ? new Date(until) : from ? new Date(from) : null;
+    const startDate = from ? new Date(from) : null;
+    const endDate = until ? new Date(until) : null;
 
-    let dayLabel = '';
-
-    if (pickupDate && !Number.isNaN(pickupDate.getTime())) {
-      const dateKey = getKyivDateKey(pickupDate);
-
-      if (dateKey === getKyivToday()) {
-        dayLabel = 'Сьогодні';
-      } else if (dateKey === getKyivTomorrow()) {
-        dayLabel = 'Завтра';
-      }
+    if (
+      (startDate && Number.isNaN(startDate.getTime())) ||
+      (endDate && Number.isNaN(endDate.getTime()))
+    ) {
+      return '';
     }
 
-    const timeRange = start && end ? `${start}–${end}` : start || end;
+    if (endDate && endDate <= now) {
+      return '';
+    }
 
-    return `${dayLabel ? `${dayLabel}, ` : ''}${timeRange}`;
+    const startTime = formatTime(from);
+    const endTime = formatTime(until);
+
+    const startKey = startDate ? getKyivDateKey(startDate) : '';
+    const endKey = endDate ? getKyivDateKey(endDate) : '';
+
+    if (startDate && startDate <= now) {
+      if (!endTime) return 'Зараз';
+
+      const endLabel =
+        endKey === todayKey ? endTime : `${getDayLabel(endKey, todayKey).toLowerCase()} ${endTime}`;
+
+      return `Зараз, до ${endLabel}`;
+    }
+
+    if (startDate && startDate > now) {
+      const startLabel = getDayLabel(startKey, todayKey);
+
+      if (!endTime) {
+        return `${startLabel}, ${startTime}`;
+      }
+
+      if (startKey !== endKey) {
+        const endLabel = getDayLabel(endKey, todayKey);
+
+        return `${startLabel} ${startTime} – ${endLabel.toLowerCase()} ${endTime}`;
+      }
+
+      return `${startLabel}, ${startTime} – ${endTime}`;
+    }
+
+    if (endTime) {
+      const endLabel = getDayLabel(endKey, todayKey);
+
+      return `${endLabel}, до ${endTime}`;
+    }
+
+    return '';
   }
 
   function getCategoryIcon(category) {
@@ -215,6 +253,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     return [lat, lng];
+  }
+
+  function getValidOrigin(value) {
+    if (!value || value.lat == null || value.lng == null) {
+      return null;
+    }
+
+    const lat = Number(value.lat);
+    const lng = Number(value.lng);
+
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return null;
+    }
+
+    return { lat, lng };
   }
 
   function formatDistance(distanceKm) {
@@ -294,28 +354,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.dataset.sort = currentSort;
   }
 
-  // Робота зі збереженим місцем
+  // Location handling
 
   function applySavedLocation(location) {
-    origin =
-      location?.lat != null && location?.lng != null
-        ? {
-            lat: Number(location.lat),
-            lng: Number(location.lng),
-          }
-        : null;
-
-    if (
-      origin &&
-      (!Number.isFinite(origin.lat) ||
-        !Number.isFinite(origin.lng) ||
-        origin.lat < -90 ||
-        origin.lat > 90 ||
-        origin.lng < -180 ||
-        origin.lng > 180)
-    ) {
-      origin = null;
-    }
+    origin = getValidOrigin(location);
 
     selectedDistrictCode = typeof location?.district === 'string' ? location.district : '';
 
@@ -324,19 +366,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateSortLabel();
   }
 
-  function loadSavedLocation() {
-    try {
-      const savedLocation = localStorage.getItem(LOCATION_STORAGE_KEY);
-
-      applySavedLocation(savedLocation ? JSON.parse(savedLocation) : null);
-    } catch (error) {
-      console.error('Не вдалося прочитати збережене місце:', error);
-
-      applySavedLocation(null);
-    }
-  }
-
-  // Категорії з API
+  // Category loading
 
   function renderCategories() {
     if (!categoryList) return;
@@ -382,7 +412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       renderCategories();
     } catch (error) {
-      console.error('Не вдалося завантажити категорії:', error);
+      console.error('Failed to load categories:', error);
 
       categoryList.replaceChildren();
 
@@ -392,7 +422,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Створення картки пропозиції
+  // Offer cards
 
   function createOfferCard(offer) {
     const card = createElement('article', 'offer-card');
@@ -468,7 +498,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const categoryElement = createElement('span', 'card-category', getCategoryName(offer));
 
     const timeText = formatPickupTime(offer.pickupFrom, offer.pickupUntil);
-
     const timeElement = createElement('div', 'card-time');
 
     if (timeText) {
@@ -504,7 +533,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return card;
   }
 
-  // Карта
+  // Map handling
 
   function createPriceIcon(priceKop, active = false) {
     const price = (Number(priceKop) / 100).toFixed(0);
@@ -519,6 +548,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       `,
       iconSize: [65, 32],
       iconAnchor: [32, 16],
+    });
+  }
+
+  function createOriginIcon() {
+    const label = selectedDistrictCode ? 'центр району' : 'ви тут';
+
+    return L.divIcon({
+      className: '',
+      html: `
+        <div class="origin-map-marker">
+          <span class="origin-map-marker__dot"></span>
+          <span class="origin-map-marker__label">${label}</span>
+        </div>
+      `,
+      iconSize: [120, 36],
+      iconAnchor: [60, 18],
     });
   }
 
@@ -557,7 +602,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function initializeMaps() {
     if (typeof L === 'undefined') {
-      console.warn('Leaflet не завантажився.');
+      console.warn('Leaflet failed to load.');
       return;
     }
 
@@ -616,6 +661,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
 
+    if (mapOrigin) {
+      const originCoordinates = [mapOrigin.lat, mapOrigin.lng];
+
+      L.marker(originCoordinates, {
+        icon: createOriginIcon(),
+        interactive: false,
+        zIndexOffset: 1000,
+      }).addTo(markerLayer);
+
+      map.flyTo(originCoordinates, 15);
+      return;
+    }
+
     if (points.length > 0) {
       map.fitBounds(points, {
         padding: [30, 30],
@@ -643,7 +701,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Відображення пропозицій
+  // Offer rendering
 
   function renderCards(offerList, append = false) {
     if (!append) {
@@ -665,7 +723,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadMoreButton.textContent = isLoading ? 'Завантаження...' : 'Показати ще';
   }
 
-  // Формування URL запиту
+  // API request URL
 
   function buildOffersUrl(offset = 0) {
     const params = new URLSearchParams();
@@ -686,7 +744,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     params.set('pickup', pickupSelect?.value || 'today');
     params.set('sort', currentSort);
 
-    if (origin?.lat != null && origin?.lng != null) {
+    if (origin) {
       params.set('lat', String(origin.lat));
       params.set('lng', String(origin.lng));
     } else if (selectedDistrictCode) {
@@ -696,7 +754,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `/api/offers?${params.toString()}`;
   }
 
-  // Завантаження каталогу
+  // Offer loading
 
   async function loadOffers({ append = false } = {}) {
     if (append && isLoading) return;
@@ -717,6 +775,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       currentOffset = 0;
       offers = [];
       hasMore = false;
+      mapOrigin = null;
 
       offersContainer.replaceChildren();
 
@@ -741,7 +800,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       if (!response.ok) {
-        throw new Error(`Помилка сервера: ${response.status}`);
+        throw new Error(`Server error: ${response.status}`);
       }
 
       const result = await response.json();
@@ -769,6 +828,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         updateSortLabel();
       }
 
+      if (!append) {
+        mapOrigin = getValidOrigin(result.origin);
+      }
+
       renderCards(receivedOffers, append);
       updateCounts(offers.length);
 
@@ -786,11 +849,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (currentRequest !== requestNumber) return;
 
-      console.error('Не вдалося завантажити пропозиції:', error);
+      console.error('Failed to load offers:', error);
 
       if (!append) {
         offers = [];
         hasMore = false;
+        mapOrigin = null;
 
         offersContainer.replaceChildren();
 
@@ -799,7 +863,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         updateCounts(0, true);
         updateMaps([]);
       } else {
-        console.warn('Не вдалося завантажити наступні пропозиції:', error);
+        console.warn('Failed to load more offers:', error);
       }
     } finally {
       if (currentRequest === requestNumber) {
@@ -811,7 +875,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Пошук
+  // Search
 
   searchInput?.addEventListener('input', () => {
     window.clearTimeout(searchTimeout);
@@ -829,13 +893,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOffers();
   });
 
-  // Фільтр за часом отримання
+  // Pickup time filter
 
   pickupSelect?.addEventListener('change', () => {
     loadOffers();
   });
 
-  // Фільтр за категоріями
+  // Category filter
 
   categoryList?.addEventListener('click', (event) => {
     const button = event.target.closest('.cat-pill');
@@ -853,14 +917,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOffers();
   });
 
-  // Зміна місця через спільну шапку
+  // Shared location updates
 
-  window.addEventListener('izhyk:locationchange', (event) => {
-    applySavedLocation(event.detail);
+  window.addEventListener(LOCATION_CHANGE_EVENT, (event) => {
+    applySavedLocation(event.detail ?? getSavedLocation());
     loadOffers();
   });
 
-  // Сортування
+  // Sorting
 
   sortToggle?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -874,7 +938,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOffers();
   });
 
-  // Скидання фільтрів
+  // Reset filters
 
   resetSearchBtn?.addEventListener('click', () => {
     if (searchInput) {
@@ -899,7 +963,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadOffers();
   });
 
-  // Показати ще
+  // Load more offers
 
   loadMoreButton?.addEventListener('click', () => {
     if (hasMore && !isLoading) {
@@ -907,15 +971,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Початкове завантаження
+  // Initial loading
 
-  loadSavedLocation();
+  applySavedLocation(getSavedLocation());
   initializeMaps();
 
   await loadCategories();
   await loadOffers();
 
-  // Оновлення карт після зміни розміру вікна
+  // Map resizing
 
   window.addEventListener('resize', () => {
     [desktopMap, mobileMap].forEach((map) => {
