@@ -11,6 +11,7 @@
     "migrate": "node-pg-migrate -m migrations -d DATABASE_URL_DIRECT",
     "migrate:create": "node-pg-migrate create -m migrations --migration-file-language sql",
     "seed": "tsx scripts/seed.ts",
+    "seed:photos": "tsx scripts/seed-photos.ts",
     "test": "tsx --test \"test/**/*.test.ts\"",
     "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\""
