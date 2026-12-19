@@ -65,6 +65,13 @@ pagesRouter.get('/offers/:id', optionalAuth, async (req, res) => {
     throw err;
   }
 });
+// Public venue page
+pagesRouter.get('/venues/:venueId', optionalAuth, (req, res) => {
+  res.render('venue-public', {
+    venueId: req.params.venueId,
+    activeNav: 'find',
+  });
+});
 
 pagesRouter.get('/terms', optionalAuth, async (req, res) => {
   res.render('terms', { content: await legalHtml('terms-of-use.md') });

@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf5ee" />
+  <title>Заклад — Їжик</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/venue-public.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+</head>
+
+<body data-venue-id="<%= venueId %>">
+  <%- include('partials/header', { activeNav }) %>
+
+  <main class="venue-page">
+    <div class="venue-page__container">
+
+      <a class="venue-page__back" href="/">
+        <i data-lucide="arrow-left"></i>
+        Повернутися до пропозицій
+      </a>
+
+      <div class="venue-page__loading" id="venueLoading">
+        <span class="venue-page__spinner"></span>
+        <p>Завантажуємо інформацію про заклад...</p>
+      </div>
+
+      <div class="venue-page__error" id="venueError" hidden>
+        <i data-lucide="store"></i>
+        <h2>Не вдалося знайти заклад</h2>
+        <p>Можливо, заклад більше недоступний.</p>
+        <a href="/">Повернутися на головну</a>
+      </div>
+
+      <div class="venue-page__content" id="venueContent" hidden>
+
+        <section class="venue-hero">
+          <div class="venue-hero__photo">
+            <img id="venuePhoto" alt="" hidden />
+            <div class="venue-hero__placeholder" id="venuePhotoPlaceholder">
+              <i data-lucide="store"></i>
+            </div>
+          </div>
+
+          <div class="venue-hero__info">
+            <div class="venue-hero__top">
+              <span class="venue-hero__label">
+                <i data-lucide="badge-check"></i>
+                Перевірений заклад
+              </span>
+
+              <button
+                class="venue-favorite"
+                type="button"
+                id="venueFavorite"
+                aria-label="Додати заклад в обране"
+                title="Обране буде доступне незабаром"
+                disabled
+              >
+                <i data-lucide="heart"></i>
+              </button>
+            </div>
+
+            <h1 id="venueName"></h1>
+
+            <p class="venue-hero__address" id="venueAddress">
+              <i data-lucide="map-pin"></i>
+              <span></span>
+            </p>
+
+            <div class="venue-hero__details">
+              <div class="venue-detail" id="venueHours">
+                <i data-lucide="clock"></i>
+                <div>
+                  <span>Графік роботи</span>
+                  <strong></strong>
+                </div>
+              </div>
+
+              <a class="venue-detail venue-detail--phone" id="venuePhone" hidden>
+                <i data-lucide="phone"></i>
+                <div>
+                  <span>Телефон</span>
+                  <strong></strong>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="venue-section">
+          <div class="venue-section__heading">
+            <div>
+              <span class="venue-section__eyebrow">Свіжа їжа зі знижкою</span>
+              <h2>Пропозиції закладу</h2>
+            </div>
+
+            <span class="venue-offers-count" id="venueOffersCount"></span>
+          </div>
+
+          <div class="venue-offers" id="venueOffers"></div>
+
+          <div class="venue-empty" id="venueEmpty" hidden>
+            <i data-lucide="shopping-basket"></i>
+            <h3>Поки немає доступних пропозицій</h3>
+            <p>Завітайте пізніше — можливо, скоро з'явиться щось смачненьке.</p>
+          </div>
+        </section>
+
+        <section class="venue-map-section">
+          <div class="venue-section__heading">
+            <div>
+              <span class="venue-section__eyebrow">Як нас знайти</span>
+              <h2>Розташування закладу</h2>
+            </div>
+          </div>
+
+          <div class="venue-map" id="venueMap"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="/js/venue-public.js"></script>
+</body>
+</html>
